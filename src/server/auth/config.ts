@@ -12,6 +12,7 @@ import { db } from "@/server/db";
  */
 declare module "next-auth" {
   interface Session extends DefaultSession {
+    accessToken: string;
     user: {
       id?: string;
       // ...other properties
@@ -67,7 +68,7 @@ export const authConfig = {
   adapter: PrismaAdapter(db),
   callbacks: {
     jwt({ token, account, user, profile }) {
-      console.log("JWT ->>>>>>", token, account, user, profile);
+      // console.log("JWT ->>>>>>", token, account, user, profile);
       if (account) {
         token.accessToken = account.access_token;
         token.tokenType = account.token_type;
@@ -76,7 +77,7 @@ export const authConfig = {
       return token;
     },
     session: ({ session, user, token }) => {
-      console.log("SESSION ->>>>>>", session, user, token);
+      // console.log("SESSION ->>>>>>", session, user, token);
       return {
         ...session,
         accessToken: token.accessToken,
