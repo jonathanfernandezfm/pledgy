@@ -1,6 +1,6 @@
 import { PrismaAdapter } from "@auth/prisma-adapter";
 import { type DefaultSession, type NextAuthConfig } from "next-auth";
-import DiscordProvider from "next-auth/providers/discord";
+import PatreonProvider from "next-auth/providers/patreon";
 
 import { db } from "@/server/db";
 
@@ -13,7 +13,7 @@ import { db } from "@/server/db";
 declare module "next-auth" {
   interface Session extends DefaultSession {
     user: {
-      id: string;
+      id?: string;
       // ...other properties
       // role: UserRole;
     } & DefaultSession["user"];
@@ -25,14 +25,35 @@ declare module "next-auth" {
   // }
 }
 
+import { JWT } from "next-auth/jwt";
+declare module "next-auth/jwt" {
+  /** Returned by the `jwt` callback and `auth`, when using JWT sessions */
+  interface JWT {
+    /** OpenID ID Token */
+    id?: string;
+  }
+}
+
 /**
  * Options for NextAuth.js used to configure adapters, providers, callbacks, etc.
  *
  * @see https://next-auth.js.org/configuration/options
  */
 export const authConfig = {
+  session: {
+    strategy: "jwt",
+  },
   providers: [
-    DiscordProvider,
+    PatreonProvider({
+      authorization: {
+        params: {
+          scope:
+            "identity identity[email] campaigns campaigns.members campaigns.members[email]",
+        },
+      },
+      clientId: process.env.PATREON_ID,
+      clientSecret: process.env.PATREON_SECRET,
+    }),
     /**
      * ...add more providers here.
      *
@@ -45,12 +66,25 @@ export const authConfig = {
   ],
   adapter: PrismaAdapter(db),
   callbacks: {
-    session: ({ session, user }) => ({
-      ...session,
-      user: {
-        ...session.user,
-        id: user.id,
-      },
-    }),
+    jwt({ token, account, user, profile }) {
+      console.log("JWT ->>>>>>", token, account, user, profile);
+      if (account) {
+        token.accessToken = account.access_token;
+        token.tokenType = account.token_type;
+        token.id = user.id;
+      }
+      return token;
+    },
+    session: ({ session, user, token }) => {
+      console.log("SESSION ->>>>>>", session, user, token);
+      return {
+        ...session,
+        accessToken: token.accessToken,
+        user: {
+          ...session.user,
+          id: token.id,
+        },
+      };
+    },
   },
 } satisfies NextAuthConfig;
