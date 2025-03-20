@@ -1,4 +1,4 @@
-import { loadCampaigns, loadPledges } from "@/lib/patreon";
+import { loadPledges } from "@/lib/patreon";
 import { PledgesProvider } from "@/providers/pledges-provider";
 import { auth } from "@/server/auth";
 import "@/styles/globals.css";
@@ -11,11 +11,9 @@ export default async function UsersLayout({
   const session = await auth();
   if (!session?.accessToken) return null;
 
-  const campaigns = await loadCampaigns(session.accessToken);
-  if (!campaigns.data[0]) return null;
+  const pledges = await loadPledges(session.accessToken);
 
-  const pledges = await loadPledges(campaigns.data[0].id, session.accessToken);
-
+  console.log(pledges);
   if (!session) {
     redirect("/");
   }

@@ -24,7 +24,7 @@ const data = {
   navMain: [
     {
       title: "Rewards",
-      url: "#",
+      url: "/creator/rewards",
       icon: GitFork,
       isActive: true,
       items: [
@@ -34,7 +34,7 @@ const data = {
         },
         {
           title: "Royalties",
-          url: "#",
+          url: "/creator/rewards/royalties",
         },
         {
           title: "Other",
@@ -44,7 +44,7 @@ const data = {
     },
     {
       title: "Pledges",
-      url: "#",
+      url: "/creator/pledges",
       icon: UserRound,
       items: [
         {

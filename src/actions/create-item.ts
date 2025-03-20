@@ -24,7 +24,7 @@ export default async function createItem(
     return { errors: validatedFields.error.flatten(), success: false };
   }
 
-  const { title, description, startDate, endDate, month, year } =
+  const { title, description, startDate, endDate, month, year, files, images } =
     validatedFields.data;
 
   await db.item.create({

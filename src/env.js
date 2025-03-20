@@ -14,6 +14,10 @@ export const env = createEnv({
     AUTH_PATREON_ID: z.string(),
     AUTH_PATREON_SECRET: z.string(),
     DATABASE_URL: z.string().url(),
+    S3_BUCKET_URL: z.string(),
+    S3_ACCESS_KEY: z.string(),
+    S3_SECRET_KEY: z.string(),
+    S3_API_TOKEN: z.string(),
     NODE_ENV: z
       .enum(["development", "test", "production"])
       .default("development"),
@@ -37,6 +41,10 @@ export const env = createEnv({
     AUTH_PATREON_ID: process.env.AUTH_PATREON_ID,
     AUTH_PATREON_SECRET: process.env.AUTH_PATREON_SECRET,
     DATABASE_URL: process.env.DATABASE_URL,
+    S3_BUCKET_URL: process.env.S3_BUCKET_URL,
+    S3_ACCESS_KEY: process.env.S3_ACCESS_KEY,
+    S3_SECRET_KEY: process.env.S3_SECRET_KEY,
+    S3_API_TOKEN: process.env.S3_API_TOKEN,
     NODE_ENV: process.env.NODE_ENV,
   },
   /**

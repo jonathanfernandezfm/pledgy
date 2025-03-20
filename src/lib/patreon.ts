@@ -1,15 +1,19 @@
 import { type Campaign } from "@/schemas/Campaign";
 import { type PatreonResponse } from "@/schemas/PatreonRequest";
-import { type Pledge, type PledgeFormatted, type User } from "@/schemas/User";
+import {
+  type Pledge,
+  type PledgeFormatted,
+  type UserPatreon,
+} from "@/schemas/UserPatreon";
 
 export const loadUser = async (
   auth: string,
-): Promise<PatreonResponse<User>> => {
+): Promise<PatreonResponse<UserPatreon>> => {
   return fetch(`https://www.patreon.com/api/oauth2/api/current_user`, {
     headers: {
       Authorization: `Bearer ${auth}`,
     },
-  }).then((res) => res.json()) as Promise<PatreonResponse<User>>;
+  }).then((res) => res.json()) as Promise<PatreonResponse<UserPatreon>>;
 };
 
 export const loadCampaigns = async (
@@ -36,12 +40,12 @@ const fields = [
   "next_charge_date",
   "last_charge_status",
 ];
-export const loadPledges = async (
-  campaignId: string,
-  auth: string,
-): Promise<PledgeFormatted[]> => {
+export const loadPledges = async (auth: string): Promise<PledgeFormatted[]> => {
+  const campaigns = await loadCampaigns(auth);
+  if (!campaigns.data[0]) return [];
+
   const pledges = (await fetch(
-    `https://www.patreon.com/api/oauth2/v2/campaigns/${campaignId}/members?include=currently_entitled_tiers,address&fields[tier]=title&fields[member]=${fields.join(",")}&page[size]=1000`,
+    `https://www.patreon.com/api/oauth2/v2/campaigns/${campaigns.data[0].id}/members?include=currently_entitled_tiers,address&fields[tier]=title&fields[member]=${fields.join(",")}&page[size]=1000`,
     {
       headers: {
         Authorization: `Bearer ${auth}`,
