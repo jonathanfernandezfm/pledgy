@@ -11,6 +11,9 @@ export default async function Items() {
     where: {
       userId: session?.user.id,
     },
+    include: {
+      files: true,
+    },
   });
 
   return (

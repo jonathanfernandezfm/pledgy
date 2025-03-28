@@ -1,27 +1,23 @@
 "use client";
 
-import uploadFile from "@/actions/upload-file";
-import FileUpload from "@/components/file-upload";
+import createItem from "@/actions/create-item";
+import FilesForm from "@/components/forms/files-form";
 import ImagesForm from "@/components/forms/images-form";
 import ItemInfoForm from "@/components/forms/item-info-form";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import {
-  Form,
-  FormControl,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from "@/components/ui/form";
-import { ScrollArea } from "@/components/ui/scroll-area";
+import { Form } from "@/components/ui/form";
 import { CreateItemSchema } from "@/schemas/CreateItemSchema";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Package, Trash2 } from "lucide-react";
+import Link from "next/link";
+import { useState, useTransition } from "react";
 import { useForm } from "react-hook-form";
 import { type z } from "zod";
 
 export default function CreateItemForm() {
+  const [keys, setKeys] = useState<string[]>([]);
+  const [isPending, startTransition] = useTransition();
+
   const form = useForm<z.infer<typeof CreateItemSchema>>({
     resolver: zodResolver(CreateItemSchema),
     defaultValues: {
@@ -37,80 +33,35 @@ export default function CreateItemForm() {
   });
 
   async function onSubmit(values: z.infer<typeof CreateItemSchema>) {
-    const response = await uploadFile(values);
-    console.log(response);
+    startTransition(async () => {
+      await createItem(values, keys);
+    });
   }
+
+  const handleUploadCompleted = (key: string) => {
+    setKeys((prev) => prev.concat(key));
+  };
 
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-        <Card className="bg-background-2 rounded-md">
+        <Card className="rounded-md bg-background-2">
           <CardContent className="flex items-center justify-end gap-2 p-2">
-            <Button type="button" variant="secondary">
-              Cancel
+            <Button type="button" variant="secondary" asChild>
+              <Link href="/creator/rewards/items">Cancel</Link>
             </Button>
-            <Button type="submit">Submit</Button>
+            <Button type="submit" disabled={isPending}>
+              Submit
+            </Button>
           </CardContent>
         </Card>
-        <div className="flex gap-10">
-          <ImagesForm form={form} />
+        <div className="flex flex-col gap-10 2xl:flex-row">
+          <ImagesForm form={form} handleUploadCompleted={handleUploadCompleted} />
           <ItemInfoForm form={form} />
         </div>
         <hr />
         <div>
-          <FormField
-            control={form.control}
-            name="files"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Files</FormLabel>
-                <FormControl>
-                  <FileUpload
-                    onFileSelected={(files: File[]) => {
-                      field.onChange(field.value.concat(files));
-                    }}
-                    label="Upload Files"
-                  />
-                </FormControl>
-                <ScrollArea className="h-[300px] w-full rounded-md border p-4">
-                  <div className="flex flex-wrap gap-2">
-                    {field.value.map((file: File, index) => (
-                      <Card
-                        key={file.name + index}
-                        className="relative flex h-[150px] w-[150px] items-center justify-center"
-                      >
-                        <CardContent className="group flex flex-col items-center gap-4 p-4 text-center">
-                          <Package size={40} />
-                          <div>
-                            <p className="max-w-[120px] overflow-hidden text-ellipsis whitespace-nowrap text-sm">
-                              {file.name}
-                            </p>
-                            <p className="text-xs">
-                              {(file.size / 1000000).toFixed(2)} MB
-                            </p>
-                          </div>
-                          <Button
-                            type="button"
-                            className="invisible absolute right-1 top-1 items-center gap-2 group-hover:visible"
-                            variant="ghost"
-                            size="icon"
-                            onClick={() => {
-                              field.onChange(
-                                field.value.filter((f) => f.name !== file.name),
-                              );
-                            }}
-                          >
-                            <Trash2 />
-                          </Button>
-                        </CardContent>
-                      </Card>
-                    ))}
-                  </div>
-                </ScrollArea>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
+          <FilesForm form={form} handleUploadCompleted={handleUploadCompleted} />
         </div>
       </form>
     </Form>

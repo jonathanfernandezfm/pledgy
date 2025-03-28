@@ -1,15 +1,6 @@
 import { NavUser } from "@/components/nav-user";
 import { SidebarMenuContent } from "@/components/sidebar-content";
-import {
-  Sidebar,
-  SidebarContent,
-  SidebarFooter,
-  SidebarHeader,
-  SidebarMenu,
-  SidebarMenuButton,
-  SidebarMenuItem,
-  SidebarRail,
-} from "@/components/ui/sidebar";
+import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem, SidebarRail } from "@/components/ui/sidebar";
 import { signOut } from "@/server/auth";
 import { Command } from "lucide-react";
 import { AuthError } from "next-auth";
@@ -40,8 +31,8 @@ export function SidebarMain() {
                   <Command className="size-4" />
                 </div>
                 <div className="grid flex-1 text-left text-sm leading-tight">
-                  <span className="truncate font-semibold">Acme Inc</span>
-                  <span className="truncate text-xs">Enterprise</span>
+                  <span className="truncate font-semibold">Patreon Delivery</span>
+                  <span className="truncate text-xs">Library</span>
                 </div>
               </a>
             </SidebarMenuButton>

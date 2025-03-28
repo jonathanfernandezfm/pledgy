@@ -1,19 +1,12 @@
 "use client";
 
 import { type PatreonResponse } from "@/schemas/PatreonRequest";
-import { type Pledge, type User } from "@/schemas/User";
-import {
-  type FC,
-  createContext,
-  useContext,
-  useEffect,
-  useMemo,
-  useState,
-} from "react";
+import { type Pledge, type UserPatreon } from "@/schemas/UserPatreon";
+import { type FC, createContext, useContext, useEffect, useMemo, useState } from "react";
 
 interface UserProviderProps {
   children: React.ReactNode;
-  data: PatreonResponse<User> | null;
+  data: PatreonResponse<UserPatreon> | null;
 }
 
 interface UserContextState {
@@ -26,9 +19,7 @@ interface UserContextState {
   relations?: any;
 }
 
-export const UserContext = createContext<UserContextState>(
-  {} as UserContextState,
-);
+export const UserContext = createContext<UserContextState>({} as UserContextState);
 
 export function useUserState(): UserContextState {
   return useContext(UserContext);
@@ -46,16 +37,13 @@ export const UserProvider: FC<UserProviderProps> = ({ children, data }) => {
   useEffect(() => {
     if (!data) return;
 
+    console.log(data.data.relationships.pledges);
     setData({
       email: data.data.attributes.email,
       name: data.data.attributes.full_name,
       avatar: data.data.attributes.image_url,
       url: data.data.attributes.url,
-      avatarCreator: data.included.find(
-        (i) =>
-          i.type === "campaign" &&
-          i.id === data.data.relationships.campaign.data.id,
-      ).attributes.avatar_photo_image_urls.thumbnail,
+      avatarCreator: data.included.find((i) => i.type === "campaign" && i.id === data.data.relationships.campaign.data.id).attributes.avatar_photo_image_urls.thumbnail,
       pledges: data.data.relationships.pledges?.data,
       relations: data.included,
     });
@@ -71,12 +59,7 @@ export const UserProvider: FC<UserProviderProps> = ({ children, data }) => {
     setRelations(data.relations);
   };
 
-  const context = useMemo(
-    () => ({ email, name, avatar, url, avatarCreator, pledges, relations }),
-    [email, name, avatar, url, avatarCreator, pledges, relations],
-  );
+  const context = useMemo(() => ({ email, name, avatar, url, avatarCreator, pledges, relations }), [email, name, avatar, url, avatarCreator, pledges, relations]);
 
-  return (
-    <UserContext.Provider value={context}>{children}</UserContext.Provider>
-  );
+  return <UserContext.Provider value={context}>{children}</UserContext.Provider>;
 };

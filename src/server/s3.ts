@@ -1,17 +1,20 @@
 import { env } from "@/env";
-import * as Minio from "minio";
+import * as AWS from "@aws-sdk/client-s3";
 
 const createS3Client = () =>
-  new Minio.Client({
-    endPoint: env.S3_BUCKET_URL,
-    accessKey: env.S3_ACCESS_KEY,
-    secretKey: env.S3_SECRET_KEY,
+  new AWS.S3({
+    region: "nbg1",
+    credentials: {
+      accessKeyId: env.S3_ACCESS_KEY,
+      secretAccessKey: env.S3_SECRET_KEY,
+    },
+    endpoint: `https://${env.S3_BUCKET_URL}`,
   });
 
-const globalForS3Minio = globalThis as unknown as {
-  s3minio: ReturnType<typeof createS3Client> | undefined;
+const globalForS3 = globalThis as unknown as {
+  s3: ReturnType<typeof createS3Client> | undefined;
 };
 
-export const s3 = globalForS3Minio.s3minio ?? createS3Client();
+export const s3 = globalForS3.s3 ?? createS3Client();
 
-if (env.NODE_ENV !== "production") globalForS3Minio.s3minio = s3;
+if (env.NODE_ENV !== "production") globalForS3.s3 = s3;

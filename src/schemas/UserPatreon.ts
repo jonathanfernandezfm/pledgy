@@ -1,3 +1,5 @@
+import { type months } from "@/schemas/CreateItemSchema";
+
 export interface UserPatreon {
   attributes: {
     discord_id: string;
@@ -62,4 +64,30 @@ export interface PledgeFormatted {
   start_time: string;
   tier_id: string | undefined;
   tier_name: string;
+}
+
+export interface PledgeData {
+  campaign: {
+    id: string;
+    name: string;
+    description: string;
+    image: string;
+    url: string;
+    creatorId: string;
+  };
+  tier: {
+    id: string;
+    name: string;
+    price: number;
+    image: string;
+    description: string;
+  };
+  pledge: {
+    id: string;
+    startDate: string;
+    monthsAsPatron: number;
+    startMonth: (typeof months)[number] | null;
+    currency: string;
+    price: number;
+  };
 }

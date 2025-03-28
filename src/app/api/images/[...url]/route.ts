@@ -1,0 +1,28 @@
+import { env } from "@/env";
+import { auth } from "@/server/auth";
+import { s3 } from "@/server/s3";
+import { GetObjectCommand } from "@aws-sdk/client-s3";
+import { type NextRequest, NextResponse } from "next/server";
+
+export async function GET(request: NextRequest) {
+  const session = await auth();
+
+  if (!session) {
+    return NextResponse.json({ error: "Forbidden", status: 401 }, { status: 401 });
+  }
+
+  // TODO IMPLEMENT FILE ACCESS CONTROL
+
+  const imageUrl = request.nextUrl.pathname.replace("/api/images/", "");
+
+  const command = new GetObjectCommand({ Bucket: env.S3_BUCKET, Key: imageUrl });
+  const { Body, ContentType } = await s3.send(command);
+
+  return new NextResponse(Body?.transformToWebStream(), {
+    status: 200,
+    headers: {
+      "Content-Type": ContentType ?? "application/octet-stream", // Auto-detect MIME type
+      "Cache-Control": "public, max-age=31536000", // Optimize caching
+    },
+  });
+}

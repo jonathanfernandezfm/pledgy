@@ -1,16 +1,9 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
 generator client {
     provider = "prisma-client-js"
 }
 
 datasource db {
     provider = "postgresql"
-    // NOTE: When using mysql or sqlserver, uncomment the @db.Text annotations in model Account below
-    // Further reading:
-    // https://next-auth.js.org/adapters/prisma#create-the-prisma-schema
-    // https://www.prisma.io/docs/reference/api-reference/prisma-schema-reference#string
     url      = env("DATABASE_URL")
 }
 
@@ -52,6 +45,7 @@ model User {
     accounts      Account[]
     sessions      Session[]
     items         Item[]
+    files         File[]
 
     @@index([id])
 }
@@ -72,12 +66,31 @@ model Item {
     endDate     DateTime
     month       String
     year        Int
-    images      String[]
-    files       String[]
+    files       File[]
     createdAt   DateTime @default(now())
 
     user        User    @relation(fields: [userId], references: [id], onDelete: Cascade)
     userId      String    
 
     @@index([id])
+}
+
+model File {
+    id        String  @id @default(cuid())
+    name      String
+    size      Int
+    key       String  @unique
+    etag      String
+    url       String
+    createdAt DateTime @default(now())
+    type      String
+    group     String?
+
+    user      User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+    userId    String
+
+    item      Item?    @relation(fields: [itemId], references: [id], onDelete: Cascade)
+    itemId    String?
+
+    @@index([key])
 }
