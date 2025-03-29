@@ -21,7 +21,7 @@ export function SidebarMain() {
   };
 
   return (
-    <Sidebar className="bg-background-2">
+    <Sidebar className="">
       <SidebarHeader>
         <SidebarMenu>
           <SidebarMenuItem>

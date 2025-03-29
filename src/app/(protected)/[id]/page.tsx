@@ -33,15 +33,40 @@ export default async function PledgeCampaign({ params, searchParams }: Readonly<
     redirect("/");
   }
 
+  console.log(parsedData[campaign]?.pledge.startDate);
   const items = await db.item.findMany({
     where: {
-      userId: campaignCreator.userId,
-      startDate: {
-        lte: new Date(),
-      },
-      endDate: {
-        gte: new Date(),
-      },
+      AND: [
+        {
+          campaign: campaign,
+          userId: campaignCreator.userId,
+        },
+        {
+          OR: [
+            {
+              // Items where the subscription start date is within the item's available range
+              AND: [
+                {
+                  startDate: {
+                    lte: parsedData[campaign]?.pledge.startDate,
+                  },
+                },
+                {
+                  endDate: {
+                    gte: parsedData[campaign]?.pledge.startDate,
+                  },
+                },
+              ],
+            },
+            {
+              // Items that start after the subscription start date
+              startDate: {
+                gte: parsedData[campaign]?.pledge.startDate,
+              },
+            },
+          ],
+        },
+      ],
     },
     include: {
       files: true,
@@ -50,9 +75,5 @@ export default async function PledgeCampaign({ params, searchParams }: Readonly<
 
   console.log(items);
 
-  return (
-    <div>
-      <Library id={id} items={items} />
-    </div>
-  );
+  return <Library id={id} items={items} />;
 }

@@ -17,11 +17,12 @@ import * as React from "react";
 
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
-import { DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { capitalize } from "@/lib/utils";
 import type { File, Item } from "@prisma/client";
+import { useRouter } from "next/navigation";
 
 export const columns: ColumnDef<Item & { files: File[] }>[] = [
   {
@@ -45,7 +46,7 @@ export const columns: ColumnDef<Item & { files: File[] }>[] = [
   {
     accessorKey: "description",
     header: "Description",
-    cell: ({ row }) => <div className="">{row.getValue("description")}</div>,
+    cell: ({ row }) => <div className="line-clamp-2 max-w-[400px]">{row.getValue("description")}</div>,
   },
   {
     accessorKey: "startDate",
@@ -94,14 +95,8 @@ export const columns: ColumnDef<Item & { files: File[] }>[] = [
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
             <DropdownMenuLabel>Actions</DropdownMenuLabel>
-            {/* <DropdownMenuItem
-              onClick={() => navigator.clipboard.writeText(payment.email)}
-            >
-              Copy payment ID
-            </DropdownMenuItem> */}
-            <DropdownMenuSeparator />
-            <DropdownMenuItem>View customer</DropdownMenuItem>
-            <DropdownMenuItem>View payment details</DropdownMenuItem>
+            <DropdownMenuItem>Edit</DropdownMenuItem>
+            <DropdownMenuItem>Delete</DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
       );
@@ -114,6 +109,7 @@ export function ItemsTable({ items }: { items: (Item & { files: File[] })[] }) {
   const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>([]);
   const [columnVisibility, setColumnVisibility] = React.useState<VisibilityState>({});
   const [rowSelection, setRowSelection] = React.useState({});
+  const router = useRouter();
 
   const table = useReactTable({
     data: items ?? [],
@@ -133,6 +129,12 @@ export function ItemsTable({ items }: { items: (Item & { files: File[] })[] }) {
       rowSelection,
     },
   });
+
+  function navigateToItem(id: string) {
+    return () => {
+      router.push(`/creator/rewards/items/${id}`);
+    };
+  }
 
   return (
     <div className="w-full">
@@ -179,7 +181,7 @@ export function ItemsTable({ items }: { items: (Item & { files: File[] })[] }) {
           <TableBody>
             {table.getRowModel().rows?.length ? (
               table.getRowModel().rows.map((row) => (
-                <TableRow key={row.id} data-state={row.getIsSelected() && "selected"}>
+                <TableRow key={row.id} data-state={row.getIsSelected() && "selected"} onClick={navigateToItem(row.original.id)} className="cursor-pointer" role="button">
                   {row.getVisibleCells().map((cell) => (
                     <TableCell key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</TableCell>
                   ))}

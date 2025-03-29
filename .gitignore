@@ -44,3 +44,7 @@ yarn-error.log*
 
 # idea files
 .idea
+
+/logs
+logs/combined.log
+logs/error.log

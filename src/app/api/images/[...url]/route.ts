@@ -1,5 +1,6 @@
 import { env } from "@/env";
 import { auth } from "@/server/auth";
+import { logger } from "@/server/logger";
 import { s3 } from "@/server/s3";
 import { GetObjectCommand } from "@aws-sdk/client-s3";
 import { type NextRequest, NextResponse } from "next/server";
@@ -15,14 +16,19 @@ export async function GET(request: NextRequest) {
 
   const imageUrl = request.nextUrl.pathname.replace("/api/images/", "");
 
-  const command = new GetObjectCommand({ Bucket: env.S3_BUCKET, Key: imageUrl });
-  const { Body, ContentType } = await s3.send(command);
+  const command = new GetObjectCommand({ Bucket: env.S3_BUCKET, Key: decodeURI(imageUrl) });
+  try {
+    const { Body, ContentType } = await s3.send(command);
 
-  return new NextResponse(Body?.transformToWebStream(), {
-    status: 200,
-    headers: {
-      "Content-Type": ContentType ?? "application/octet-stream", // Auto-detect MIME type
-      "Cache-Control": "public, max-age=31536000", // Optimize caching
-    },
-  });
+    return new NextResponse(Body?.transformToWebStream(), {
+      status: 200,
+      headers: {
+        "Content-Type": ContentType ?? "application/octet-stream", // Auto-detect MIME type
+        "Cache-Control": "public, max-age=31536000", // Optimize caching
+      },
+    });
+  } catch (error) {
+    logger.error("Error fetching image:", error);
+    return NextResponse.json({ error: "Not Found", status: 404 }, { status: 404 });
+  }
 }

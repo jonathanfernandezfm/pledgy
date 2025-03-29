@@ -1,0 +1,42 @@
+import CreateItemForm, { type CreateItemFormProps } from "@/components/forms/create-item-form";
+import { type months } from "@/schemas/CreateItemSchema";
+import { db } from "@/server/db";
+import { redirect } from "next/navigation";
+
+export default async function Item({ params }: Readonly<{ params: Promise<{ id: string }> }>) {
+  const { id } = await params;
+
+  const item = await db.item.findUnique({
+    where: {
+      id,
+    },
+    include: {
+      files: true,
+    },
+  });
+
+  if (!item) {
+    redirect("/creator/rewards/items");
+  }
+
+  const props: CreateItemFormProps = {
+    item: {
+      id: item.id,
+      values: {
+        campaign: item.campaign!,
+        description: item.description,
+        endDate: item.endDate,
+        files: [],
+        images: [],
+        month: item.month as (typeof months)[number],
+        startDate: item.startDate,
+        title: item.title,
+        year: item.year,
+      },
+      files: item.files.filter((file) => file.type === "file"),
+      images: item.files.filter((file) => file.type === "image"),
+    },
+  };
+
+  return <CreateItemForm item={props.item} />;
+}

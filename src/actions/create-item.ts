@@ -26,12 +26,13 @@ export default async function createItem(values: z.infer<typeof CreateItemSchema
     return { errors: validatedFields.error.flatten(), success: false };
   }
 
-  const { title, description, startDate, endDate, month, year } = validatedFields.data;
+  const { title, description, startDate, endDate, month, year, mainImage, campaign } = validatedFields.data;
 
   // Create the item
   const newItem = await db.item.create({
     data: {
       title,
+      campaign,
       description,
       startDate,
       endDate,
@@ -67,6 +68,7 @@ export default async function createItem(values: z.infer<typeof CreateItemSchema
       data: {
         key: `${session.user.id}/${newItem.id}/${file.name}`,
         url: `https://${env.S3_BUCKET}.${env.S3_BUCKET_URL}/${session.user.id}/${newItem.id}/${file.name}`,
+        primary: file.name === mainImage,
         item: {
           connect: {
             id: newItem.id,

@@ -15,3 +15,8 @@ export function hash() {
   const randomHash = crypto.randomBytes(6).toString("hex");
   return `${timestamp}-${randomHash}`;
 }
+
+export function generateLink(url?: string) {
+  if (!url) return "";
+  return `/api/images${url.replace("https://patreon-delivery.nbg1.your-objectstorage.com", "")}`;
+}

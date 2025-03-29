@@ -17,6 +17,7 @@ interface UserContextState {
   url?: string;
   pledges?: Pledge[];
   relations?: any;
+  campaign?: string;
 }
 
 export const UserContext = createContext<UserContextState>({} as UserContextState);
@@ -33,11 +34,11 @@ export const UserProvider: FC<UserProviderProps> = ({ children, data }) => {
   const [url, setUrl] = useState<string>();
   const [pledges, setPledges] = useState<Pledge[]>();
   const [relations, setRelations] = useState<any>();
+  const [campaign, setCampaign] = useState<any>();
 
   useEffect(() => {
     if (!data) return;
 
-    console.log(data.data.relationships.pledges);
     setData({
       email: data.data.attributes.email,
       name: data.data.attributes.full_name,
@@ -46,6 +47,7 @@ export const UserProvider: FC<UserProviderProps> = ({ children, data }) => {
       avatarCreator: data.included.find((i) => i.type === "campaign" && i.id === data.data.relationships.campaign.data.id).attributes.avatar_photo_image_urls.thumbnail,
       pledges: data.data.relationships.pledges?.data,
       relations: data.included,
+      campaign: data.data.relationships.campaign.data.id,
     });
   }, [data]);
 
@@ -57,9 +59,10 @@ export const UserProvider: FC<UserProviderProps> = ({ children, data }) => {
     setAvatarCreator(data.avatarCreator);
     setPledges(data.pledges);
     setRelations(data.relations);
+    setCampaign(data.campaign);
   };
 
-  const context = useMemo(() => ({ email, name, avatar, url, avatarCreator, pledges, relations }), [email, name, avatar, url, avatarCreator, pledges, relations]);
+  const context = useMemo(() => ({ email, name, avatar, url, avatarCreator, pledges, relations, campaign }), [email, name, avatar, url, avatarCreator, pledges, relations, campaign]);
 
   return <UserContext.Provider value={context}>{children}</UserContext.Provider>;
 };

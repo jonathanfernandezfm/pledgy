@@ -1,8 +1,7 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import { CardContent } from "@/components/ui/card";
-import { Card } from "@/components/ui/card copy";
+import { Card, CardContent } from "@/components/ui/card";
 import { useUpload } from "@/hooks/use-upload";
 import { cn } from "@/lib/utils";
 import { Loader2, Package, Trash2 } from "lucide-react";

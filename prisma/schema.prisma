@@ -60,6 +60,7 @@ model VerificationToken {
 
 model Item {
     id          String  @id @default(cuid())
+    campaign    String?
     title       String
     description String
     startDate   DateTime
@@ -85,6 +86,7 @@ model File {
     createdAt DateTime @default(now())
     type      String
     group     String?
+    primary   Boolean @default(false)
 
     user      User    @relation(fields: [userId], references: [id], onDelete: Cascade)
     userId    String
