@@ -21,7 +21,7 @@ const RoyaltyList: React.FC<RoyaltyListProps> = ({ pledges }: RoyaltyListProps) 
               <p className="italic text-gray-700">{patron.email}</p>
             </div>
             <div>
-              <p>{patron.start_time}</p>
+              <p>{patron.startTime}</p>
               {/* <p className="italic text-gray-700">{patron.monthsAsPatron} months</p> */}
             </div>
             <div className="">

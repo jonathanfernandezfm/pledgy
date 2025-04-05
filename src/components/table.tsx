@@ -60,10 +60,10 @@ export const columns: ColumnDef<PledgeFormatted>[] = [
     cell: ({ row }) => <div className="lowercase">{row.getValue("email")}</div>,
   },
   {
-    accessorKey: "start_time",
+    accessorKey: "startTime",
     header: () => <div className="text-right">Start date</div>,
     cell: ({ row }) => {
-      const date = new Date(row.getValue("start_time"));
+      const date = new Date(row.getValue("startTime"));
       return <div className="text-right font-medium">{date.toLocaleDateString()}</div>;
     },
   },

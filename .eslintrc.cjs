@@ -34,6 +34,7 @@ const config = {
     "@typescript-eslint/no-explicit-any": "off",
     "@typescript-eslint/no-unsafe-assignment": "off",
     "react-hooks/exhaustive-deps": "off",
+    "@typescript-eslint/no-unsafe-member-access": "off",
   },
 };
 module.exports = config;

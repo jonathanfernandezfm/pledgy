@@ -79,7 +79,10 @@ export const columns: ColumnDef<Item & { files: File[] }>[] = [
   {
     accessorKey: "files",
     header: "Files",
-    cell: ({ row }) => <div className="text-center">{row.getValue("files").length}</div>,
+    cell: ({ row }) => {
+      const files = row.getValue("files");
+      return <div className="text-center">{(files as File[]).length}</div>;
+    },
   },
   {
     id: "actions",

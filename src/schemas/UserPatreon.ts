@@ -46,7 +46,7 @@ export interface Pledge {
   };
   relationships: {
     patron: string;
-    reward: string;
+    reward: any;
     creator: string;
     address: string;
     currently_entitled_tiers: {
