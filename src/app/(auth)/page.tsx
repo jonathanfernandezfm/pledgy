@@ -1,20 +1,12 @@
 import { PatreonIcon } from "@/components/icons/patreon";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { auth, signIn } from "@/server/auth";
 import { authConfig } from "@/server/auth/config";
 import { AuthError } from "next-auth";
 import { redirect } from "next/navigation";
 
-export default async function LoginPage(props: {
-  searchParams: Promise<{ callbackUrl: string | undefined }>;
-}) {
+export default async function LoginPage(props: { searchParams: Promise<{ callbackUrl: string | undefined }> }) {
   const session = await auth();
 
   if (session) {
@@ -46,16 +38,10 @@ export default async function LoginPage(props: {
       <Card className="z-10 mx-4 w-full max-w-md">
         <CardHeader className="space-y-1 text-center">
           <CardTitle className="text-2xl font-bold">Welcome back</CardTitle>
-          <CardDescription>
-            Sign in to your library using Patreon
-          </CardDescription>
+          <CardDescription>Sign in to your library using Patreon</CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col items-center">
-          <Button
-            className="w-full max-w-xs"
-            variant="outline"
-            onClick={handleSignIn}
-          >
+          <Button className="w-full max-w-xs" variant="outline" onClick={handleSignIn}>
             <PatreonIcon className="mr-2 h-4 w-4" />
             Login with Patreon
           </Button>

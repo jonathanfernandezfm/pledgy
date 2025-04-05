@@ -11,11 +11,7 @@ interface FileUploadProps {
   accept?: string;
 }
 
-const FileUpload: React.FC<FileUploadProps> = ({
-  onFileSelected,
-  label,
-  accept,
-}) => {
+const FileUpload: React.FC<FileUploadProps> = ({ onFileSelected, label, accept }) => {
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const handleFileSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -33,15 +29,7 @@ const FileUpload: React.FC<FileUploadProps> = ({
 
   return (
     <div>
-      <Input
-        type="file"
-        accept={accept ?? "*"}
-        onChange={handleFileSelect}
-        style={{ display: "none" }}
-        ref={fileInputRef}
-        id="image-upload"
-        multiple
-      />
+      <Input type="file" accept={accept ?? "*"} onChange={handleFileSelect} style={{ display: "none" }} ref={fileInputRef} id="image-upload" multiple />
       <Button variant="outline" onClick={triggerFileInput} type="button">
         <FileImageIcon className="mr-2 h-4 w-4" />
         {label ?? "Upload Image"}
