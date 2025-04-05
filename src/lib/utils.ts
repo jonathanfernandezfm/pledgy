@@ -20,3 +20,14 @@ export function generateLink(url?: string) {
   if (!url) return "";
   return `/api/images${url.replace("https://patreon-delivery.nbg1.your-objectstorage.com", "")}`;
 }
+
+export function formatMonthYear(inputDate: Date | string): string {
+  const date = new Date(inputDate);
+
+  if (isNaN(date.getTime())) {
+    throw new Error("Invalid date input");
+  }
+
+  const options: Intl.DateTimeFormatOptions = { month: "long", year: "numeric" };
+  return date.toLocaleDateString("en-US", options);
+}

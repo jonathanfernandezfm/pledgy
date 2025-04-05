@@ -1,16 +1,16 @@
-import { DataTable } from "@/components/table";
-import { loadPledges } from "@/lib/patreon";
+import { PaidPledgesTable } from "@/components/tables/paid-pledges-table";
+import { loadCreatorPledges } from "@/lib/patreon";
 import { auth } from "@/server/auth";
 
 export default async function Pledges() {
   const session = await auth();
   if (!session?.accessToken) return null;
 
-  const pledges = await loadPledges(session.accessToken);
+  const pledges = await loadCreatorPledges(session.accessToken);
 
   return (
     <div>
-      <DataTable />
+      <PaidPledgesTable pledges={pledges} />
     </div>
   );
 }

@@ -4,12 +4,12 @@ import { TooltipWrapper } from "@/components/tooltip-wrapper";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card";
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from "@/components/ui/carousel";
-import { parsePledges } from "@/lib/patreon";
+import { parseMyUserPledges } from "@/lib/patreon";
 import { generateLink } from "@/lib/utils";
 import { useUserState } from "@/providers/user-provider";
 import { type File, type Item } from "@prisma/client";
 import { format } from "date-fns";
-import { FolderDown, ImageDown, Maximize2 } from "lucide-react";
+import { Bookmark, FolderDown, ImageDown, Maximize2 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -24,7 +24,7 @@ export function Library({ items }: { id: string; items: (Item & { files: File[] 
   const campaign = useMemo(() => {
     if (!campaignId) return null;
     if (pledges) {
-      const data = parsePledges(pledges, relations as any[]);
+      const data = parseMyUserPledges(pledges, relations as any[]);
 
       return data[campaignId];
     }
@@ -39,7 +39,10 @@ export function Library({ items }: { id: string; items: (Item & { files: File[] 
         <CardHeader className="flex flex-row items-center justify-between">
           <div>
             <h1 className="text-sm font-medium">{campaign?.campaign.name}</h1>
-            <p className="break-words text-xs text-muted-foreground">{campaign?.tier.name}</p>
+            <p className="flex items-center break-words text-xs text-muted-foreground">
+              <Bookmark className="mr-1 inline" size={14} />
+              {campaign?.tier.name}
+            </p>
           </div>
           <div>
             <h1 className="text-sm font-medium">Subscribed for {campaign?.pledge.monthsAsPatron} month</h1>

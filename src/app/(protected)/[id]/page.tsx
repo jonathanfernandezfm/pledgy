@@ -1,5 +1,5 @@
 import { Library } from "@/components/library";
-import { loadUser, parsePledges } from "@/lib/patreon";
+import { loadUser, parseMyUserPledges } from "@/lib/patreon";
 import { auth } from "@/server/auth";
 import { db } from "@/server/db";
 import { redirect } from "next/navigation";
@@ -21,7 +21,7 @@ export default async function PledgeCampaign({ params, searchParams }: Readonly<
   if (!session.accessToken) return null;
 
   const userData = await loadUser(session.accessToken);
-  const parsedData = parsePledges(userData?.data.relationships.pledges?.data, userData.included);
+  const parsedData = parseMyUserPledges(userData?.data.relationships.pledges?.data, userData.included);
 
   const campaignCreator = await db.account.findFirst({
     where: {
@@ -33,7 +33,6 @@ export default async function PledgeCampaign({ params, searchParams }: Readonly<
     redirect("/");
   }
 
-  console.log(parsedData[campaign]?.pledge.startDate);
   const items = await db.item.findMany({
     where: {
       AND: [
@@ -72,8 +71,6 @@ export default async function PledgeCampaign({ params, searchParams }: Readonly<
       files: true,
     },
   });
-
-  console.log(items);
 
   return <Library id={id} items={items} />;
 }

@@ -54,6 +54,27 @@ export interface Pledge {
         id: string;
       }[];
     };
+    pledge_history: {
+      data: {
+        id: string;
+        type: "pledge-event";
+      }[];
+    };
+  };
+}
+
+export interface PledgeEvent {
+  id: string;
+  type: string;
+  attributes: {
+    amount_cents: number;
+    currency_code: string;
+    date: string;
+    payment_status: string | null;
+    pledge_payment_status: string;
+    tier_id: string;
+    tier_title: string;
+    type: string;
   };
 }
 
@@ -61,9 +82,11 @@ export interface PledgeFormatted {
   name: string;
   email: string;
   status: string;
-  start_time: string;
-  tier_id: string | undefined;
-  tier_name: string;
+  rewardMonth: string | null;
+  monthsAsPatron: number;
+  startTime: string;
+  tierId: string | undefined;
+  tierName: string;
 }
 
 export interface PledgeData {

@@ -1,6 +1,7 @@
 import { type Campaign } from "@/schemas/Campaign";
 import { type PatreonResponse } from "@/schemas/PatreonRequest";
-import { type Pledge, type PledgeData, type PledgeFormatted, type UserPatreon } from "@/schemas/UserPatreon";
+import { type Pledge, type PledgeData, type PledgeEvent, type PledgeFormatted, type UserPatreon } from "@/schemas/UserPatreon";
+import { cache } from "react";
 
 export const loadUser = async (auth: string): Promise<PatreonResponse<UserPatreon>> => {
   return fetch(`https://www.patreon.com/api/oauth2/api/current_user`, {
@@ -24,32 +25,53 @@ export const loadCampaigns = async (auth: string): Promise<PatreonResponse<Campa
 // 					cursor,
 
 const fields = ["full_name", "email", "lifetime_support_cents", "patron_status", "pledge_relationship_start", "next_charge_date", "last_charge_status"];
-export const loadPledges = async (auth: string): Promise<PledgeFormatted[]> => {
+export const loadCreatorPledges = cache(async (auth: string): Promise<PledgeFormatted[]> => {
   const campaigns = await loadCampaigns(auth);
   if (!campaigns.data[0]) return [];
 
+  // TODO MAKE PAGINATION
   const pledges = (await fetch(
-    `https://www.patreon.com/api/oauth2/v2/campaigns/${campaigns.data[0].id}/members?include=currently_entitled_tiers,address&fields[tier]=title&fields[member]=${fields.join(",")}&page[size]=1000`,
+    `https://www.patreon.com/api/oauth2/v2/campaigns/${campaigns.data[0].id}/members?include=currently_entitled_tiers,address,pledge_history&fields[tier]=title&fields[member]=${fields.join(",")}&page[size]=1000`,
     {
       headers: {
         Authorization: `Bearer ${auth}`,
       },
+      next: { revalidate: 180, tags: ["patreon-pledges"] }, // Cache for 180 seconds
     },
   ).then((res) => res.json())) as PatreonResponse<Pledge[]>;
 
-  return pledges.data.map((pledge: Pledge): PledgeFormatted => {
+  const members = pledges.data.filter((member: { attributes: { patron_status: string } }) => member.attributes.patron_status === "active_patron");
+
+  const currentDate = new Date();
+
+  return members.map((pledge: Pledge): PledgeFormatted => {
+    const { full_name, email, patron_status, pledge_relationship_start } = pledge.attributes;
+
+    const lastPledgeId = pledge.relationships.pledge_history.data.find((i) => i.type === "pledge-event" && i.id.includes("pledge_start"))?.id;
+    // console.log(JSON.stringify(pledges.data));
+    const pledgeStartDate = (pledges.included.find((data: { id?: string }) => data.id === lastPledgeId) as PledgeEvent)?.attributes.date;
+
+    // Convert pledge start date to Date object
+    const startDate = new Date(pledgeStartDate);
+
+    // Calculate the number of months they’ve been a patron
+    const monthsAsPatron = (currentDate.getFullYear() - startDate.getFullYear()) * 12 + (currentDate.getMonth() - startDate.getMonth()) + 1;
+    const rewardMonth = calculateRewardMonth(startDate);
+
     return {
-      name: pledge.attributes.full_name,
-      email: pledge.attributes.email,
-      status: pledge.attributes.patron_status,
-      start_time: pledge.attributes.pledge_relationship_start,
-      tier_id: pledge.relationships.currently_entitled_tiers.data[0]?.id,
-      tier_name: pledges.included.find((i) => i.id === pledge.relationships.currently_entitled_tiers.data[0]?.id)?.attributes.title,
+      name: full_name,
+      email: email,
+      status: patron_status,
+      rewardMonth,
+      monthsAsPatron,
+      startTime: pledge_relationship_start,
+      tierId: pledge.relationships.currently_entitled_tiers.data[0]?.id,
+      tierName: pledges.included.find((i: { id: string }) => i.id === pledge.relationships.currently_entitled_tiers.data[0]?.id)?.attributes.title,
     };
   });
-};
+});
 
-export const parsePledges = (pledges: Pledge[], relations: any[]): Record<string, PledgeData> => {
+export const parseMyUserPledges = (pledges: Pledge[], relations: any[]): Record<string, PledgeData> => {
   const pledgeArray = pledges.map((p) => {
     const pledge = relations.find((r: any) => r.type === "pledge" && r.id === p.id) as Pledge;
     const reward = relations.find((r: any) => r.type === "reward" && r.id === pledge.relationships.reward.data.id);
@@ -113,4 +135,11 @@ function calculateRewardMonth(startDate: Date) {
   const rewardMonth = rewardDate.toLocaleString("en", { month: "long" });
 
   return rewardMonth.charAt(0).toUpperCase() + rewardMonth.slice(1);
+}
+
+export function calculateStartMonth(startDate: string | number | Date) {
+  const start = new Date(startDate);
+  const startMonth = start.toLocaleString("en", { month: "long" });
+
+  return startMonth.charAt(0).toUpperCase() + startMonth.slice(1);
 }

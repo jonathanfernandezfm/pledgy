@@ -58,7 +58,7 @@ export function NavUser({ onLogout }: { onLogout: () => void }) {
             <DropdownMenuSeparator />
             <DropdownMenuGroup>
               <DropdownMenuItem asChild className="cursor-pointer">
-                <Link href={isCreator ? "/home" : "/creator"}>
+                <Link href={isCreator ? "/home" : "/creator/dashboard"}>
                   {isCreator ? <UserRound /> : <SquareUserRound />}
                   {isCreator ? "User Mode" : "Creator Mode"}
                 </Link>

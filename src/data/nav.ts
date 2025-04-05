@@ -40,12 +40,12 @@ export const navData = {
   navSecondary: [
     {
       title: "Support",
-      url: "#",
+      url: "/creator/support",
       icon: LifeBuoy,
     },
     {
       title: "Feedback",
-      url: "#",
+      url: "/creator/feedback",
       icon: Send,
     },
   ],
@@ -55,12 +55,12 @@ export const navData = {
       items: [
         {
           title: "Network",
-          url: "#",
+          url: "/creator/network",
           icon: Share2,
         },
         {
           title: "Community",
-          url: "#",
+          url: "/creator/community",
           icon: MessageCircleHeart,
         },
       ],
@@ -70,12 +70,12 @@ export const navData = {
       items: [
         {
           title: "Configuration",
-          url: "#",
+          url: "/creator/configuration",
           icon: Settings,
         },
         {
           title: "Notifications",
-          url: "#",
+          url: "/creator/notifications",
           icon: Bell,
         },
       ],

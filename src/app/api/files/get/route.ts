@@ -8,17 +8,11 @@ export async function GET(request: NextRequest) {
   const fileName = searchParams.get("fileName");
 
   if (!fileName) {
-    return NextResponse.json(
-      { message: "No file name provided." },
-      { status: 400 },
-    );
+    return NextResponse.json({ message: "No file name provided." }, { status: 400 });
   }
 
   if (!session?.user.id) {
-    return NextResponse.json(
-      { message: "You must be logged in to download a file." },
-      { status: 401 },
-    );
+    return NextResponse.json({ message: "You must be logged in to download a file." }, { status: 401 });
   }
 
   try {

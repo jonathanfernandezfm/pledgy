@@ -1,5 +1,6 @@
 import { env } from "@/env";
-import { auth } from "@/server/auth";
+import { auth, signIn } from "@/server/auth";
+import { authConfig } from "@/server/auth/config";
 import { logger } from "@/server/logger";
 import { s3 } from "@/server/s3";
 import { GetObjectCommand } from "@aws-sdk/client-s3";
@@ -9,7 +10,10 @@ export async function GET(request: NextRequest) {
   const session = await auth();
 
   if (!session) {
-    return NextResponse.json({ error: "Forbidden", status: 401 }, { status: 401 });
+    await signIn(authConfig.providers[0]?.id, {
+      redirectTo: request.url ?? "",
+    });
+    return NextResponse.next();
   }
 
   // TODO IMPLEMENT FILE ACCESS CONTROL
