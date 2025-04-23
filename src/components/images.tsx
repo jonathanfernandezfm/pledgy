@@ -2,7 +2,7 @@
 
 import { TooltipWrapper } from "@/components/tooltip-wrapper";
 import { Button } from "@/components/ui/button";
-import { cn, generateLink } from "@/lib/utils";
+import { cn, getImageLink } from "@/lib/utils";
 import { type File } from "@prisma/client";
 import { Star, Trash2 } from "lucide-react";
 import Image from "next/image";
@@ -48,7 +48,7 @@ const Images: React.FC<ImagesProps> = ({ images, selectedImage, handleSelect }: 
               <Star fill={imageSelected === image.name ? "#f5ec42" : "none"} />
             </Button>
           </TooltipWrapper>
-          <Image src={generateLink(image.url)} alt={`Item image ${image.id} ${index}`} width={200} height={200} className="h-[200px] w-full min-w-[200px] object-cover" />
+          <Image src={getImageLink(image.url)} alt={`Item image ${image.id} ${index}`} width={200} height={200} className="h-[200px] w-full min-w-[200px] object-cover" />
           <TooltipWrapper label="Delete image">
             <Button type="button" className="absolute right-1 top-1 items-center gap-2 opacity-0 transition-opacity focus:opacity-100 group-hover:opacity-100" variant="outline" size="icon">
               <Trash2 />

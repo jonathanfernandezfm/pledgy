@@ -86,7 +86,6 @@ model File {
     createdAt DateTime @default(now())
     type      String
     group     String?
-    primary   Boolean @default(false)
 
     user      User    @relation(fields: [userId], references: [id], onDelete: Cascade)
     userId    String

@@ -16,7 +16,7 @@ export default async function Item({ params }: Readonly<{ params: Promise<{ id: 
   });
 
   if (!item) {
-    redirect("/creator/rewards/items");
+    redirect("/creator/items");
   }
 
   const props: CreateItemFormProps = {

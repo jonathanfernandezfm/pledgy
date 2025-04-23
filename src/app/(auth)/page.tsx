@@ -1,6 +1,6 @@
 import { PatreonIcon } from "@/components/icons/patreon";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { auth, signIn } from "@/server/auth";
 import { authConfig } from "@/server/auth/config";
 import { AuthError } from "next-auth";
@@ -34,19 +34,27 @@ export default async function LoginPage(props: { searchParams: Promise<{ callbac
       <div className="absolute inset-0 z-0">
         <div className="absolute inset-0 bg-black/50 backdrop-blur-md" />
       </div>
-
-      <Card className="z-10 mx-4 w-full max-w-md">
-        <CardHeader className="space-y-1 text-center">
-          <CardTitle className="text-2xl font-bold">Welcome back</CardTitle>
-          <CardDescription>Sign in to your library using Patreon</CardDescription>
-        </CardHeader>
-        <CardContent className="flex flex-col items-center">
-          <Button className="w-full max-w-xs" variant="outline" onClick={handleSignIn}>
-            <PatreonIcon className="mr-2 h-4 w-4" />
-            Login with Patreon
-          </Button>
-        </CardContent>
-      </Card>
+      <div className="z-10 p-6">
+        <div className="flex min-h-[80vh] items-center justify-center">
+          <Card className="w-full max-w-md shadow-lg">
+            <CardHeader className="space-y-1 text-center">
+              <CardTitle className="text-2xl">Welcome to Pledgium</CardTitle>
+              <CardDescription>Sign in to access your account</CardDescription>
+            </CardHeader>
+            <CardContent className="flex flex-col items-center space-y-6">
+              <div className="space-y-2 text-center">
+                <p className="text-md text-muted-foreground">We use Patreon for authentication. No additional credentials required.</p>
+              </div>
+            </CardContent>
+            <CardFooter className="flex justify-center">
+              <Button className="w-full max-w-xs" variant="outline" onClick={handleSignIn}>
+                <PatreonIcon className="mr-2 h-4 w-4" />
+                Login with Patreon
+              </Button>
+            </CardFooter>
+          </Card>
+        </div>
+      </div>
     </div>
   );
 }

@@ -9,7 +9,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useMemo } from "react";
 
-export function Pledges() {
+export function NavPledges() {
   const { pledges, relations } = useUserState();
   const pathname = usePathname();
 
@@ -20,7 +20,6 @@ export function Pledges() {
       const pledge = (relations as any[]).find((r: any) => r.id === p.id);
       const reward = (relations as any[]).find((r: any) => r.id === pledge.relationships.reward.data.id);
       const campaign = (relations as any[]).find((r: any) => r.id === reward.relationships.campaign.data.id);
-      console.log(pledge, reward, campaign);
       return { pledge, reward, campaign: campaign as Campaign };
     });
 

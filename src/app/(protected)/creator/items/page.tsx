@@ -19,7 +19,7 @@ export default async function Items() {
   return (
     <div>
       <Button asChild>
-        <Link href={"/creator/rewards/items/new"}>Add Item</Link>
+        <Link href={"/creator/items/new"}>Add Item</Link>
       </Button>
       <ItemsTable items={items} />
     </div>

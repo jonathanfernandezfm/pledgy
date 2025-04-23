@@ -1,0 +1,233 @@
+"use client";
+
+import { format } from "date-fns";
+import { Calendar, ChevronLeft, ChevronRight, Clock, Download, DownloadCloud, File as FileIcon, FileText, Heart, ImageIcon, Maximize2 } from "lucide-react";
+import Image from "next/image";
+import { useState } from "react";
+
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Separator } from "@/components/ui/separator";
+import { cn, getImageLink } from "@/lib/utils";
+import { type File, type Item } from "@prisma/client";
+import { useRouter } from "next/navigation";
+
+interface ItemDetailsProps {
+  item: Item & { files: File[] };
+}
+
+export function ItemDetails({ item }: ItemDetailsProps) {
+  const [currentImageIndex, setCurrentImageIndex] = useState(0);
+  const [isFavorite, setIsFavorite] = useState(false);
+  const router = useRouter();
+
+  const images = item.files.filter((f) => f.type === "image");
+  const currentImage = images[currentImageIndex];
+
+  const nextImage = () => {
+    setCurrentImageIndex((prev) => (prev + 1) % images.length);
+  };
+
+  const prevImage = () => {
+    setCurrentImageIndex((prev) => (prev - 1 + images.length) % images.length);
+  };
+
+  const toggleFavorite = () => {
+    setIsFavorite(!isFavorite);
+  };
+
+  const formatFileSize = (bytes: number) => {
+    if (bytes < 1024) return bytes + " B";
+    else if (bytes < 1048576) return (bytes / 1024).toFixed(1) + " KB";
+    else return (bytes / 1048576).toFixed(1) + " MB";
+  };
+
+  const getFileIcon = (type: string) => {
+    switch (type) {
+      case "pdf":
+        return <FileText className="h-5 w-5 text-red-500" />;
+      case "docx":
+      case "doc":
+        return <FileText className="h-5 w-5 text-blue-500" />;
+      case "xlsx":
+      case "xls":
+        return <FileText className="h-5 w-5 text-green-500" />;
+      case "txt":
+        return <FileText className="h-5 w-5 text-gray-500" />;
+      default:
+        return <FileIcon className="h-5 w-5 text-gray-500" />;
+    }
+  };
+
+  return (
+    <div className="space-y-8">
+      <div className="flex flex-col gap-4">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <Button variant="secondary" onClick={() => router.back()}>
+              Back
+            </Button>
+            <h1 className="text-2xl font-bold">{item.title}</h1>
+            <Badge variant="outline" className="text-sm capitalize">
+              {item.month} {item.year}
+            </Badge>
+          </div>
+          <div className="flex items-center gap-2">
+            <Button variant="outline" size="sm">
+              <ImageIcon className="mr-2 h-4 w-4" />
+              Download Images
+            </Button>
+
+            <Button variant="outline" size="sm">
+              <DownloadCloud className="mr-2 h-4 w-4" />
+              Download All
+            </Button>
+
+            <Button variant={isFavorite ? "default" : "outline"} size="icon" className="h-9 w-9" onClick={toggleFavorite}>
+              <Heart className={cn("h-4 w-4", isFavorite ? "fill-current" : "")} />
+              <span className="sr-only">{isFavorite ? "Remove from favorites" : "Add to favorites"}</span>
+            </Button>
+          </div>
+        </div>
+        <p className="text-muted-foreground">{item.description}</p>
+      </div>
+
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-[1fr_1fr]">
+        {/* Left column - Images */}
+        <div>
+          <Card>
+            <CardContent className="relative p-0">
+              {/* Main carousel image */}
+              <div className="relative aspect-square overflow-hidden rounded-t-lg">
+                <Image src={getImageLink(currentImage?.url) ?? "/placeholder.svg"} alt={currentImage?.name ?? "Item image"} fill className="object-cover" />
+
+                <div className="absolute inset-0 flex items-center justify-between p-4">
+                  <Button variant="secondary" size="icon" className="h-8 w-8 rounded-full opacity-80 hover:opacity-100" onClick={prevImage}>
+                    <ChevronLeft className="h-4 w-4" />
+                    <span className="sr-only">Previous</span>
+                  </Button>
+                  <Button variant="secondary" size="icon" className="h-8 w-8 rounded-full opacity-80 hover:opacity-100" onClick={nextImage}>
+                    <ChevronRight className="h-4 w-4" />
+                    <span className="sr-only">Next</span>
+                  </Button>
+                </div>
+
+                <Dialog>
+                  <DialogTrigger asChild>
+                    <Button variant="secondary" size="icon" className="absolute right-4 top-4 h-8 w-8 rounded-full opacity-80 hover:opacity-100">
+                      <Maximize2 className="h-4 w-4" />
+                      <span className="sr-only">View full size</span>
+                    </Button>
+                  </DialogTrigger>
+                  <DialogTitle hidden>View full size images</DialogTitle>
+                  <DialogContent className="max-w-4xl">
+                    <div className="relative aspect-square max-h-[80vh]">
+                      <Image src={getImageLink(currentImage?.url) ?? "/placeholder.svg"} alt={currentImage?.name ?? "Item image"} fill className="object-contain" />
+                    </div>
+                    <div className="mt-2 text-center text-sm">
+                      {currentImage?.name} ({formatFileSize(currentImage?.size ?? 0)})
+                    </div>
+                  </DialogContent>
+                </Dialog>
+              </div>
+
+              {/* Thumbnail navigation */}
+              <div className="p-4">
+                <div className="mb-2 flex items-center justify-between">
+                  <h3 className="flex items-center gap-1 font-medium">
+                    <ImageIcon className="h-4 w-4" />
+                    Images
+                  </h3>
+                  <span className="text-sm text-muted-foreground">
+                    {currentImageIndex + 1} of {images.length}
+                  </span>
+                </div>
+                <div className="flex gap-2 overflow-x-auto pb-2">
+                  {images.map((image, index) => (
+                    <button
+                      key={image.id}
+                      onClick={() => setCurrentImageIndex(index)}
+                      className={cn("relative h-16 w-16 flex-shrink-0 overflow-hidden rounded-md border-2", index === currentImageIndex ? "border-primary" : "border-transparent")}
+                    >
+                      <Image src={getImageLink(image.url) ?? "/placeholder.svg"} alt={image.name} fill className="object-cover" />
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+
+        {/* Right column - Details and Files */}
+        <div className="space-y-6">
+          <Card>
+            <CardContent className="p-4">
+              <h3 className="mb-4 font-medium">Details</h3>
+              <div className="space-y-4">
+                <div className="grid grid-cols-[1fr_auto] gap-2">
+                  <div className="text-sm font-medium">Start Date</div>
+                  <div className="flex items-center gap-1 text-right text-sm">
+                    <Calendar className="h-3.5 w-3.5 text-muted-foreground" />
+                    {format(item.startDate, "PPP")}
+                  </div>
+
+                  <div className="text-sm font-medium">End Date</div>
+                  <div className="flex items-center gap-1 text-right text-sm">
+                    <Calendar className="h-3.5 w-3.5 text-muted-foreground" />
+                    {format(item.endDate, "PPP")}
+                  </div>
+
+                  <div className="text-sm font-medium">Duration</div>
+                  <div className="flex items-center gap-1 text-right text-sm">
+                    <Clock className="h-3.5 w-3.5 text-muted-foreground" />
+                    {Math.ceil((item.endDate.getTime() - item.startDate.getTime()) / (1000 * 60 * 60 * 24))} days
+                  </div>
+                </div>
+
+                <Separator />
+
+                <div className="grid grid-cols-[1fr_auto] gap-2">
+                  <div className="text-sm font-medium">Month</div>
+                  <div className="text-right text-sm capitalize">{item.month}</div>
+
+                  <div className="text-sm font-medium">Year</div>
+                  <div className="text-right text-sm">{item.year}</div>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardContent className="p-4">
+              <h3 className="mb-4 flex items-center gap-1 font-medium">
+                <FileText className="h-4 w-4" />
+                Files
+              </h3>
+              <div className="space-y-3">
+                {item.files.map((file) => (
+                  <div key={file.id} className="flex items-center justify-between rounded-lg border bg-card p-3 transition-colors hover:bg-accent/50">
+                    <div className="flex items-center gap-3">
+                      {getFileIcon(file.type)}
+                      <div>
+                        <p className="text-sm font-medium">{file.name}</p>
+                        <p className="text-xs text-muted-foreground">{formatFileSize(file.size)}</p>
+                      </div>
+                    </div>
+                    <Button variant="ghost" size="icon" asChild>
+                      <a href={file.url} download={file.name}>
+                        <Download className="h-4 w-4" />
+                        <span className="sr-only">Download {file.name}</span>
+                      </a>
+                    </Button>
+                  </div>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+      </div>
+    </div>
+  );
+}

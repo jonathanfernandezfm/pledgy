@@ -9,7 +9,7 @@ import { logger } from "@/server/logger";
 import { revalidatePath } from "next/cache";
 import { type z } from "zod";
 
-export default async function editItem(id: string, values: z.infer<typeof CreateItemSchema>, keys: string[]) {
+export default async function editItem(id: string, values: z.infer<typeof CreateItemSchema>) {
   const session = await auth();
 
   // Auth is required
@@ -41,7 +41,7 @@ export default async function editItem(id: string, values: z.infer<typeof Create
     return { errors: validatedFields.error.flatten(), success: false };
   }
 
-  const { title, description, startDate, endDate, month, year, mainImage, campaign } = validatedFields.data;
+  const { title, description, startDate, endDate, month, year, images, files, campaign } = validatedFields.data;
 
   // Update the item
   const newItem = await db.item.update({
@@ -59,29 +59,8 @@ export default async function editItem(id: string, values: z.infer<typeof Create
     },
   });
 
-  if (mainImage) {
-    await db.file.updateMany({
-      where: {
-        itemId: id,
-      },
-      data: {
-        primary: false,
-      },
-    });
-
-    await db.file.updateMany({
-      where: {
-        itemId: id,
-        name: mainImage,
-      },
-      data: {
-        primary: true,
-      },
-    });
-  }
-
   // Move and connect the files to the item
-  for (const key of keys) {
+  for (const key of [...images, ...files]) {
     const file = await db.file.findUnique({
       where: {
         key,
@@ -102,7 +81,6 @@ export default async function editItem(id: string, values: z.infer<typeof Create
       data: {
         key: `${session.user.id}/${newItem.id}/${file.name}`,
         url: `https://${env.S3_BUCKET}.${env.S3_BUCKET_URL}/${session.user.id}/${newItem.id}/${file.name}`,
-        primary: file.name === mainImage,
         item: {
           connect: {
             id: newItem.id,
@@ -112,7 +90,7 @@ export default async function editItem(id: string, values: z.infer<typeof Create
     });
   }
 
-  revalidatePath(`/creator/rewards/items/${newItem.id}`);
+  revalidatePath(`/creator/items/${newItem.id}`);
 
   return {
     success: true,

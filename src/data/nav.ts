@@ -16,12 +16,12 @@ export const navData = {
       items: [
         {
           title: "Items",
-          url: "/creator/rewards/items",
+          url: "/creator/items",
           icon: BoxIcon,
         },
         {
           title: "Royalties",
-          url: "/creator/rewards/royalties",
+          url: "/creator/royalties",
           icon: Trophy,
         },
       ],

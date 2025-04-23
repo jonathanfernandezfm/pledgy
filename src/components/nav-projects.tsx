@@ -2,7 +2,7 @@
 
 import { type LucideIcon } from "lucide-react";
 
-import { SidebarGroup, SidebarGroupLabel, SidebarMenuButton, SidebarMenuItem, SidebarMenuSub, useSidebar } from "@/components/ui/sidebar";
+import { SidebarGroup, SidebarGroupLabel, SidebarMenu, SidebarMenuButton, SidebarMenuItem, useSidebar } from "@/components/ui/sidebar";
 import Link from "next/link";
 
 export function NavProjects({
@@ -24,7 +24,7 @@ export function NavProjects({
       {projects.map((item) => (
         <SidebarGroup key={item.title}>
           <SidebarGroupLabel>{item.title}</SidebarGroupLabel>
-          <SidebarMenuSub>
+          <SidebarMenu>
             {item.items.map((item) => (
               <SidebarMenuItem key={item.title}>
                 <SidebarMenuButton asChild>
@@ -35,7 +35,7 @@ export function NavProjects({
                 </SidebarMenuButton>
               </SidebarMenuItem>
             ))}
-          </SidebarMenuSub>
+          </SidebarMenu>
         </SidebarGroup>
       ))}
     </>

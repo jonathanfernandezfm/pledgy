@@ -2,7 +2,7 @@
 
 import { type LucideIcon } from "lucide-react";
 
-import { SidebarGroup, SidebarGroupLabel, SidebarMenu, SidebarMenuButton, SidebarMenuItem, SidebarMenuSub } from "@/components/ui/sidebar";
+import { SidebarGroup, SidebarGroupLabel, SidebarMenu, SidebarMenuButton, SidebarMenuItem } from "@/components/ui/sidebar";
 import Link from "next/link";
 
 export function NavMain({
@@ -19,27 +19,23 @@ export function NavMain({
 }) {
   return (
     <>
-      {items.map((item, index) => {
-        const MenuItem = item.title ? SidebarMenuSub : SidebarMenu;
-
-        return (
-          <SidebarGroup key={`${item.title}${index}`}>
-            {item.title && <SidebarGroupLabel>{item.title}</SidebarGroupLabel>}
-            <MenuItem>
-              {item.items.map((item) => (
-                <SidebarMenuItem key={item.title}>
-                  <SidebarMenuButton asChild tooltip={item.title}>
-                    <Link href={item.url}>
-                      <item.icon />
-                      <span>{item.title}</span>
-                    </Link>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              ))}
-            </MenuItem>
-          </SidebarGroup>
-        );
-      })}
+      {items.map((item, index) => (
+        <SidebarGroup key={`${item.title}${index}`}>
+          {item.title && <SidebarGroupLabel>{item.title}</SidebarGroupLabel>}
+          <SidebarMenu>
+            {item.items.map((item) => (
+              <SidebarMenuItem key={item.title}>
+                <SidebarMenuButton asChild tooltip={item.title}>
+                  <Link href={item.url}>
+                    <item.icon />
+                    <span>{item.title}</span>
+                  </Link>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+            ))}
+          </SidebarMenu>
+        </SidebarGroup>
+      ))}
     </>
     // <SidebarGroup>
     //   <SidebarGroupLabel>Platform</SidebarGroupLabel>

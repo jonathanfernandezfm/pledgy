@@ -135,7 +135,7 @@ export function ItemsTable({ items }: { items: (Item & { files: File[] })[] }) {
 
   function navigateToItem(id: string) {
     return () => {
-      router.push(`/creator/rewards/items/${id}`);
+      router.push(`/creator/items/${id}`);
     };
   }
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { Pledges } from "@/components/pledges";
+import { NavPledges } from "@/components/nav-pledges";
 import { SettingsCreator } from "@/components/settings-creator";
 import { SidebarGroup, SidebarMenu } from "@/components/ui/sidebar";
 import { usePathname } from "next/navigation";
@@ -18,7 +18,7 @@ export function SidebarMenuContent() {
     return (
       <SidebarGroup>
         <SidebarMenu>
-          <Pledges />
+          <NavPledges />
         </SidebarMenu>
       </SidebarGroup>
     );
