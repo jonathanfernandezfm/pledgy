@@ -2,19 +2,20 @@
 
 import createItem from "@/actions/create-item";
 import editItem from "@/actions/edit-item";
+import { Breadcrumb } from "@/components/breadcrum";
 import FileUploader from "@/components/forms/files-form";
 import ImageUploader from "@/components/forms/images-form";
 import ItemInfoForm from "@/components/forms/item-info-form";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
 import { Form } from "@/components/ui/form";
 import { useUserState } from "@/providers/user-provider";
 import { CreateItemSchema } from "@/schemas/CreateItemSchema";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { type File as FilePrisma } from "@prisma/client";
+import { Loader2, X } from "lucide-react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import { useForm } from "react-hook-form";
 import { type z } from "zod";
 
@@ -29,8 +30,8 @@ export interface CreateItemFormProps {
 
 export default function CreateItemForm({ item }: CreateItemFormProps) {
   const [isPending, startTransition] = useTransition();
-  const [images, setImages] = useState<File[]>([]);
-  const [files, setFiles] = useState<File[]>([]);
+  const [images, setImages] = useState<(File | FilePrisma)[]>([]);
+  const [files, setFiles] = useState<(File | FilePrisma)[]>([]);
   const { campaign } = useUserState();
 
   const form = useForm<z.infer<typeof CreateItemSchema>>({
@@ -48,6 +49,13 @@ export default function CreateItemForm({ item }: CreateItemFormProps) {
     },
   });
 
+  useEffect(() => {
+    if (item) {
+      setImages(item.images || []);
+      setFiles(item.files || []);
+    }
+  }, [item]);
+
   async function onSubmit(values: z.infer<typeof CreateItemSchema>) {
     startTransition(async () => {
       const result = item ? await editItem(item.id, values) : await createItem(values);
@@ -57,39 +65,56 @@ export default function CreateItemForm({ item }: CreateItemFormProps) {
         else form.reset();
       }
 
-      console.log(form.getValues());
-      form.resetField("files");
-      form.resetField("images");
-      console.log(form.getValues());
+      // form.resetField("files");
+      // form.resetField("images");
+      redirect("/creator/items");
 
-      if (result.errors) {
-        // TODO HANDLE ERRORS
-      }
+      // if (result.errors) {
+      //   // TODO HANDLE ERRORS
+      // }
     });
   }
 
-  console.log(item?.images);
   return (
-    <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-        <Card className="rounded-md bg-background-2">
-          <CardContent className="flex items-center justify-end gap-2 p-2">
-            <Button type="button" variant="secondary" asChild>
-              <Link href="/creator/items">Cancel</Link>
-            </Button>
-            <Button type="submit" disabled={isPending || !form.formState.isDirty}>
-              Submit
-            </Button>
-          </CardContent>
-        </Card>
-        <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
-          <div className="space-y-6">
-            <ImageUploader images={images} imagesExisting={item?.images ?? []} setImages={setImages} form={form} />
-            <FileUploader files={files} setFiles={setFiles} form={form} />
-          </div>
-          <ItemInfoForm form={form} />
+    <>
+      <div className="mb-6 flex items-center justify-between">
+        <Breadcrumb
+          items={[
+            { label: "Items", href: "/creator/items" },
+            { label: item ? "Edit" : "Create", href: "/creator/items" },
+            { label: item?.values?.title ?? "Item", href: "" },
+          ]}
+        />
+        <div className="flex gap-2">
+          <Button variant="outline" asChild>
+            <Link href="/creator/items">
+              <X className="mr-2 h-4 w-4" />
+              Cancel
+            </Link>
+          </Button>
+          <Button type="submit" form="create-item-form" disabled={!form.formState.isDirty || form.formState.isSubmitting || !form.formState.isValid || isPending}>
+            {isPending ? (
+              <>
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                Saving...
+              </>
+            ) : (
+              "Save"
+            )}
+          </Button>
         </div>
-      </form>
-    </Form>
+      </div>
+      <Form {...form}>
+        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4" id="create-item-form">
+          <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
+            <div className="space-y-6">
+              <ImageUploader images={images} setImages={setImages} form={form} />
+              <FileUploader files={files} setFiles={setFiles} form={form} />
+            </div>
+            <ItemInfoForm form={form} />
+          </div>
+        </form>
+      </Form>
+    </>
   );
 }

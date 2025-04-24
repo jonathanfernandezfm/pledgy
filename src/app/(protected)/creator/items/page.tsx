@@ -1,7 +1,9 @@
-import { ItemsTable } from "@/components/tables/items-table";
+import { Breadcrumb } from "@/components/breadcrum";
+import { CreatorItemsList } from "@/components/tables/creator-items-list";
 import { Button } from "@/components/ui/button";
 import { auth } from "@/server/auth";
 import { db } from "@/server/db";
+import { Plus } from "lucide-react";
 import Link from "next/link";
 
 export default async function Items() {
@@ -18,10 +20,16 @@ export default async function Items() {
 
   return (
     <div>
-      <Button asChild>
-        <Link href={"/creator/items/new"}>Add Item</Link>
-      </Button>
-      <ItemsTable items={items} />
+      <div className="mb-6 flex items-center justify-between">
+        <Breadcrumb items={[{ label: "Items", href: "" }]} />
+        <Button asChild>
+          <Link href="/creator/items/create">
+            <Plus className="mr-2 h-4 w-4" />
+            Create Item
+          </Link>
+        </Button>
+      </div>
+      <CreatorItemsList items={items} />
     </div>
   );
 }

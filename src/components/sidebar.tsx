@@ -32,7 +32,7 @@ export function SidebarMain() {
                   <Command className="size-4" />
                 </div>
                 <div className="grid flex-1 text-left text-sm leading-tight">
-                  <span className="truncate font-semibold">Patreon Delivery</span>
+                  <span className="truncate font-semibold">Pledgy</span>
                   <span className="truncate text-xs">Library</span>
                 </div>
               </Link>

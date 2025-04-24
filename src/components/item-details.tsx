@@ -206,7 +206,7 @@ export function ItemDetails({ item }: ItemDetailsProps) {
                 Files
               </h3>
               <div className="space-y-3">
-                {item.files.map((file) => (
+                {item.files.filter(f => f.type === "file").map((file) => (
                   <div key={file.id} className="flex items-center justify-between rounded-lg border bg-card p-3 transition-colors hover:bg-accent/50">
                     <div className="flex items-center gap-3">
                       {getFileIcon(file.type)}

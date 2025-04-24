@@ -38,5 +38,9 @@ export default async function Item({ params }: Readonly<{ params: Promise<{ id: 
     },
   };
 
-  return <CreateItemForm item={props.item} />;
+  return (
+    <div>
+      <CreateItemForm item={props.item} />
+    </div>
+  );
 }

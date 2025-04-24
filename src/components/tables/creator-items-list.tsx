@@ -1,0 +1,310 @@
+"use client";
+
+import { format } from "date-fns";
+import { ArrowUpDown, Calendar, Edit, Eye, FileText, Filter, ImageIcon, MoreHorizontal, Plus, Search, Trash2, Upload } from "lucide-react";
+import Image from "next/image";
+import Link from "next/link";
+import { useState } from "react";
+
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { Checkbox } from "@/components/ui/checkbox";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { Input } from "@/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { getImageLink } from "@/lib/utils";
+import { type File, type Item } from "@prisma/client";
+
+interface CreatorItemsListProps {
+  items: (Item & { files: File[] })[];
+}
+
+type SortField = "title" | "startDate" | "month" | "status";
+type SortDirection = "asc" | "desc";
+
+export function CreatorItemsList({ items }: CreatorItemsListProps) {
+  const [searchQuery, setSearchQuery] = useState("");
+  const [selectedItems, setSelectedItems] = useState<string[]>([]);
+  const [sortField, setSortField] = useState<SortField>("startDate");
+  const [sortDirection, setSortDirection] = useState<SortDirection>("desc");
+  // const [statusFilter, setStatusFilter] = useState<string>("all");
+  const [monthFilter, setMonthFilter] = useState<string>("all");
+
+  // Handle item selection
+  const toggleItemSelection = (itemId: string) => {
+    setSelectedItems((prev) => (prev.includes(itemId) ? prev.filter((id) => id !== itemId) : [...prev, itemId]));
+  };
+
+  // Handle select all
+  const toggleSelectAll = () => {
+    if (selectedItems.length === filteredItems.length) {
+      setSelectedItems([]);
+    } else {
+      setSelectedItems(filteredItems.map((item) => item.id));
+    }
+  };
+
+  // Handle sort
+  const handleSort = (field: SortField) => {
+    if (sortField === field) {
+      setSortDirection(sortDirection === "asc" ? "desc" : "asc");
+    } else {
+      setSortField(field);
+      setSortDirection("asc");
+    }
+  };
+
+  // Filter items based on search query and filters
+  const filteredItems = items
+    .filter(
+      (item) =>
+        (item.title.toLowerCase().includes(searchQuery.toLowerCase()) || item.description.toLowerCase().includes(searchQuery.toLowerCase())) &&
+        // (statusFilter === "all" || item. === statusFilter) && // TODO STATUS FOR ITEMS
+        (monthFilter === "all" || item.month === monthFilter),
+    )
+    .sort((a, b) => {
+      const direction = sortDirection === "asc" ? 1 : -1;
+
+      switch (sortField) {
+        case "title":
+          return a.title.localeCompare(b.title) * direction;
+        case "startDate":
+          return (a.startDate.getTime() - b.startDate.getTime()) * direction;
+        case "month":
+          const months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+          return (months.indexOf(a.month) - months.indexOf(b.month)) * direction;
+        // case "status":
+        //   return a.status.localeCompare(b.status) * direction;
+        default:
+          return 0;
+      }
+    });
+
+  // Get unique months and statuses for filters
+  const uniqueMonths = Array.from(new Set(items.map((item) => item.month)));
+  // const uniqueStatuses = Array.from(new Set(items.map((item) => item.status)));
+
+  // Status badge color mapping
+  const getStatusBadge = (status: string) => {
+    switch (status) {
+      case "published":
+        return <Badge className="bg-green-500">Published</Badge>;
+      case "draft":
+        return <Badge variant="outline">Draft</Badge>;
+      case "scheduled":
+        return <Badge className="bg-blue-500">Scheduled</Badge>;
+      default:
+        return <Badge variant="secondary">{status}</Badge>;
+    }
+  };
+
+  return (
+    <Card>
+      <CardContent className="p-0">
+        <div className="border-b p-4">
+          <div className="flex flex-col justify-between gap-4 sm:flex-row">
+            <div className="relative w-full sm:max-w-xs">
+              <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+              <Input type="search" placeholder="Search items..." className="pl-8" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} />
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {/* <Select value={statusFilter} onValueChange={setStatusFilter}>
+                <SelectTrigger className="w-[130px]">
+                  <SelectValue placeholder="Status" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Statuses</SelectItem>
+                  {uniqueStatuses.map((status) => (
+                    <SelectItem key={status} value={status}>
+                      {status.charAt(0).toUpperCase() + status.slice(1)}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select> */}
+
+              <Select value={monthFilter} onValueChange={setMonthFilter}>
+                <SelectTrigger className="w-[130px]">
+                  <SelectValue placeholder="Month" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Months</SelectItem>
+                  {uniqueMonths.map((month) => (
+                    <SelectItem key={month} value={month} className="capitalize">
+                      {month}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+
+              <Button variant="outline" size="sm" className="h-full">
+                <Filter className="mr-2 h-4 w-4" />
+                More Filters
+              </Button>
+            </div>
+          </div>
+
+          {selectedItems.length > 0 && (
+            <div className="mt-4 flex items-center justify-between rounded-md bg-muted/50 p-2">
+              <span className="text-sm">
+                {selectedItems.length} item{selectedItems.length !== 1 && "s"} selected
+              </span>
+              <div className="flex gap-2">
+                <Button variant="outline" size="sm">
+                  <Upload className="mr-2 h-4 w-4" />
+                  Publish
+                </Button>
+                <Button variant="destructive" size="sm">
+                  <Trash2 className="mr-2 h-4 w-4" />
+                  Delete
+                </Button>
+              </div>
+            </div>
+          )}
+        </div>
+
+        <div className="overflow-x-auto">
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead className="w-[40px]">
+                  <Checkbox checked={filteredItems.length > 0 && selectedItems.length === filteredItems.length} onCheckedChange={toggleSelectAll} aria-label="Select all" />
+                </TableHead>
+                <TableHead className="w-[50px]"></TableHead>
+                <TableHead>
+                  <Button variant="ghost" onClick={() => handleSort("title")} className="flex items-center font-medium">
+                    Name
+                    <ArrowUpDown className="ml-2 h-4 w-4" />
+                  </Button>
+                </TableHead>
+                <TableHead>
+                  <Button variant="ghost" onClick={() => handleSort("startDate")} className="flex items-center font-medium">
+                    Dates
+                    <ArrowUpDown className="ml-2 h-4 w-4" />
+                  </Button>
+                </TableHead>
+                <TableHead>
+                  <Button variant="ghost" onClick={() => handleSort("month")} className="flex items-center font-medium">
+                    Month/Year
+                    <ArrowUpDown className="ml-2 h-4 w-4" />
+                  </Button>
+                </TableHead>
+                <TableHead>
+                  <Button variant="ghost" onClick={() => handleSort("status")} className="flex items-center font-medium">
+                    Status
+                    <ArrowUpDown className="ml-2 h-4 w-4" />
+                  </Button>
+                </TableHead>
+                <TableHead>Content</TableHead>
+                <TableHead className="w-[100px]">Actions</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {filteredItems.length === 0 ? (
+                <TableRow>
+                  <TableCell colSpan={8} className="py-8 text-center">
+                    <div className="flex flex-col items-center justify-center text-muted-foreground">
+                      <ImageIcon className="mb-2 h-12 w-12" />
+                      <h3 className="text-lg font-medium">No items found</h3>
+                      <p className="text-sm">Try adjusting your search or filters.</p>
+                    </div>
+                  </TableCell>
+                </TableRow>
+              ) : (
+                filteredItems.map((item) => (
+                  <TableRow key={item.id} className="group">
+                    <TableCell>
+                      <Checkbox checked={selectedItems.includes(item.id)} onCheckedChange={() => toggleItemSelection(item.id)} aria-label={`Select ${item.title}`} />
+                    </TableCell>
+                    <TableCell>
+                      <div className="relative h-10 w-10 overflow-hidden rounded-md bg-muted">
+                        {item.files.find((f) => f.type === "image") ? (
+                          <Image src={getImageLink(item.files.find((f) => f.type === "image")?.url) ?? "/placeholder.svg"} alt={item.title} fill className="object-cover" />
+                        ) : (
+                          <div className="flex h-full items-center justify-center">
+                            <ImageIcon className="h-5 w-5 text-muted-foreground" />
+                          </div>
+                        )}
+                      </div>
+                    </TableCell>
+                    <TableCell>
+                      <div className="font-medium">{item.title}</div>
+                      <div className="line-clamp-1 text-sm text-muted-foreground">{item.description}</div>
+                    </TableCell>
+                    <TableCell>
+                      <div className="flex items-center">
+                        <Calendar className="mr-2 h-4 w-4 text-muted-foreground" />
+                        <div>
+                          <div className="text-sm">{format(item.startDate, "MMM d, yyyy")}</div>
+                          {!item.startDate.toDateString().includes(item.endDate.toDateString()) && <div className="text-sm text-muted-foreground">to {format(item.endDate, "MMM d, yyyy")}</div>}
+                        </div>
+                      </div>
+                    </TableCell>
+                    <TableCell>
+                      <div className="text-sm capitalize">
+                        {item.month} {item.year}
+                      </div>
+                    </TableCell>
+                    <TableCell>{getStatusBadge("published")}</TableCell>
+                    <TableCell>
+                      <div className="flex items-center gap-3">
+                        <div className="flex items-center gap-1">
+                          <ImageIcon className="h-4 w-4 text-muted-foreground" />
+                          <span className="text-sm">{item.files.filter((f) => f.type === "image").length}</span>
+                        </div>
+                        <div className="flex items-center gap-1">
+                          <FileText className="h-4 w-4 text-muted-foreground" />
+                          <span className="text-sm">{item.files.filter((f) => f.type === "file").length}</span>
+                        </div>
+                      </div>
+                    </TableCell>
+                    <TableCell>
+                      <div className="flex items-center justify-end gap-2">
+                        <Button variant="ghost" size="icon" asChild className="h-8 w-8">
+                          <Link href={`/creator/items/preview/${item.id}`}>
+                            <Eye className="h-4 w-4" />
+                            <span className="sr-only">View</span>
+                          </Link>
+                        </Button>
+                        <Button variant="ghost" size="icon" asChild className="h-8 w-8">
+                          <Link href={`/creator/items/${item.id}`}>
+                            <Edit className="h-4 w-4" />
+                            <span className="sr-only">Edit</span>
+                          </Link>
+                        </Button>
+                        <DropdownMenu>
+                          <DropdownMenuTrigger asChild>
+                            <Button variant="ghost" size="icon" className="h-8 w-8">
+                              <MoreHorizontal className="h-4 w-4" />
+                              <span className="sr-only">More options</span>
+                            </Button>
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent align="end">
+                            <DropdownMenuItem>
+                              <Upload className="mr-2 h-4 w-4" />
+                              Publish
+                            </DropdownMenuItem>
+                            <DropdownMenuItem>
+                              <Plus className="mr-2 h-4 w-4" />
+                              Duplicate
+                            </DropdownMenuItem>
+                            <DropdownMenuSeparator />
+                            <DropdownMenuItem className="text-destructive">
+                              <Trash2 className="mr-2 h-4 w-4" />
+                              Delete
+                            </DropdownMenuItem>
+                          </DropdownMenuContent>
+                        </DropdownMenu>
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                ))
+              )}
+            </TableBody>
+          </Table>
+        </div>
+      </CardContent>
+    </Card>
+  );
+}

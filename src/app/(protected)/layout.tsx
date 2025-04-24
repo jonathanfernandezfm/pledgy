@@ -1,8 +1,5 @@
-import { BreadcrumbData } from "@/components/breadcrum-data";
 import { SidebarMain } from "@/components/sidebar";
-import { Breadcrumb, BreadcrumbList } from "@/components/ui/breadcrumb";
-import { Separator } from "@/components/ui/separator";
-import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
+import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { loadUser } from "@/lib/patreon";
 import { UserProvider } from "@/providers/user-provider";
 import { auth } from "@/server/auth";
@@ -25,18 +22,7 @@ export default async function ProtectedLayout({ children }: Readonly<{ children:
     <UserProvider data={userData}>
       <SidebarProvider>
         <SidebarMain />
-        <SidebarInset>
-          <header className="flex h-16 shrink-0 items-center gap-2 transition-[width,height] ease-linear group-has-[[data-collapsible=icon]]/sidebar-wrapper:h-12">
-            <div className="flex items-center gap-2 px-4">
-              <SidebarTrigger className="-ml-1" />
-              <Separator orientation="vertical" className="mr-2 h-4" />
-              <Breadcrumb>
-                <BreadcrumbList>
-                  <BreadcrumbData />
-                </BreadcrumbList>
-              </Breadcrumb>
-            </div>
-          </header>
+        <SidebarInset className="p-6">
           <div>{children}</div>
         </SidebarInset>
       </SidebarProvider>

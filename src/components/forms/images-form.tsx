@@ -17,33 +17,42 @@ import { type UseFormReturn } from "react-hook-form";
 import { type z } from "zod";
 
 interface ImageUploaderProps {
-  images: File[];
-  imagesExisting: FilePrisma[];
-  setImages: React.Dispatch<React.SetStateAction<File[]>>;
+  images: (File | FilePrisma)[];
+  setImages: React.Dispatch<React.SetStateAction<(File | FilePrisma)[]>>;
   form: UseFormReturn<z.infer<typeof CreateItemSchema>>;
 }
 
 interface SortableImageItemProps {
-  file?: File;
-  fileExisting?: FilePrisma;
-  index: number;
-  onRemove: (index: number) => void;
+  file?: File | FilePrisma;
+  id: string;
+  onRemove: (id: string) => void;
   onUploadCompleted: (key: string) => void;
 }
 
-function SortableImageItem({ file, fileExisting, index, onRemove, onUploadCompleted }: SortableImageItemProps) {
-  const { upload, uploading, progress } = useUpload("/api/files/upload", onUploadCompleted, { isImage: true });
-  console.log(`image-${index}`, fileExisting?.name);
+// Generate a stable ID for File objects
+function getFileId(file: File, index: number): string {
+  return `file-${file.name}-${file.size}-${index}`;
+}
 
-  console.log(fileExisting);
+// Ensure each item has a stable ID
+function ensureItemId(item: File | FilePrisma, index: number): string {
+  if (item instanceof File) {
+    return getFileId(item, index);
+  }
+  return item.id;
+}
+
+function SortableImageItem({ file, id, onRemove, onUploadCompleted }: SortableImageItemProps) {
+  const { upload, uploading, progress } = useUpload("/api/files/upload", onUploadCompleted, { isImage: true });
+
   useEffect(() => {
-    if (!uploading && file) {
+    if (!uploading && file && file instanceof File) {
       void upload(file);
     }
   }, [file]);
 
   const { attributes, listeners, setNodeRef, transform, transition } = useSortable({
-    id: `image-${index}`,
+    id,
   });
 
   const style = {
@@ -54,23 +63,25 @@ function SortableImageItem({ file, fileExisting, index, onRemove, onUploadComple
   const [preview, setPreview] = useState<string>("");
 
   useState(() => {
-    const objectUrl = fileExisting ? getImageLink(fileExisting?.url) : file ? URL.createObjectURL(file) : "";
-    setPreview(objectUrl);
+    let objectUrl = "";
 
-    return () => URL.revokeObjectURL(objectUrl);
+    if (file instanceof File) {
+      objectUrl = URL.createObjectURL(file);
+      setPreview(objectUrl);
+
+      return () => URL.revokeObjectURL(objectUrl);
+    } else {
+      setPreview(getImageLink(file?.url));
+    }
   });
 
-  const fileData = {
-    name: fileExisting?.name ?? file?.name,
-    size: fileExisting?.size ?? file?.size,
-    url: fileExisting?.url ?? preview,
-  };
+  const fileName = file instanceof File ? file.name : file!.name;
+  const fileSize = file instanceof File ? file.size : file!.size;
 
   return (
     <div ref={setNodeRef} style={style} className="group relative aspect-square rounded-md bg-muted/40">
       <div className="absolute inset-0 overflow-hidden rounded-md">
-        <Image src={preview || "/placeholder.svg"} alt={fileData.name ?? "Item image"} className="h-full w-full object-cover" fill />
-        {progress}
+        <Image src={preview || "/placeholder.svg"} alt={fileName ?? "Item image"} className="h-full w-full object-cover" fill />
       </div>
 
       <div className="absolute inset-0 flex items-center justify-center rounded-md bg-black/30 opacity-0 transition-opacity group-hover:opacity-100">
@@ -85,10 +96,10 @@ function SortableImageItem({ file, fileExisting, index, onRemove, onUploadComple
             <DialogTitle hidden>Preview</DialogTitle>
             <DialogContent className="max-w-3xl">
               <div className="relative aspect-square w-full">
-                <Image src={preview || "/placeholder.svg"} alt={fileData.name ?? "Item image"} className="h-full w-full object-contain" fill />
+                <Image src={preview || "/placeholder.svg"} alt={fileName ?? "Item image"} className="h-full w-full object-contain" fill />
               </div>
               <div className="mt-2 text-center text-sm">
-                {fileData.name} ({(fileData.size ?? 0 / 1024).toFixed(1)} KB)
+                {fileName} ({(fileSize ?? 0 / 1024).toFixed(1)} KB)
               </div>
             </DialogContent>
           </Dialog>
@@ -100,7 +111,7 @@ function SortableImageItem({ file, fileExisting, index, onRemove, onUploadComple
             className="h-8 w-8 rounded-full"
             onClick={(e) => {
               e.stopPropagation();
-              onRemove(index);
+              onRemove(id);
             }}
           >
             <X className="h-4 w-4" />
@@ -118,7 +129,9 @@ function SortableImageItem({ file, fileExisting, index, onRemove, onUploadComple
   );
 }
 
-export default function ImageUploader({ images, imagesExisting, setImages, form }: ImageUploaderProps) {
+export default function ImageUploader({ images, setImages, form }: ImageUploaderProps) {
+  const itemIds = images.map((item, index) => ensureItemId(item, index));
+
   const onDrop = useCallback((acceptedFiles: File[]) => {
     setImages((prev) => [...prev, ...acceptedFiles]);
   }, []);
@@ -131,15 +144,23 @@ export default function ImageUploader({ images, imagesExisting, setImages, form 
   });
 
   const handleUploadCompleted = (key: string) => {
-    form.setValue("images", [...form.getValues("images"), key]);
+    form.setValue("images", [...form.getValues("images"), key], { shouldDirty: true });
   };
 
-  const removeImage = (index: number) => {
-    setImages((prev) => prev.filter((_, i) => i !== index));
+  const removeImage = (id: string) => {
+    setImages((prev) => {
+      const index = itemIds.indexOf(id);
+      if (index === -1) return prev;
+      return prev.filter((_, i) => i !== index);
+    });
   };
 
   const sensors = useSensors(
-    useSensor(PointerSensor),
+    useSensor(PointerSensor, {
+      activationConstraint: {
+        distance: 8,
+      },
+    }),
     useSensor(KeyboardSensor, {
       coordinateGetter: sortableKeyboardCoordinates,
     }),
@@ -150,9 +171,13 @@ export default function ImageUploader({ images, imagesExisting, setImages, form 
 
     if (over && active.id !== over.id) {
       setImages((items) => {
-        const oldIndex = Number.parseInt(active.id.toString().split("-")[1] ?? "");
-        const newIndex = Number.parseInt(over.id.toString().split("-")[1] ?? "");
-        return arrayMove(items, oldIndex, newIndex);
+        const oldIndex = itemIds.indexOf(active.id.toString());
+        const newIndex = itemIds.indexOf(over.id.toString());
+
+        if (oldIndex !== -1 && newIndex !== -1) {
+          return arrayMove(items, oldIndex, newIndex);
+        }
+        return items;
       });
     }
   };
@@ -175,25 +200,16 @@ export default function ImageUploader({ images, imagesExisting, setImages, form 
             <p className="text-xs text-muted-foreground">Supports: JPG, PNG, GIF (Max 5MB each)</p>
           </div>
         </div>
-        {[...imagesExisting, ...images].length > 0 && (
+        {images.length > 0 && (
           <div className="mt-4">
             <h4 className="mb-2 text-sm font-medium">
-              {[...imagesExisting, ...images].length} {[...imagesExisting, ...images].length === 1 ? "image" : "images"} selected
+              {images.length} {images.length === 1 ? "image" : "images"} selected
             </h4>
             <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
-              <SortableContext items={[...imagesExisting, ...images].map((_, index) => `image-${index}`)} strategy={rectSortingStrategy}>
+              <SortableContext items={itemIds} strategy={rectSortingStrategy}>
                 <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
-                  {imagesExisting.map((image, index) => (
-                    <SortableImageItem key={`image-${index}`} fileExisting={image} index={index} onRemove={removeImage} onUploadCompleted={handleUploadCompleted} />
-                  ))}
-                  {images.map((file, index) => (
-                    <SortableImageItem
-                      key={`image-${index + (imagesExisting.length - 1)}`}
-                      file={file}
-                      index={index + (imagesExisting.length - 1)}
-                      onRemove={removeImage}
-                      onUploadCompleted={handleUploadCompleted}
-                    />
+                  {images.map((img, index) => (
+                    <SortableImageItem key={itemIds[index]} id={itemIds[index] ?? ""} file={img} onRemove={removeImage} onUploadCompleted={handleUploadCompleted} />
                   ))}
                 </div>
               </SortableContext>
