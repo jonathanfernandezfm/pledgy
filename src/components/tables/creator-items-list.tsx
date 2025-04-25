@@ -15,7 +15,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSepara
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { getImageLink } from "@/lib/utils";
+import { getImagesLink } from "@/lib/utils";
 import { type File, type Item } from "@prisma/client";
 
 interface CreatorItemsListProps {
@@ -235,7 +235,7 @@ export function CreatorItemsList({ items }: CreatorItemsListProps) {
                     <TableCell>
                       <div className="relative h-10 w-10 overflow-hidden rounded-md bg-muted">
                         {item.files.find((f) => f.type === "image") ? (
-                          <Image src={getImageLink(item.files.find((f) => f.type === "image")?.url) ?? "/placeholder.svg"} alt={item.title} fill className="object-cover" />
+                          <Image src={getImagesLink(item.files.find((f) => f.type === "image")?.url) ?? "/placeholder.svg"} alt={item.title} fill className="object-cover" />
                         ) : (
                           <div className="flex h-full items-center justify-center">
                             <ImageIcon className="h-5 w-5 text-muted-foreground" />

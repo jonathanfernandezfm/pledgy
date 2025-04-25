@@ -81,7 +81,44 @@ export default async function editItem(id: string, values: z.infer<typeof Create
     },
   });
 
-  for (const key of [...images, ...files]) {
+  const allFileKeys = [...images, ...files];
+  const reorderedFiles = [];
+
+  // ORDER ARRAY
+  for (const key of allFileKeys) {
+    const file = item.files.find((file) => file.key === key);
+
+    if (!file) {
+      logger.error(`File not found for key: ${key}`);
+      continue;
+    }
+
+    reorderedFiles.push(file);
+  }
+
+  // ORDER FILES
+  for (const file of reorderedFiles) {
+    try {
+      await db.file.update({
+        where: {
+          key: file.key,
+        },
+        data: {
+          item: {
+            connect: {
+              id: newItem.id,
+            },
+          },
+        },
+      });
+      logger.info(`Reordered file: ${file.key}`);
+    } catch (error) {
+      logger.error(`Failed to reorder file ${file.key}:`, error);
+    }
+  }
+
+  // MOVE FILES
+  for (const key of allFileKeys) {
     if (key.includes(`${session.user.id}/${newItem.id}`)) {
       logger.error(`File already exists for key: ${key}`);
       continue;

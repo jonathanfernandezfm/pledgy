@@ -68,7 +68,7 @@ model Item {
     month       String
     year        Int
     files       File[]
-    status      String
+    status      String   @default("draft")
     createdAt   DateTime @default(now())
 
     user        User    @relation(fields: [userId], references: [id], onDelete: Cascade)

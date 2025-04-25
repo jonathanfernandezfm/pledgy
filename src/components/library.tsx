@@ -7,7 +7,7 @@ import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@/components/
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
 import { parseMyUserPledges } from "@/lib/patreon";
-import { getImageLink } from "@/lib/utils";
+import { getImagesLink } from "@/lib/utils";
 import { useUserState } from "@/providers/user-provider";
 import { type File, type Item } from "@prisma/client";
 import { ChevronLeft, ChevronRight, DownloadCloudIcon, DownloadIcon, Eye, FileText, Filter, ImageIcon, MoreHorizontal, Search, SlidersHorizontal } from "lucide-react";
@@ -38,19 +38,32 @@ function ImageCarousel({ images }: ImageCarouselProps) {
 
   return (
     <div className="relative aspect-square overflow-hidden rounded-lg">
-      {images[currentIndex] && <Image src={getImageLink(images[currentIndex].url) || "/placeholder.svg"} alt={images[currentIndex].name} fill className="object-cover transition-opacity" />}
+      {images[currentIndex] && (
+        <Image
+          src={getImagesLink(images[currentIndex].url) || "/placeholder.svg"}
+          alt={images[currentIndex].name}
+          fill
+          className="object-cover transition-opacity"
+          onContextMenu={(e) => e.stopPropagation()}
+        />
+      )}
       {images.length > 1 && (
         <>
-          <div className="absolute inset-0 flex items-center justify-between p-2">
-            <Button variant="secondary" size="icon" className="h-8 w-8 rounded-full opacity-80 hover:opacity-100" onClick={prevImage}>
+          {/* Navigation buttons positioned at the sides only */}
+          <div className="absolute inset-y-0 left-0 flex items-center">
+            <Button variant="secondary" size="icon" className="ml-2 h-8 w-8 rounded-full opacity-80 hover:opacity-100" onClick={prevImage}>
               <ChevronLeft className="h-4 w-4" />
               <span className="sr-only">Previous</span>
             </Button>
-            <Button variant="secondary" size="icon" className="h-8 w-8 rounded-full opacity-80 hover:opacity-100" onClick={nextImage}>
+          </div>
+
+          <div className="absolute inset-y-0 right-0 flex items-center">
+            <Button variant="secondary" size="icon" className="mr-2 h-8 w-8 rounded-full opacity-80 hover:opacity-100" onClick={nextImage}>
               <ChevronRight className="h-4 w-4" />
               <span className="sr-only">Next</span>
             </Button>
           </div>
+
           <div className="absolute bottom-2 right-2 rounded-md bg-background/80 px-2 py-1 text-xs">
             {currentIndex + 1} / {images.length}
           </div>
@@ -114,7 +127,14 @@ export function Library({ items }: { id: string; items: (Item & { files: File[] 
           <Card key={item.id} className="relative overflow-hidden">
             <Dialog open={selectedItem === item.id} onOpenChange={(open) => setSelectedItem(open ? item.id : null)}>
               <DialogTrigger asChild>
-                <Button variant="ghost" className="absolute right-2 top-2 z-10 h-8 w-8 rounded-full bg-background/80 p-0" onClick={() => setSelectedItem(item.id)}>
+                <Button
+                  variant="ghost"
+                  className="absolute right-2 top-2 z-10 h-8 w-8 rounded-full bg-background/80 p-0"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setSelectedItem(item.id);
+                  }}
+                >
                   <Eye className="h-4 w-4" />
                   <span className="sr-only">View images</span>
                 </Button>
@@ -131,7 +151,7 @@ export function Library({ items }: { id: string; items: (Item & { files: File[] 
                       .filter((f) => f.type === "image")
                       .map((image) => (
                         <div key={image.id} className="relative aspect-square flex-1 overflow-hidden rounded-md border">
-                          <Image src={getImageLink(image.url) || "/placeholder.svg"} alt={image.name} fill className="object-cover" />
+                          <Image src={getImagesLink(image.url) || "/placeholder.svg"} alt={image.name} fill className="object-cover" />
                         </div>
                       ))}
                   </div>

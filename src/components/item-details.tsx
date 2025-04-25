@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Separator } from "@/components/ui/separator";
-import { cn, getImageLink } from "@/lib/utils";
+import { cn, getFilesLink, getImagesLink } from "@/lib/utils";
 import { type File, type Item } from "@prisma/client";
 import { useRouter } from "next/navigation";
 
@@ -100,26 +100,47 @@ export function ItemDetails({ item }: ItemDetailsProps) {
             <CardContent className="relative p-0">
               {/* Main carousel image */}
               <div className="relative aspect-square overflow-hidden rounded-t-lg">
-                <Image src={getImageLink(currentImage?.url) ?? "/placeholder.svg"} alt={currentImage?.name ?? "Item image"} fill className="object-cover" />
+                <Image src={getImagesLink(currentImage?.url) ?? "/placeholder.svg"} alt={currentImage?.name ?? "Item image"} fill className="object-cover" onContextMenu={(e) => e.stopPropagation()} />
 
-                <div className="absolute inset-0 flex items-center justify-between p-4">
-                  <Button variant="secondary" size="icon" className="h-8 w-8 rounded-full opacity-80 hover:opacity-100" onClick={prevImage}>
+                <div className="absolute inset-y-0 left-0 flex items-center">
+                  <Button
+                    variant="secondary"
+                    size="icon"
+                    className="ml-4 h-8 w-8 rounded-full opacity-80 hover:opacity-100"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      prevImage();
+                    }}
+                  >
                     <ChevronLeft className="h-4 w-4" />
                     <span className="sr-only">Previous</span>
                   </Button>
-                  <Button variant="secondary" size="icon" className="h-8 w-8 rounded-full opacity-80 hover:opacity-100" onClick={nextImage}>
+                </div>
+
+                <div className="absolute inset-y-0 right-0 flex items-center">
+                  <Button
+                    variant="secondary"
+                    size="icon"
+                    className="mr-4 h-8 w-8 rounded-full opacity-80 hover:opacity-100"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      nextImage();
+                    }}
+                  >
                     <ChevronRight className="h-4 w-4" />
                     <span className="sr-only">Next</span>
                   </Button>
                 </div>
 
                 <Button variant="secondary" size="icon" className="absolute right-14 top-4 h-8 w-8 rounded-full opacity-80 hover:opacity-100">
-                  <Download className="h-4 w-4" />
-                  <span className="sr-only">View full size</span>
+                  <a href={getImagesLink(currentImage?.url)} download={currentImage?.name}>
+                    <Download className="h-4 w-4" />
+                    <span className="sr-only">Download {currentImage?.name}</span>
+                  </a>
                 </Button>
                 <Dialog>
                   <DialogTrigger asChild>
-                    <Button variant="secondary" size="icon" className="absolute right-4 top-4 h-8 w-8 rounded-full opacity-80 hover:opacity-100">
+                    <Button variant="secondary" size="icon" className="absolute right-4 top-4 h-8 w-8 rounded-full opacity-80 hover:opacity-100" onClick={(e) => e.stopPropagation()}>
                       <Maximize2 className="h-4 w-4" />
                       <span className="sr-only">View full size</span>
                     </Button>
@@ -127,7 +148,13 @@ export function ItemDetails({ item }: ItemDetailsProps) {
                   <DialogTitle hidden>View full size images</DialogTitle>
                   <DialogContent className="max-w-4xl">
                     <div className="relative aspect-square max-h-[80vh]">
-                      <Image src={getImageLink(currentImage?.url) ?? "/placeholder.svg"} alt={currentImage?.name ?? "Item image"} fill className="object-contain" />
+                      <Image
+                        src={getImagesLink(currentImage?.url) ?? "/placeholder.svg"}
+                        alt={currentImage?.name ?? "Item image"}
+                        fill
+                        className="object-contain"
+                        onContextMenu={(e) => e.stopPropagation()}
+                      />
                     </div>
                     <div className="mt-2 text-center text-sm">
                       {currentImage?.name} ({formatFileSize(currentImage?.size ?? 0)})
@@ -154,7 +181,7 @@ export function ItemDetails({ item }: ItemDetailsProps) {
                       onClick={() => setCurrentImageIndex(index)}
                       className={cn("relative h-16 w-16 flex-shrink-0 overflow-hidden rounded-md border-2", index === currentImageIndex ? "border-primary" : "border-transparent")}
                     >
-                      <Image src={getImageLink(image.url) ?? "/placeholder.svg"} alt={image.name} fill className="object-cover" />
+                      <Image src={getImagesLink(image.url) ?? "/placeholder.svg"} alt={image.name} fill className="object-cover" />
                     </button>
                   ))}
                 </div>
@@ -228,7 +255,7 @@ export function ItemDetails({ item }: ItemDetailsProps) {
                         </div>
                       </div>
                       <Button variant="ghost" size="icon" asChild>
-                        <a href={file.url} download={file.name}>
+                        <a href={getFilesLink(file.url)} download={file.name}>
                           <Download className="h-4 w-4" />
                           <span className="sr-only">Download {file.name}</span>
                         </a>

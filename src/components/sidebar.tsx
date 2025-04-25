@@ -26,7 +26,7 @@ export function SidebarMain() {
     <Sidebar className="">
       <SidebarHeader>
         <div className="flex items-center justify-center p-4">
-          <Link href="/" className="flex items-center">
+          <Link href="/home" className="flex items-center">
             <Image src={LogoDark} alt="Logo" width={180} height={40} className="h-10 w-auto" />
           </Link>
         </div>

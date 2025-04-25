@@ -1,8 +1,8 @@
 import { env } from "@/env";
-import * as AWS from "@aws-sdk/client-s3";
+import { S3Client } from "@aws-sdk/client-s3";
 
 const createS3Client = () =>
-  new AWS.S3({
+  new S3Client({
     region: "nbg1",
     credentials: {
       accessKeyId: env.S3_ACCESS_KEY,

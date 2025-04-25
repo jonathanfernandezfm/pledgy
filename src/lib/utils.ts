@@ -1,3 +1,4 @@
+import { env } from "@/env";
 import { clsx, type ClassValue } from "clsx";
 import crypto from "crypto";
 import { twMerge } from "tailwind-merge";
@@ -16,9 +17,14 @@ export function hash() {
   return `${timestamp}-${randomHash}`;
 }
 
-export function getImageLink(url?: string) {
+export function getImagesLink(url?: string) {
   if (!url) return "";
-  return `/api/images${url.replace("https://patreon-delivery.nbg1.your-objectstorage.com", "")}`;
+  return `/api/images${url.replace(env.NEXT_PUBLIC_S3_URL, "")}`;
+}
+
+export function getFilesLink(url?: string) {
+  if (!url) return "";
+  return `/api/files${url.replace(env.NEXT_PUBLIC_S3_URL, "")}`;
 }
 
 export function formatMonthYear(inputDate: Date | string): string {

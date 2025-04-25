@@ -3,7 +3,7 @@
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { getFileId, type UploadStatus, useUpload } from "@/hooks/use-upload";
-import { cn, getImageLink } from "@/lib/utils";
+import { cn, getImagesLink } from "@/lib/utils";
 import { type CreateItemSchema } from "@/schemas/CreateItemSchema";
 import { closestCenter, DndContext, type DragEndEvent, KeyboardSensor, PointerSensor, useSensor, useSensors } from "@dnd-kit/core";
 import { arrayMove, rectSortingStrategy, SortableContext, sortableKeyboardCoordinates, useSortable } from "@dnd-kit/sortable";
@@ -50,7 +50,7 @@ function SortableImageItem({ file, id, uploadStatus, onRemove }: SortableImageIt
 
       return () => URL.revokeObjectURL(objectUrl);
     } else {
-      setPreview(getImageLink(file?.url));
+      setPreview(getImagesLink(file?.url));
     }
   });
 
