@@ -64,6 +64,7 @@ export const isItemPermittedForUser = async (item: Item, session: Session) => {
   if (!campaignCreator) return false;
 
   const pledgeStart = new Date(pledgeInfo.pledge.startDate);
+  console.log(item);
   if (!item?.startDate || !item?.endDate) return false;
   const { startDate, endDate } = item;
 
@@ -71,6 +72,7 @@ export const isItemPermittedForUser = async (item: Item, session: Session) => {
     (pledgeStart.getTime() >= startDate.getTime() && pledgeStart.getTime() <= endDate.getTime()) ||
     (pledgeStart.getTime() <= startDate.getTime() && new Date().getTime() >= startDate.getTime() && new Date().getTime() <= endDate.getTime());
 
+  console.log(isWithinPeriod, pledgeStart, startDate, endDate);
   if (!isWithinPeriod) {
     return false;
   }
