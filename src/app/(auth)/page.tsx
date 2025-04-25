@@ -1,6 +1,7 @@
 import { PatreonIcon } from "@/components/icons/patreon";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import LogoDark from "@/public/logo_dark.svg";
 import { auth, signIn } from "@/server/auth";
 import { authConfig } from "@/server/auth/config";
 import { AuthError } from "next-auth";
@@ -41,7 +42,7 @@ export default async function LoginPage(props: { searchParams: Promise<{ callbac
             <CardHeader className="space-y-1 text-center">
               <div className="flex items-center justify-center p-4">
                 <div className="flex items-center">
-                  <Image src="/logo_dark.svg" alt="Logo" width={180} height={40} className="h-10 w-auto" />
+                  <Image src={LogoDark} alt="Logo" width={180} height={40} className="h-10 w-auto" />
                 </div>
               </div>
               <CardTitle className="mt-2 text-2xl">Welcome to</CardTitle>

@@ -248,7 +248,7 @@ export function CreatorItemsList({ items }: CreatorItemsListProps) {
                       <div className="line-clamp-1 text-sm text-muted-foreground">{item.description}</div>
                     </TableCell>
                     <TableCell>
-                      <div className="flex items-center">
+                      <div className="flex min-w-[180px] items-center">
                         <Calendar className="mr-2 h-4 w-4 text-muted-foreground" />
                         <div>
                           <div className="text-sm">{format(item.startDate, "MMM d, yyyy")}</div>

@@ -1,6 +1,7 @@
 import { NavUser } from "@/components/nav-user";
 import { SidebarMenuContent } from "@/components/sidebar-content";
 import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader, SidebarRail } from "@/components/ui/sidebar";
+import LogoDark from "@/public/logo_dark.svg";
 import { signOut } from "@/server/auth";
 import { AuthError } from "next-auth";
 import Image from "next/image";
@@ -26,7 +27,7 @@ export function SidebarMain() {
       <SidebarHeader>
         <div className="flex items-center justify-center p-4">
           <Link href="/" className="flex items-center">
-            <Image src="/logo_dark.svg" alt="Logo" width={180} height={40} className="h-10 w-auto" />
+            <Image src={LogoDark} alt="Logo" width={180} height={40} className="h-10 w-auto" />
           </Link>
         </div>
       </SidebarHeader>

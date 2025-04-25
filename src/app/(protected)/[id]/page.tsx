@@ -33,6 +33,8 @@ export default async function PledgeCampaign({ params, searchParams }: Readonly<
     redirect("/");
   }
 
+  console.log("----> HERE", parsedData[campaign]?.pledge.startDate);
+
   const items = await db.item.findMany({
     where: {
       AND: [
@@ -58,10 +60,22 @@ export default async function PledgeCampaign({ params, searchParams }: Readonly<
               ],
             },
             {
+              AND: [
+                {
+                  startDate: {
+                    gte: parsedData[campaign]?.pledge.startDate,
+                  },
+                },
+                {
+                  startDate: {
+                    lte: new Date(),
+                  },
+                  endDate: {
+                    gte: new Date(),
+                  },
+                },
+              ],
               // Items that start after the subscription start date
-              startDate: {
-                gte: parsedData[campaign]?.pledge.startDate,
-              },
             },
           ],
         },
