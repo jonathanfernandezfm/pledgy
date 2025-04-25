@@ -31,6 +31,9 @@ const config = {
       },
     ],
   },
+  api: {
+    responseLimit: false,
+  },
   experimental: {
     serverActions: {
       bodySizeLimit: "1000mb",
