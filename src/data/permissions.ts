@@ -76,4 +76,6 @@ export const isItemPermittedForUser = async (item: Item, session: Session) => {
   if (!isWithinPeriod) {
     return false;
   }
+
+  return true;
 };
