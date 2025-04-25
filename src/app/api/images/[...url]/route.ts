@@ -1,8 +1,6 @@
-import { isItemPermittedForUser } from "@/data/permissions";
 import { env } from "@/env";
 import { auth, signIn } from "@/server/auth";
 import { authConfig } from "@/server/auth/config";
-import { db } from "@/server/db";
 import { logger } from "@/server/logger";
 import { s3 } from "@/server/s3";
 import { GetObjectCommand } from "@aws-sdk/client-s3";
@@ -16,21 +14,6 @@ export async function GET(request: NextRequest) {
   }
 
   const imageKey = decodeURIComponent(request.nextUrl.pathname.replace("/api/images/", ""));
-
-  const fileInfo = await db.file.findFirst({
-    select: { item: true },
-    where: { key: imageKey },
-  });
-
-  if (!fileInfo?.item) {
-    return NextResponse.redirect(new URL("/not-found", request.url));
-  }
-
-  const isUserAllowed = await isItemPermittedForUser(fileInfo.item, session);
-
-  if (!isUserAllowed) {
-    return NextResponse.redirect(new URL("/forbidden", request.url));
-  }
 
   const command = new GetObjectCommand({ Bucket: env.S3_BUCKET, Key: decodeURI(imageKey) });
   try {
