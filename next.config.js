@@ -23,6 +23,10 @@ const config = {
         port: "",
         pathname: "/api/image/**",
       },
+      {
+        protocol: "https",
+        hostname: "localhost",
+      },
     ],
   },
   experimental: {
