@@ -8,10 +8,15 @@ import "./src/env.js";
 const config = {
   reactStrictMode: false,
   images: {
+    domains: ["patreon-delivery.nbg1.your-objectstorage.com"],
     remotePatterns: [
       {
         protocol: "https",
         hostname: "c10.patreonusercontent.com",
+      },
+      {
+        protocol: "https",
+        hostname: "patreon-delivery.nbg1.your-objectstorage.com",
       },
     ],
   },

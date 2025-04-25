@@ -41,7 +41,6 @@ export const pledgeConditionsDB = (pledgeStartDate: string) => ({
 
 export const isItemPermittedForUser = async (item: Item, session: Session) => {
   const userOwnsFile = item.userId === session.user.id;
-  console.log("User owns file", userOwnsFile, item.userId, session.user.id);
   if (userOwnsFile) return true;
 
   const campaignId = item?.campaign;
@@ -50,8 +49,6 @@ export const isItemPermittedForUser = async (item: Item, session: Session) => {
   const userData = await loadUser(session.accessToken);
   const pledges = parseMyUserPledges(userData?.data.relationships.pledges?.data, userData.included);
   const pledgeInfo = pledges[campaignId];
-
-  console.log("Pledge info", pledgeInfo);
 
   if (!pledgeInfo?.pledge?.startDate) return false;
 
@@ -64,7 +61,6 @@ export const isItemPermittedForUser = async (item: Item, session: Session) => {
   if (!campaignCreator) return false;
 
   const pledgeStart = new Date(pledgeInfo.pledge.startDate);
-  console.log(item);
   if (!item?.startDate || !item?.endDate) return false;
   const { startDate, endDate } = item;
 
@@ -72,7 +68,6 @@ export const isItemPermittedForUser = async (item: Item, session: Session) => {
     (pledgeStart.getTime() >= startDate.getTime() && pledgeStart.getTime() <= endDate.getTime()) ||
     (pledgeStart.getTime() <= startDate.getTime() && new Date().getTime() >= startDate.getTime() && new Date().getTime() <= endDate.getTime());
 
-  console.log(isWithinPeriod, pledgeStart, startDate, endDate);
   if (!isWithinPeriod) {
     return false;
   }
