@@ -19,7 +19,7 @@ export function hash() {
 
 export function getImagesLink(url?: string) {
   if (!url) return "";
-  return `/api/images${url.replace(env.NEXT_PUBLIC_S3_URL, "")}`;
+  return `${process.env.NODE_ENV === "production" ? `https://${window.location.host}` : ""}/api/images${url.replace(env.NEXT_PUBLIC_S3_URL, "")}`;
 }
 
 export function getFilesLink(url?: string) {

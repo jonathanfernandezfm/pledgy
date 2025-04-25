@@ -20,11 +20,13 @@ const config = {
       {
         protocol: "https",
         hostname: "pledgy.vercel.app",
-        port: "",
-        pathname: "/api/image/**",
       },
       {
         protocol: "https",
+        hostname: "localhost",
+      },
+      {
+        protocol: "http",
         hostname: "localhost",
       },
     ],
