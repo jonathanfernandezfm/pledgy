@@ -8,7 +8,6 @@ import "./src/env.js";
 const config = {
   reactStrictMode: false,
   images: {
-    domains: ["patreon-delivery.nbg1.your-objectstorage.com"],
     remotePatterns: [
       {
         protocol: "https",
@@ -17,6 +16,12 @@ const config = {
       {
         protocol: "https",
         hostname: "patreon-delivery.nbg1.your-objectstorage.com",
+      },
+      {
+        protocol: "https",
+        hostname: "pledgy.vercel.app",
+        port: "",
+        pathname: "/api/image/**",
       },
     ],
   },
