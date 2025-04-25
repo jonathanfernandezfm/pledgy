@@ -1,18 +1,10 @@
 import { env } from "@/env";
-import { auth, signIn } from "@/server/auth";
-import { authConfig } from "@/server/auth/config";
 import { logger } from "@/server/logger";
 import { s3 } from "@/server/s3";
 import { GetObjectCommand } from "@aws-sdk/client-s3";
 import { type NextRequest, NextResponse } from "next/server";
 
 export async function GET(request: NextRequest) {
-  const session = await auth();
-  if (!session) {
-    await signIn(authConfig.providers[0]?.id, { redirectTo: request.url ?? "" });
-    return NextResponse.next();
-  }
-
   const imageKey = decodeURIComponent(request.nextUrl.pathname.replace("/api/images/", ""));
 
   const command = new GetObjectCommand({ Bucket: env.S3_BUCKET, Key: decodeURI(imageKey) });
