@@ -91,10 +91,9 @@ export function ItemDetails({ item }: ItemDetailsProps) {
             </Button>
           </div>
         </div>
-        <p className="text-muted-foreground">{item.description}</p>
       </div>
 
-      <div className="grid grid-cols-1 gap-8 lg:grid-cols-[1fr_1fr]">
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-[40%_1fr]">
         {/* Left column - Images */}
         <div>
           <Card>
@@ -114,6 +113,10 @@ export function ItemDetails({ item }: ItemDetailsProps) {
                   </Button>
                 </div>
 
+                <Button variant="secondary" size="icon" className="absolute right-14 top-4 h-8 w-8 rounded-full opacity-80 hover:opacity-100">
+                  <Download className="h-4 w-4" />
+                  <span className="sr-only">View full size</span>
+                </Button>
                 <Dialog>
                   <DialogTrigger asChild>
                     <Button variant="secondary" size="icon" className="absolute right-4 top-4 h-8 w-8 rounded-full opacity-80 hover:opacity-100">
@@ -164,6 +167,13 @@ export function ItemDetails({ item }: ItemDetailsProps) {
         <div className="space-y-6">
           <Card>
             <CardContent className="p-4">
+              <h3 className="mb-4 font-medium">Description</h3>
+              <div className="whitespace-pre-wrap text-sm">{item.description}</div>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardContent className="p-4">
               <h3 className="mb-4 font-medium">Details</h3>
               <div className="space-y-4">
                 <div className="grid grid-cols-[1fr_auto] gap-2">
@@ -206,23 +216,25 @@ export function ItemDetails({ item }: ItemDetailsProps) {
                 Files
               </h3>
               <div className="space-y-3">
-                {item.files.filter(f => f.type === "file").map((file) => (
-                  <div key={file.id} className="flex items-center justify-between rounded-lg border bg-card p-3 transition-colors hover:bg-accent/50">
-                    <div className="flex items-center gap-3">
-                      {getFileIcon(file.type)}
-                      <div>
-                        <p className="text-sm font-medium">{file.name}</p>
-                        <p className="text-xs text-muted-foreground">{formatFileSize(file.size)}</p>
+                {item.files
+                  .filter((f) => f.type === "file")
+                  .map((file) => (
+                    <div key={file.id} className="flex items-center justify-between rounded-lg border bg-card p-3 transition-colors hover:bg-accent/50">
+                      <div className="flex items-center gap-3">
+                        {getFileIcon(file.type)}
+                        <div>
+                          <p className="text-sm font-medium">{file.name}</p>
+                          <p className="text-xs text-muted-foreground">{formatFileSize(file.size)}</p>
+                        </div>
                       </div>
+                      <Button variant="ghost" size="icon" asChild>
+                        <a href={file.url} download={file.name}>
+                          <Download className="h-4 w-4" />
+                          <span className="sr-only">Download {file.name}</span>
+                        </a>
+                      </Button>
                     </div>
-                    <Button variant="ghost" size="icon" asChild>
-                      <a href={file.url} download={file.name}>
-                        <Download className="h-4 w-4" />
-                        <span className="sr-only">Download {file.name}</span>
-                      </a>
-                    </Button>
-                  </div>
-                ))}
+                  ))}
               </div>
             </CardContent>
           </Card>

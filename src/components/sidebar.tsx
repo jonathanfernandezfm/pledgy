@@ -1,9 +1,9 @@
 import { NavUser } from "@/components/nav-user";
 import { SidebarMenuContent } from "@/components/sidebar-content";
-import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem, SidebarRail } from "@/components/ui/sidebar";
+import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader, SidebarRail } from "@/components/ui/sidebar";
 import { signOut } from "@/server/auth";
-import { Command } from "lucide-react";
 import { AuthError } from "next-auth";
+import Image from "next/image";
 import Link from "next/link";
 
 export function SidebarMain() {
@@ -24,21 +24,11 @@ export function SidebarMain() {
   return (
     <Sidebar className="">
       <SidebarHeader>
-        <SidebarMenu>
-          <SidebarMenuItem>
-            <SidebarMenuButton size="lg" asChild>
-              <Link href="/home">
-                <div className="flex aspect-square size-8 items-center justify-center rounded-lg bg-sidebar-primary text-sidebar-primary-foreground">
-                  <Command className="size-4" />
-                </div>
-                <div className="grid flex-1 text-left text-sm leading-tight">
-                  <span className="truncate font-semibold">Pledgy</span>
-                  <span className="truncate text-xs">Library</span>
-                </div>
-              </Link>
-            </SidebarMenuButton>
-          </SidebarMenuItem>
-        </SidebarMenu>
+        <div className="flex items-center justify-center p-4">
+          <Link href="/" className="flex items-center">
+            <Image src="/logo_dark.svg" alt="Logo" width={180} height={40} className="h-10 w-auto" />
+          </Link>
+        </div>
       </SidebarHeader>
 
       <SidebarContent>

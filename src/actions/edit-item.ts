@@ -1,7 +1,7 @@
 "use server";
 
 import { env } from "@/env";
-import { moveFile } from "@/lib/s3";
+import { deleteFile, moveFile } from "@/lib/s3";
 import { CreateItemSchema } from "@/schemas/CreateItemSchema";
 import { auth } from "@/server/auth";
 import { db } from "@/server/db";
@@ -25,6 +25,9 @@ export default async function editItem(id: string, values: z.infer<typeof Create
     where: {
       id,
     },
+    include: {
+      files: true,
+    },
   });
 
   if (!item) {
@@ -43,6 +46,25 @@ export default async function editItem(id: string, values: z.infer<typeof Create
 
   const { title, description, startDate, endDate, month, year, images, files, campaign } = validatedFields.data;
 
+  const keysToKeep = new Set([...images, ...files]);
+  const filesToRemove = item.files.filter((file) => !keysToKeep.has(file.key));
+
+  for (const file of filesToRemove) {
+    try {
+      await deleteFile(file.key);
+
+      await db.file.delete({
+        where: {
+          id: file.id,
+        },
+      });
+
+      logger.info(`Removed file: ${file.key}`);
+    } catch (error) {
+      logger.error(`Failed to remove file ${file.key}:`, error);
+    }
+  }
+
   // Update the item
   const newItem = await db.item.update({
     where: {
@@ -59,8 +81,12 @@ export default async function editItem(id: string, values: z.infer<typeof Create
     },
   });
 
-  // Move and connect the files to the item
   for (const key of [...images, ...files]) {
+    if (key.includes(`${session.user.id}/${newItem.id}`)) {
+      logger.error(`File already exists for key: ${key}`);
+      continue;
+    }
+
     const file = await db.file.findUnique({
       where: {
         key,

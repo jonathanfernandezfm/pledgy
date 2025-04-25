@@ -1,6 +1,7 @@
 import { env } from "@/env";
 import { logger } from "@/server/logger";
 import { s3 } from "@/server/s3";
+import { DeleteObjectCommand } from "@aws-sdk/client-s3";
 
 export async function moveFile(oldKey: string, newKey: string) {
   try {
@@ -20,5 +21,19 @@ export async function moveFile(oldKey: string, newKey: string) {
     logger.info(`File moved from ${oldKey} to ${newKey}`);
   } catch (error) {
     logger.error("Error moving file:", error);
+  }
+}
+
+export async function deleteFile(key: string): Promise<void> {
+  const command = new DeleteObjectCommand({
+    Bucket: env.S3_BUCKET,
+    Key: key,
+  });
+
+  try {
+    await s3.send(command);
+  } catch (error) {
+    logger.error(`Error deleting file ${key} from S3:`, error);
+    throw error;
   }
 }

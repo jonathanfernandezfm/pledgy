@@ -4,6 +4,7 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { auth, signIn } from "@/server/auth";
 import { authConfig } from "@/server/auth/config";
 import { AuthError } from "next-auth";
+import Image from "next/image";
 import { redirect } from "next/navigation";
 
 export default async function LoginPage(props: { searchParams: Promise<{ callbackUrl: string | undefined }> }) {
@@ -38,7 +39,12 @@ export default async function LoginPage(props: { searchParams: Promise<{ callbac
         <div className="flex min-h-[80vh] items-center justify-center">
           <Card className="w-full max-w-md shadow-lg">
             <CardHeader className="space-y-1 text-center">
-              <CardTitle className="text-2xl">Welcome to Pledgium</CardTitle>
+              <div className="flex items-center justify-center p-4">
+                <div className="flex items-center">
+                  <Image src="/logo_dark.svg" alt="Logo" width={180} height={40} className="h-10 w-auto" />
+                </div>
+              </div>
+              <CardTitle className="mt-2 text-2xl">Welcome to</CardTitle>
               <CardDescription>Sign in to access your account</CardDescription>
             </CardHeader>
             <CardContent className="flex flex-col items-center space-y-6">

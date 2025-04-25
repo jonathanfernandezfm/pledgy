@@ -12,7 +12,7 @@ export function DatePicker({ ...props }) {
   return (
     <Popover>
       <PopoverTrigger asChild>
-        <Button variant={"outline"} className={cn("w-[240px] pl-3 text-left font-normal", !props.value && "text-muted-foreground")}>
+        <Button variant={"outline"} className={cn("w-full pl-3 text-left font-normal", !props.value && "text-muted-foreground")}>
           {props.value ? format(props.value as string, "PPP") : <span>Pick a date</span>}
           <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
         </Button>

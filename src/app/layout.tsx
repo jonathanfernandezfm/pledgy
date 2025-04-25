@@ -6,9 +6,9 @@ import { type Metadata } from "next";
 import { SessionProvider } from "next-auth/react";
 
 export const metadata: Metadata = {
-  title: "Pledgium",
+  title: "Pledgy",
   description: "Your content, their rewards, one place, protected.",
-  icons: [{ rel: "icon", url: "/favicon.ico" }],
+  icons: [{ rel: "icon", url: "/favicon.png" }],
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

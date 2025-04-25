@@ -53,7 +53,7 @@ export async function POST(req: Request) {
         const response = await upload.done();
         logger.debug("FINISH", response);
         console.log(response);
-        controller.enqueue(encoder.encode(`data: {"success": "${response.Key}"}\n\n`));
+        controller.enqueue(encoder.encode(`data: {"success": {"key": "${response.Key}","url": "${response.Location}"}}\n\n`));
 
         const type = formData.get("type") as string;
 

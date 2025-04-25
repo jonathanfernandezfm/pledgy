@@ -30,8 +30,8 @@ export interface CreateItemFormProps {
 
 export default function CreateItemForm({ item }: CreateItemFormProps) {
   const [isPending, startTransition] = useTransition();
-  const [images, setImages] = useState<(File | FilePrisma)[]>([]);
-  const [files, setFiles] = useState<(File | FilePrisma)[]>([]);
+  const [images, setImages] = useState<(File | Partial<FilePrisma>)[]>([]);
+  const [files, setFiles] = useState<(File | Partial<FilePrisma>)[]>([]);
   const { campaign } = useUserState();
 
   const form = useForm<z.infer<typeof CreateItemSchema>>({
@@ -65,13 +65,7 @@ export default function CreateItemForm({ item }: CreateItemFormProps) {
         else form.reset();
       }
 
-      // form.resetField("files");
-      // form.resetField("images");
       redirect("/creator/items");
-
-      // if (result.errors) {
-      //   // TODO HANDLE ERRORS
-      // }
     });
   }
 

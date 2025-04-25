@@ -1,11 +1,12 @@
 "use client";
 
 import { format } from "date-fns";
-import { ArrowUpDown, Calendar, Edit, Eye, FileText, Filter, ImageIcon, MoreHorizontal, Plus, Search, Trash2, Upload } from "lucide-react";
+import { ArrowUpDown, Calendar, Edit, Eye, FileText, Filter, ImageIcon, MoreHorizontal, Search, Trash2, Upload } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
+import { useState, useTransition } from "react";
 
+import deleteItem from "@/actions/delete-item";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -31,6 +32,7 @@ export function CreatorItemsList({ items }: CreatorItemsListProps) {
   const [sortDirection, setSortDirection] = useState<SortDirection>("desc");
   // const [statusFilter, setStatusFilter] = useState<string>("all");
   const [monthFilter, setMonthFilter] = useState<string>("all");
+  const [isPending, startTransition] = useTransition();
 
   // Handle item selection
   const toggleItemSelection = (itemId: string) => {
@@ -54,6 +56,19 @@ export function CreatorItemsList({ items }: CreatorItemsListProps) {
       setSortField(field);
       setSortDirection("asc");
     }
+  };
+
+  const handleDelete = (id?: string) => {
+    startTransition(async () => {
+      if (id) {
+        await deleteItem(id);
+        return;
+      }
+
+      for (const itemId of selectedItems) {
+        await deleteItem(itemId);
+      }
+    });
   };
 
   // Filter items based on search query and filters
@@ -126,7 +141,7 @@ export function CreatorItemsList({ items }: CreatorItemsListProps) {
 
               <Select value={monthFilter} onValueChange={setMonthFilter}>
                 <SelectTrigger className="w-[130px]">
-                  <SelectValue placeholder="Month" />
+                  <SelectValue placeholder="Month" className="capitalize" />
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">All Months</SelectItem>
@@ -155,7 +170,7 @@ export function CreatorItemsList({ items }: CreatorItemsListProps) {
                   <Upload className="mr-2 h-4 w-4" />
                   Publish
                 </Button>
-                <Button variant="destructive" size="sm">
+                <Button variant="destructive" size="sm" onClick={() => handleDelete()}>
                   <Trash2 className="mr-2 h-4 w-4" />
                   Delete
                 </Button>
@@ -285,12 +300,12 @@ export function CreatorItemsList({ items }: CreatorItemsListProps) {
                               <Upload className="mr-2 h-4 w-4" />
                               Publish
                             </DropdownMenuItem>
-                            <DropdownMenuItem>
+                            {/* <DropdownMenuItem>
                               <Plus className="mr-2 h-4 w-4" />
                               Duplicate
-                            </DropdownMenuItem>
+                            </DropdownMenuItem> */}
                             <DropdownMenuSeparator />
-                            <DropdownMenuItem className="text-destructive">
+                            <DropdownMenuItem className="text-destructive" onClick={() => handleDelete(item.id)}>
                               <Trash2 className="mr-2 h-4 w-4" />
                               Delete
                             </DropdownMenuItem>
