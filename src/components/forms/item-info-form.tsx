@@ -10,7 +10,7 @@ import { type CreateItemSchema, months } from "@/schemas/CreateItemSchema";
 import { type UseFormReturn } from "react-hook-form";
 import { type z } from "zod";
 
-export default function ItemInfoForm({ form }: { form: UseFormReturn<z.infer<typeof CreateItemSchema>, any, undefined> }) {
+export default function ItemInfoForm({ form }: { form: UseFormReturn<z.infer<typeof CreateItemSchema>> }) {
   return (
     <div className="space-y-6">
       <FormField

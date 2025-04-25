@@ -46,6 +46,7 @@ export default function CreateItemForm({ item }: CreateItemFormProps) {
       images: item?.images.map((image) => image.key) ?? [],
       files: item?.files.map((file) => file.key) ?? [],
       campaign: item?.values?.campaign ?? campaign ?? "",
+      status: item?.values?.status ?? "draft",
     },
   });
 
