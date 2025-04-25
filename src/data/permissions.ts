@@ -1,5 +1,6 @@
 import { loadUser, parseMyUserPledges } from "@/lib/patreon";
 import { db } from "@/server/db";
+import { logger } from "@/server/logger";
 import { type Item } from "@prisma/client";
 import { type Session } from "next-auth";
 
@@ -41,6 +42,7 @@ export const pledgeConditionsDB = (pledgeStartDate: string) => ({
 
 export const isItemPermittedForUser = async (item: Item, session: Session) => {
   const userOwnsFile = item.userId === session.user.id;
+  logger.info("User owns file", userOwnsFile, item.userId, session.user.id);
   if (userOwnsFile) return true;
 
   const campaignId = item?.campaign;
@@ -49,6 +51,8 @@ export const isItemPermittedForUser = async (item: Item, session: Session) => {
   const userData = await loadUser(session.accessToken);
   const pledges = parseMyUserPledges(userData?.data.relationships.pledges?.data, userData.included);
   const pledgeInfo = pledges[campaignId];
+
+  logger.info("Pledge info", pledgeInfo);
 
   if (!pledgeInfo?.pledge?.startDate) return false;
 
