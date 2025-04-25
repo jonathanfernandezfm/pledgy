@@ -50,7 +50,7 @@ export default async function LoginPage(props: { searchParams: Promise<{ callbac
             </CardHeader>
             <CardContent className="flex flex-col items-center space-y-6">
               <div className="space-y-2 text-center">
-                <p className="text-md text-muted-foreground">We use Patreon for authentication. No additional credentials required.</p>
+                <p className="text-sm text-muted-foreground">We use Patreon for authentication. No additional credentials required.</p>
               </div>
             </CardContent>
             <CardFooter className="flex justify-center">
