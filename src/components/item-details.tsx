@@ -207,19 +207,19 @@ export function ItemDetails({ item }: ItemDetailsProps) {
                   <div className="text-sm font-medium">Start Date</div>
                   <div className="flex items-center gap-1 text-right text-sm">
                     <Calendar className="h-3.5 w-3.5 text-muted-foreground" />
-                    {format(item.startDate, "PPP")}
+                    {item.startDate && format(item.startDate, "PPP")}
                   </div>
 
                   <div className="text-sm font-medium">End Date</div>
                   <div className="flex items-center gap-1 text-right text-sm">
                     <Calendar className="h-3.5 w-3.5 text-muted-foreground" />
-                    {format(item.endDate, "PPP")}
+                    {item.endDate && format(item.endDate, "PPP")}
                   </div>
 
                   <div className="text-sm font-medium">Duration</div>
                   <div className="flex items-center gap-1 text-right text-sm">
                     <Clock className="h-3.5 w-3.5 text-muted-foreground" />
-                    {Math.ceil((item.endDate.getTime() - item.startDate.getTime()) / (1000 * 60 * 60 * 24))} days
+                    {item.endDate && item.startDate && Math.ceil((item.endDate.getTime() - item.startDate.getTime()) / (1000 * 60 * 60 * 24))} days
                   </div>
                 </div>
 

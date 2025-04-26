@@ -95,10 +95,10 @@ export function Library({ items }: { id: string; items: (Item & { files: File[] 
 
   const filteredItems = items.filter(
     (item) =>
-      item.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      item.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      item.month.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      item.year.toString().includes(searchQuery),
+      item.title?.toLowerCase().includes(searchQuery.toLowerCase()) ??
+      item.description?.toLowerCase().includes(searchQuery.toLowerCase()) ??
+      item.month?.toLowerCase().includes(searchQuery.toLowerCase()) ??
+      item.year?.toString().includes(searchQuery),
   );
 
   console.log(campaign);

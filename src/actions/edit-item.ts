@@ -46,13 +46,13 @@ export default async function editItem(id: string, values: z.infer<typeof Create
   const { title, description, startDate, endDate, month, year, images, files, campaign } = validatedFields.data;
 
   const keysToKeep = new Set([...images, ...files]);
-  const filesToRemove = (item.files as File[]).filter((file: File) => !keysToKeep.has(file.key));
+  const filesToRemove = item.files.filter((file: File) => !keysToKeep.has(file.key));
 
   // REMOVE FILES
   await removeFilesFromItem(filesToRemove);
 
   // Link files
-  const filesToAdd = Array.from(keysToKeep).filter((key) => !(item.files as File[]).some((file) => file.key === key));
+  const filesToAdd = Array.from(keysToKeep).filter((key) => !item.files.some((file) => file.key === key));
   await linkFilesToItem(item.id, filesToAdd);
 
   // Update the item

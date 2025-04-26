@@ -1,6 +1,5 @@
 "use client";
 
-import createItem from "@/actions/create-item";
 import editItem from "@/actions/edit-item";
 import publishItem from "@/actions/publish-item";
 import unpublishItem from "@/actions/unpublish-item";
@@ -23,7 +22,7 @@ import { useForm } from "react-hook-form";
 import { type z } from "zod";
 
 export interface CreateItemFormProps {
-  item?: {
+  item: {
     id: string;
     values: z.infer<typeof CreateItemSchema>;
     files: FilePrisma[];
@@ -64,7 +63,7 @@ export default function CreateItemForm({ item }: CreateItemFormProps) {
 
   async function onSubmit(values: z.infer<typeof CreateItemSchema>) {
     startTransition(async () => {
-      const result = item ? await editItem(item.id, values) : await createItem(values);
+      const result = await editItem(item.id, values);
 
       if (result.success && !item) {
         if (!item) redirect("/creator/items");

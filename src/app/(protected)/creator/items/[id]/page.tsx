@@ -1,7 +1,6 @@
 import CreateItemForm, { type CreateItemFormProps } from "@/components/forms/create-item-form";
 import { type months } from "@/schemas/CreateItemSchema";
 import { db } from "@/server/db";
-import { type File } from "@prisma/client";
 import { redirect } from "next/navigation";
 
 export default async function Item({ params }: Readonly<{ params: Promise<{ id: string }> }>) {
@@ -35,8 +34,8 @@ export default async function Item({ params }: Readonly<{ params: Promise<{ id: 
         year: item.year ?? undefined,
         status: item.status ?? "draft",
       },
-      files: (item?.files as File[])?.filter((file) => file.type === "file"),
-      images: (item?.files as File[])?.filter((file) => file.type === "image"),
+      files: item?.files?.filter((file) => file.type === "file"),
+      images: item?.files?.filter((file) => file.type === "image"),
     },
   };
 
