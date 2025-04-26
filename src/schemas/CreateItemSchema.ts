@@ -5,13 +5,13 @@ export const status = ["draft", "published"] as const;
 
 export const CreateItemSchema = z.object({
   campaign: z.string().optional(),
-  title: z.string().min(1),
-  description: z.string().min(1),
-  startDate: z.date(),
-  endDate: z.date(),
-  month: z.enum(months),
-  year: z.number().int(),
+  title: z.string().optional(),
+  description: z.string().optional(),
+  startDate: z.date().optional(),
+  endDate: z.date().optional(),
+  month: z.enum(months).optional(),
+  year: z.number().int().optional(),
   images: z.string().array(),
   files: z.string().array(),
-  status: z.enum(status).optional(),
+  status: z.string(),
 });

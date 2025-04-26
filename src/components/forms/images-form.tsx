@@ -20,6 +20,7 @@ interface ImageUploaderProps {
   images: (File | Partial<FilePrisma>)[];
   setImages: React.Dispatch<React.SetStateAction<(File | Partial<FilePrisma>)[]>>;
   form: UseFormReturn<z.infer<typeof CreateItemSchema>>;
+  itemId?: string;
 }
 
 interface SortableImageItemProps {
@@ -147,17 +148,18 @@ function SortableImageItem({ file, id, uploadStatus, onRemove }: SortableImageIt
   );
 }
 
-export default function ImageUploader({ images, setImages, form }: ImageUploaderProps) {
+export default function ImageUploader({ images, setImages, form, itemId }: ImageUploaderProps) {
   const { uploadFileParts, uploadStatuses, clearUploadStatus } = useUpload("/api/files/upload", { isImage: true });
 
+  console.log(images);
   useEffect(() => {
     const processUploads = async () => {
-      for (const item of images) {
-        if (item instanceof File) {
-          const fileId = getFileId(item);
+      for (const image of images) {
+        if (image instanceof File) {
+          const fileId = getFileId(image);
 
           try {
-            uploadFileParts(item)
+            uploadFileParts(image, itemId)
               .then((result) => {
                 if (!result?.key) return;
                 // Replace the File object with the ItemImage result
@@ -273,7 +275,6 @@ export default function ImageUploader({ images, setImages, form }: ImageUploader
                   {images.map((item) => {
                     const id = item instanceof File ? getFileId(item) : item.id;
                     const uploadStatus = item instanceof File ? uploadStatuses[id!] : undefined;
-                    console.log(id, uploadStatus, uploadStatuses);
 
                     return <SortableImageItem key={id} id={id!} file={item} uploadStatus={uploadStatus} onRemove={removeImage} />;
                   })}

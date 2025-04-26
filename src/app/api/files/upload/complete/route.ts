@@ -34,7 +34,7 @@ export async function POST(req: Request) {
       name: fileName,
       key: key,
       size: fileSize,
-      url: response.Location ?? "",
+      url: `https://${env.S3_BUCKET}.${env.S3_BUCKET_URL}/${key}`,
       etag: response.ETag ?? "",
       type,
       user: {

@@ -7,7 +7,7 @@ import Link from "next/link";
 import { useState, useTransition } from "react";
 
 import deleteItem from "@/actions/delete-item";
-import { Badge } from "@/components/ui/badge";
+import { StatusBadge } from "@/components/status-badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -62,11 +62,13 @@ export function CreatorItemsList({ items }: CreatorItemsListProps) {
     startTransition(async () => {
       if (id) {
         await deleteItem(id);
+        setSelectedItems([]);
         return;
       }
 
       for (const itemId of selectedItems) {
         await deleteItem(itemId);
+        setSelectedItems([]);
       }
     });
   };
@@ -75,21 +77,21 @@ export function CreatorItemsList({ items }: CreatorItemsListProps) {
   const filteredItems = items
     .filter(
       (item) =>
-        (item.title.toLowerCase().includes(searchQuery.toLowerCase()) || item.description.toLowerCase().includes(searchQuery.toLowerCase())) &&
-        // (statusFilter === "all" || item. === statusFilter) && // TODO STATUS FOR ITEMS
-        (monthFilter === "all" || item.month === monthFilter),
+        // (item.title?.toLowerCase().includes(searchQuery.toLowerCase()) || item.description?.toLowerCase().includes(searchQuery.toLowerCase())) &&
+        // (statusFilter === "all" || item.status === statusFilter) && // TODO STATUS FOR ITEMS
+        monthFilter === "all" || item.month === monthFilter,
     )
     .sort((a, b) => {
       const direction = sortDirection === "asc" ? 1 : -1;
 
       switch (sortField) {
         case "title":
-          return a.title.localeCompare(b.title) * direction;
+          return a.title && b.title ? a.title.localeCompare(b.title) * direction : 0;
         case "startDate":
-          return (a.startDate.getTime() - b.startDate.getTime()) * direction;
+          return a.startDate && b.startDate ? (a.startDate.getTime() - b.startDate.getTime()) * direction : 0;
         case "month":
           const months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
-          return (months.indexOf(a.month) - months.indexOf(b.month)) * direction;
+          return a.month && b.month ? (months.indexOf(a.month) - months.indexOf(b.month)) * direction : 0;
         // case "status":
         //   return a.status.localeCompare(b.status) * direction;
         default:
@@ -98,22 +100,8 @@ export function CreatorItemsList({ items }: CreatorItemsListProps) {
     });
 
   // Get unique months and statuses for filters
-  const uniqueMonths = Array.from(new Set(items.map((item) => item.month)));
+  const uniqueMonths = Array.from(new Set(items.map((item) => item.month ?? undefined).filter((s) => !!s)));
   // const uniqueStatuses = Array.from(new Set(items.map((item) => item.status)));
-
-  // Status badge color mapping
-  const getStatusBadge = (status: string) => {
-    switch (status) {
-      case "published":
-        return <Badge className="bg-green-500">Published</Badge>;
-      case "draft":
-        return <Badge variant="outline">Draft</Badge>;
-      case "scheduled":
-        return <Badge className="bg-blue-500">Scheduled</Badge>;
-      default:
-        return <Badge variant="secondary">{status}</Badge>;
-    }
-  };
 
   return (
     <Card>
@@ -235,7 +223,7 @@ export function CreatorItemsList({ items }: CreatorItemsListProps) {
                     <TableCell>
                       <div className="relative h-10 w-10 overflow-hidden rounded-md bg-muted">
                         {item.files.find((f) => f.type === "image") ? (
-                          <Image src={getImagesLink(item.files.find((f) => f.type === "image")?.url) ?? "/placeholder.svg"} alt={item.title} fill className="object-cover" />
+                          <Image src={getImagesLink(item.files.find((f) => f.type === "image")?.url) ?? "/placeholder.svg"} alt={item.title ?? "Item images"} fill className="object-cover" />
                         ) : (
                           <div className="flex h-full items-center justify-center">
                             <ImageIcon className="h-5 w-5 text-muted-foreground" />
@@ -248,20 +236,26 @@ export function CreatorItemsList({ items }: CreatorItemsListProps) {
                       <div className="line-clamp-1 text-sm text-muted-foreground">{item.description}</div>
                     </TableCell>
                     <TableCell>
-                      <div className="flex min-w-[180px] items-center">
-                        <Calendar className="mr-2 h-4 w-4 text-muted-foreground" />
-                        <div>
-                          <div className="text-sm">{format(item.startDate, "MMM d, yyyy")}</div>
-                          {!item.startDate.toDateString().includes(item.endDate.toDateString()) && <div className="text-sm text-muted-foreground">to {format(item.endDate, "MMM d, yyyy")}</div>}
+                      {item.startDate && (
+                        <div className="flex min-w-[180px] items-center">
+                          <Calendar className="mr-2 h-4 w-4 text-muted-foreground" />
+                          <div>
+                            <div className="text-sm">{format(item.startDate, "MMM d, yyyy")}</div>
+                            {item.endDate && !item.startDate.toDateString().includes(item.endDate.toDateString()) && (
+                              <div className="text-sm text-muted-foreground">to {format(item.endDate, "MMM d, yyyy")}</div>
+                            )}
+                          </div>
                         </div>
-                      </div>
+                      )}
                     </TableCell>
                     <TableCell>
                       <div className="text-sm capitalize">
                         {item.month} {item.year}
                       </div>
                     </TableCell>
-                    <TableCell>{getStatusBadge("published")}</TableCell>
+                    <TableCell>
+                      <StatusBadge status={item.status} />
+                    </TableCell>
                     <TableCell>
                       <div className="flex items-center gap-3">
                         <div className="flex items-center gap-1">

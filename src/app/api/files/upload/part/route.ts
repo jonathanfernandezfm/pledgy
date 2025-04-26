@@ -1,5 +1,4 @@
 import { env } from "@/env";
-import { hash } from "@/lib/utils";
 import { auth } from "@/server/auth";
 import { s3 } from "@/server/s3";
 import { CreateMultipartUploadCommand } from "@aws-sdk/client-s3";
@@ -11,9 +10,9 @@ export async function POST(req: Request) {
     return new Response(JSON.stringify({ error: "Unauthorized" }), { status: 401 });
   }
 
-  const { contentType } = await req.json();
+  const { fileName, contentType, itemId } = await req.json();
 
-  const key = `temp/${hash()}`;
+  const key = `${session.user.id}/${itemId ?? "temp"}/${fileName}`;
 
   const uploadParams = {
     Bucket: env.S3_BUCKET,

@@ -20,6 +20,7 @@ interface FileUploaderProps {
   files: (File | Partial<FilePrisma>)[];
   setFiles: React.Dispatch<React.SetStateAction<(File | Partial<FilePrisma>)[]>>;
   form: UseFormReturn<z.infer<typeof CreateItemSchema>>;
+  itemId?: string;
 }
 
 interface SortableFileItemProps {
@@ -104,7 +105,7 @@ function SortableFileItem({ file, id, uploadStatus, onRemove }: SortableFileItem
     </div>
   );
 }
-export default function FileUploader({ files, setFiles, form }: FileUploaderProps) {
+export default function FileUploader({ files, setFiles, form, itemId }: FileUploaderProps) {
   const { uploadFileParts, uploadStatuses, clearUploadStatus } = useUpload("/api/files/upload", { isImage: false });
 
   useEffect(() => {
@@ -114,7 +115,7 @@ export default function FileUploader({ files, setFiles, form }: FileUploaderProp
           const fileId = getFileId(item);
 
           try {
-            uploadFileParts(item)
+            uploadFileParts(item, itemId)
               .then((result) => {
                 if (!result?.key) return;
                 // Replace the File object with the ItemImage result

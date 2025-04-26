@@ -10,7 +10,6 @@ datasource db {
 // Necessary for Next auth
 model Account {
     id                       String  @id @default(cuid())
-    userId                   String
     type                     String
     provider                 String
     providerAccountId        String
@@ -21,8 +20,10 @@ model Account {
     scope                    String?
     id_token                 String? // @db.Text
     session_state            String?
-    user                     User    @relation(fields: [userId], references: [id], onDelete: Cascade)
     refresh_token_expires_in Int?
+    
+    user                     User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+    userId                   String
 
     @@unique([provider, providerAccountId])
     @@index([userId])
@@ -31,9 +32,10 @@ model Account {
 model Session {
     id           String   @id @default(cuid())
     sessionToken String   @unique
-    userId       String
     expires      DateTime
+
     user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+    userId       String
 }
 
 model User {
@@ -61,12 +63,12 @@ model VerificationToken {
 model Item {
     id          String  @id @default(cuid())
     campaign    String?
-    title       String
-    description String
-    startDate   DateTime
-    endDate     DateTime
-    month       String
-    year        Int
+    title       String?
+    description String?
+    startDate   DateTime?
+    endDate     DateTime?
+    month       String?
+    year        Int?
     files       File[]
     status      String   @default("draft")
     createdAt   DateTime @default(now())
@@ -81,7 +83,7 @@ model File {
     id        String  @id @default(cuid())
     name      String
     size      Int
-    key       String  @unique
+    key       String
     etag      String
     url       String
     createdAt DateTime @default(now())

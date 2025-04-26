@@ -15,6 +15,7 @@ declare module "next-auth" {
     accessToken: string;
     user: {
       id?: string;
+      campaign?: string;
       // ...other properties
       // role: UserRole;
     } & DefaultSession["user"];
@@ -26,12 +27,14 @@ declare module "next-auth" {
   // }
 }
 
+import { type UserPatreon } from "@/schemas/UserPatreon";
 import { JWT } from "next-auth/jwt";
 declare module "next-auth/jwt" {
   /** Returned by the `jwt` callback and `auth`, when using JWT sessions */
   interface JWT {
     /** OpenID ID Token */
     id?: string;
+    campaign?: string;
   }
 }
 
@@ -72,6 +75,7 @@ export const authConfig = {
         token.accessToken = account.access_token;
         token.tokenType = account.token_type;
         token.id = user.id;
+        token.campaign = (profile?.data as UserPatreon).relationships.campaign.data.id;
       }
       return token;
     },
@@ -83,6 +87,7 @@ export const authConfig = {
         user: {
           ...session.user,
           id: token.id,
+          campaign: token.campaign,
         },
       };
     },
