@@ -1,8 +1,9 @@
 import { ItemDetails } from "@/components/item-details";
 import { db } from "@/server/db";
+import { redirect } from "next/navigation";
 
-export default async function ItemPage({ params }: { params: Promise<{ itemId: string }> }) {
-  const { itemId } = await params;
+export default async function ItemPage({ params }: { params: Promise<{ itemId: string; patreon: string }> }) {
+  const { itemId, patreon } = await params;
 
   // TODO FILE ACCESS
 
@@ -14,6 +15,10 @@ export default async function ItemPage({ params }: { params: Promise<{ itemId: s
       files: true,
     },
   });
+
+  if (!item) {
+    redirect(`/${patreon}`);
+  }
 
   return (
     <div className="p-6 pt-0">

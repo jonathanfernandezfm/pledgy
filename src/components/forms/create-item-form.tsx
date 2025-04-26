@@ -2,6 +2,8 @@
 
 import createItem from "@/actions/create-item";
 import editItem from "@/actions/edit-item";
+import publishItem from "@/actions/publish-item";
+import unpublishItem from "@/actions/unpublish-item";
 import { Breadcrumb } from "@/components/breadcrum";
 import FileUploader from "@/components/forms/files-form";
 import ImageUploader from "@/components/forms/images-form";
@@ -13,7 +15,7 @@ import { useUserState } from "@/providers/user-provider";
 import { CreateItemSchema } from "@/schemas/CreateItemSchema";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { type File as FilePrisma } from "@prisma/client";
-import { Loader2, X } from "lucide-react";
+import { Download, Loader2, Upload, X } from "lucide-react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
@@ -34,6 +36,7 @@ export default function CreateItemForm({ item }: CreateItemFormProps) {
   const [isPendingPublish, startTransitionPublish] = useTransition();
   const [images, setImages] = useState<(File | Partial<FilePrisma>)[]>([]);
   const [files, setFiles] = useState<(File | Partial<FilePrisma>)[]>([]);
+  const [status, setStatus] = useState<string>(item?.values.status ?? "draft");
   const { campaign } = useUserState();
 
   const form = useForm<z.infer<typeof CreateItemSchema>>({
@@ -72,6 +75,30 @@ export default function CreateItemForm({ item }: CreateItemFormProps) {
     });
   }
 
+  async function handlePublish() {
+    startTransitionPublish(async () => {
+      if (!item) return;
+
+      const result = await publishItem({ itemId: item?.id });
+
+      if (result.success) {
+        setStatus("published");
+      }
+    });
+  }
+
+  async function handleUnpublish() {
+    startTransitionPublish(async () => {
+      if (!item) return;
+
+      const result = await unpublishItem({ itemId: item?.id });
+
+      if (result.success) {
+        setStatus("draft");
+      }
+    });
+  }
+
   console.log(item);
   return (
     <>
@@ -84,7 +111,31 @@ export default function CreateItemForm({ item }: CreateItemFormProps) {
               { label: item?.values?.title ?? "Item", href: "" },
             ]}
           />
-          <StatusBadge status={item?.values.status ?? "draft"} />
+          <StatusBadge status={status} />
+          <Button
+            type="button"
+            variant={status === "published" ? "destructive" : "default"}
+            form="create-item-form"
+            className="ml-4"
+            onClick={() => (status === "draft" ? handlePublish() : handleUnpublish())}
+          >
+            {isPendingPublish ? (
+              <>
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                Publishing...
+              </>
+            ) : status === "draft" ? (
+              <>
+                <Upload className="mr-2 h-4 w-4" />
+                Publish
+              </>
+            ) : (
+              <>
+                <Download className="mr-2 h-4 w-4" />
+                Unpublish
+              </>
+            )}
+          </Button>
         </div>
         <div className="flex items-center gap-2">
           <Button variant="outline" asChild>
@@ -93,28 +144,16 @@ export default function CreateItemForm({ item }: CreateItemFormProps) {
               Cancel
             </Link>
           </Button>
-          <Button type="submit" form="create-item-form" disabled={!form.formState.isDirty || form.formState.isSubmitting || !form.formState.isValid || isPending}>
+          <Button type="submit" form="create-item-form" disabled={!form.formState.isDirty || isPending}>
             {isPending ? (
               <>
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                 Saving...
               </>
-            ) : item?.values.status === "draft" ? (
+            ) : status === "draft" ? (
               "Save draft"
             ) : (
               "Save"
-            )}
-          </Button>
-          <Button type="button" variant="secondary" form="create-item-form">
-            {isPendingPublish ? (
-              <>
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                Publishing...
-              </>
-            ) : item?.values.status === "draft" ? (
-              "Publish"
-            ) : (
-              "Unpublish"
             )}
           </Button>
         </div>

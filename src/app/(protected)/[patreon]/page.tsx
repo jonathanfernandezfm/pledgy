@@ -5,8 +5,8 @@ import { auth } from "@/server/auth";
 import { db } from "@/server/db";
 import { redirect } from "next/navigation";
 
-export default async function PledgeCampaign({ params, searchParams }: Readonly<{ params: Promise<{ id: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> }>) {
-  const { id } = await params;
+export default async function PledgeCampaign({ params, searchParams }: Readonly<{ params: Promise<{ patreon: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> }>) {
+  const { patreon } = await params;
   const { campaign } = await searchParams;
 
   const session = await auth();
@@ -23,12 +23,6 @@ export default async function PledgeCampaign({ params, searchParams }: Readonly<
 
   const userData = await loadUser(session.accessToken);
   const parsedData = parseMyUserPledges(userData?.data.relationships.pledges?.data, userData.included);
-
-  // const campaignCreator = await db.account.findFirst({
-  //   where: {
-  //     providerAccountId: parsedData[campaign]?.campaign.creatorId,
-  //   },
-  // });
 
   if (!parsedData[campaign]?.pledge.startDate) {
     redirect("/");
@@ -48,5 +42,5 @@ export default async function PledgeCampaign({ params, searchParams }: Readonly<
     },
   });
 
-  return <Library id={id} items={items} />;
+  return <Library id={patreon} items={items} />;
 }

@@ -1,12 +1,14 @@
 "use client";
 
 import { format } from "date-fns";
-import { ArrowUpDown, Calendar, Edit, Eye, FileText, Filter, ImageIcon, MoreHorizontal, Search, Trash2, Upload } from "lucide-react";
+import { ArrowUpDown, Calendar, Download, Edit, Eye, FileText, Filter, ImageIcon, MoreHorizontal, Search, Trash2, Upload } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useState, useTransition } from "react";
 
 import deleteItem from "@/actions/delete-item";
+import publishItem from "@/actions/publish-item";
+import unpublishItem from "@/actions/unpublish-item";
 import { StatusBadge } from "@/components/status-badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -17,6 +19,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { getImagesLink } from "@/lib/utils";
 import { type File, type Item } from "@prisma/client";
+import { useRouter } from "next/navigation";
 
 interface CreatorItemsListProps {
   items: (Item & { files: File[] })[];
@@ -33,6 +36,7 @@ export function CreatorItemsList({ items }: CreatorItemsListProps) {
   // const [statusFilter, setStatusFilter] = useState<string>("all");
   const [monthFilter, setMonthFilter] = useState<string>("all");
   const [isPending, startTransition] = useTransition();
+  const router = useRouter();
 
   // Handle item selection
   const toggleItemSelection = (itemId: string) => {
@@ -73,6 +77,36 @@ export function CreatorItemsList({ items }: CreatorItemsListProps) {
     });
   };
 
+  async function handlePublish(id?: string) {
+    startTransition(async () => {
+      if (id) {
+        await publishItem({ itemId: id });
+        setSelectedItems([]);
+        return;
+      }
+
+      for (const itemId of selectedItems) {
+        await publishItem({ itemId });
+        setSelectedItems([]);
+      }
+    });
+  }
+
+  async function handleUnpublish(id?: string) {
+    startTransition(async () => {
+      if (id) {
+        await unpublishItem({ itemId: id });
+        setSelectedItems([]);
+        return;
+      }
+
+      for (const itemId of selectedItems) {
+        await unpublishItem({ itemId });
+        setSelectedItems([]);
+      }
+    });
+  }
+
   // Filter items based on search query and filters
   const filteredItems = items
     .filter(
@@ -100,7 +134,7 @@ export function CreatorItemsList({ items }: CreatorItemsListProps) {
     });
 
   // Get unique months and statuses for filters
-  const uniqueMonths = Array.from(new Set(items.map((item) => item.month ?? undefined).filter((s) => !!s)));
+  const uniqueMonths = Array.from(new Set(items.map((item) => item.month).filter((s) => s !== null)));
   // const uniqueStatuses = Array.from(new Set(items.map((item) => item.status)));
 
   return (
@@ -154,7 +188,7 @@ export function CreatorItemsList({ items }: CreatorItemsListProps) {
                 {selectedItems.length} item{selectedItems.length !== 1 && "s"} selected
               </span>
               <div className="flex gap-2">
-                <Button variant="outline" size="sm">
+                <Button variant="outline" size="sm" onClick={() => handlePublish()}>
                   <Upload className="mr-2 h-4 w-4" />
                   Publish
                 </Button>
@@ -172,7 +206,12 @@ export function CreatorItemsList({ items }: CreatorItemsListProps) {
             <TableHeader>
               <TableRow>
                 <TableHead className="w-[40px]">
-                  <Checkbox checked={filteredItems.length > 0 && selectedItems.length === filteredItems.length} onCheckedChange={toggleSelectAll} aria-label="Select all" />
+                  <Checkbox
+                    checked={filteredItems.length > 0 && selectedItems.length === filteredItems.length}
+                    onCheckedChange={toggleSelectAll}
+                    aria-label="Select all"
+                    onClick={(e) => e.stopPropagation()}
+                  />
                 </TableHead>
                 <TableHead className="w-[50px]"></TableHead>
                 <TableHead>
@@ -216,9 +255,14 @@ export function CreatorItemsList({ items }: CreatorItemsListProps) {
                 </TableRow>
               ) : (
                 filteredItems.map((item) => (
-                  <TableRow key={item.id} className="group">
+                  <TableRow key={item.id} className="group cursor-pointer" onClick={() => router.push(`/creator/items/preview/${item.id}`)}>
                     <TableCell>
-                      <Checkbox checked={selectedItems.includes(item.id)} onCheckedChange={() => toggleItemSelection(item.id)} aria-label={`Select ${item.title}`} />
+                      <Checkbox
+                        checked={selectedItems.includes(item.id)}
+                        onCheckedChange={() => toggleItemSelection(item.id)}
+                        aria-label={`Select ${item.title}`}
+                        onClick={(e) => e.stopPropagation()}
+                      />
                     </TableCell>
                     <TableCell>
                       <div className="relative h-10 w-10 overflow-hidden rounded-md bg-muted">
@@ -270,13 +314,29 @@ export function CreatorItemsList({ items }: CreatorItemsListProps) {
                     </TableCell>
                     <TableCell>
                       <div className="flex items-center justify-end gap-2">
-                        <Button variant="ghost" size="icon" asChild className="h-8 w-8">
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          asChild
+                          className="h-8 w-8"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                          }}
+                        >
                           <Link href={`/creator/items/preview/${item.id}`}>
                             <Eye className="h-4 w-4" />
                             <span className="sr-only">View</span>
                           </Link>
                         </Button>
-                        <Button variant="ghost" size="icon" asChild className="h-8 w-8">
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          asChild
+                          className="h-8 w-8"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                          }}
+                        >
                           <Link href={`/creator/items/${item.id}`}>
                             <Edit className="h-4 w-4" />
                             <span className="sr-only">Edit</span>
@@ -290,16 +350,37 @@ export function CreatorItemsList({ items }: CreatorItemsListProps) {
                             </Button>
                           </DropdownMenuTrigger>
                           <DropdownMenuContent align="end">
-                            <DropdownMenuItem>
-                              <Upload className="mr-2 h-4 w-4" />
-                              Publish
+                            <DropdownMenuItem
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                if (item.status === "draft") void handlePublish(item.id);
+                                else void handleUnpublish(item.id);
+                              }}
+                            >
+                              {item.status === "draft" ? (
+                                <>
+                                  <Upload className="mr-2 h-4 w-4" />
+                                  Publish
+                                </>
+                              ) : (
+                                <>
+                                  <Download className="mr-2 h-4 w-4" />
+                                  Unpublish
+                                </>
+                              )}
                             </DropdownMenuItem>
                             {/* <DropdownMenuItem>
                               <Plus className="mr-2 h-4 w-4" />
                               Duplicate
                             </DropdownMenuItem> */}
                             <DropdownMenuSeparator />
-                            <DropdownMenuItem className="text-destructive" onClick={() => handleDelete(item.id)}>
+                            <DropdownMenuItem
+                              className="text-destructive"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                handleDelete(item.id);
+                              }}
+                            >
                               <Trash2 className="mr-2 h-4 w-4" />
                               Delete
                             </DropdownMenuItem>

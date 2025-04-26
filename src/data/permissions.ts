@@ -17,6 +17,9 @@ export const pledgeConditionsDB = (pledgeStartDate: string) => ({
             gte: pledgeStartDate,
           },
         },
+        {
+          status: "published",
+        },
       ],
     },
     {
@@ -33,6 +36,9 @@ export const pledgeConditionsDB = (pledgeStartDate: string) => ({
           endDate: {
             gte: new Date(),
           },
+        },
+        {
+          status: "published",
         },
       ],
     },
