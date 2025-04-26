@@ -1,14 +1,5 @@
+import { CHUNK_SIZE } from "@/data/constants";
 import { useCallback, useRef, useState } from "react";
-
-interface UploadData {
-  loaded: number;
-  total: number;
-  success?: {
-    key: string;
-    url: string;
-  };
-  error?: string;
-}
 
 export interface UploadStatus {
   id?: string;
@@ -43,190 +34,6 @@ export function useUpload(url: string, { isImage }: { isImage: boolean }) {
     [uploadStatuses],
   );
 
-  const uploadFile = useCallback(
-    async (file: File): Promise<ItemImage | null> => {
-      const fileId = getFileId(file);
-
-      // Skip if already uploaded or currently uploading
-      if (isFileUploaded(fileId)) {
-        // If already uploaded successfully, return the result
-        if (uploadStatuses[fileId]?.status === "success" && uploadStatuses[fileId]?.result) {
-          return uploadStatuses[fileId].result;
-        }
-
-        return null;
-      }
-
-      // Mark as uploading
-      setUploadStatuses((prev) => ({
-        ...prev,
-        [fileId]: {
-          id: fileId,
-          status: "uploading",
-          progress: 0,
-        },
-      }));
-
-      try {
-        const formData = new FormData();
-        formData.append("file", file);
-        formData.append("type", isImage ? "image" : "file");
-
-        const response = await fetch(url, {
-          method: "POST",
-          body: formData,
-        });
-
-        if (!response.body) {
-          throw new Error("No response body");
-        }
-
-        const reader = response.body.getReader();
-        const decoder = new TextDecoder();
-
-        let result: ItemImage | undefined;
-
-        // Process the stream
-        while (true) {
-          const { done, value } = await reader.read();
-          if (done) break;
-
-          const text = decoder.decode(value);
-          const lines = text.split("\n\n").filter(Boolean);
-
-          for (const line of lines) {
-            if (line.startsWith("data: ")) {
-              const data: UploadData = JSON.parse(line.replace("data: ", ""));
-
-              if (data.error) {
-                throw new Error(data.error);
-              } else if (data.success) {
-                // Create the result object
-                result = {
-                  id: `${fileId}`,
-                  name: file.name,
-                  url: data.success.url,
-                  size: file.size,
-                  key: data.success.key,
-                };
-
-                // Mark as success
-                setUploadStatuses((prev) => ({
-                  ...prev,
-                  [fileId]: {
-                    id: fileId,
-                    status: "success",
-                    progress: 100,
-                    result,
-                  },
-                }));
-
-                // Add to uploaded files set
-                uploadedFilesRef.current.add(fileId);
-              } else if (data.loaded && data.total) {
-                // Update progress
-                const progress = Math.floor((data.loaded / data.total) * 100);
-                setUploadStatuses((prev) => ({
-                  ...prev,
-                  [fileId]: {
-                    ...prev[fileId],
-                    progress,
-                  },
-                }));
-              }
-            }
-          }
-        }
-
-        // If we didn't get a result from the stream, create a fallback
-        if (!result) {
-          // For testing/demo purposes - in a real app, this would come from the server
-          result = {
-            id: `${fileId}`,
-            name: file.name,
-            url: URL.createObjectURL(file), // In a real app, this would be the CDN URL
-            size: file.size,
-          };
-
-          // Mark as success
-          setUploadStatuses((prev) => ({
-            ...prev,
-            [fileId]: {
-              id: fileId,
-              status: "success",
-              progress: 100,
-              result,
-            },
-          }));
-
-          // Add to uploaded files set
-          uploadedFilesRef.current.add(fileId);
-        }
-
-        return result;
-      } catch (error) {
-        console.error("Upload failed:", error);
-
-        setUploadStatuses((prev) => ({
-          ...prev,
-          [fileId]: {
-            id: fileId,
-            status: "error",
-            progress: 0,
-            error: error instanceof Error ? error.message : "Upload failed",
-          },
-        }));
-
-        throw error;
-      }
-    },
-    [url, isImage, uploadStatuses, isFileUploaded],
-  );
-
-  // async function readStream(reader: ReadableStreamDefaultReader<Uint8Array>, decoder: TextDecoder) {
-  //   while (true) {
-  //     const { done, value } = await reader.read();
-  //     if (done) break;
-
-  //     const text = decoder.decode(value);
-  //     const lines = text.split("\n\n").filter(Boolean);
-
-  //     for (const line of lines) {
-  //       console.log(line);
-  //       if (line.startsWith("data: ")) {
-  //         const data: UploadData = JSON.parse(line.replace("data: ", ""));
-
-  //         if ((data as { error?: string }).error) {
-  //           console.log(`Error: ${data.error}`);
-  //         } else if (data.success) {
-  //           if (onCompleted) onCompleted(data.success);
-  //         } else if (data.loaded && data.total) {
-  //           setProgress(Math.floor((data.loaded / data.total) * 100));
-  //         }
-  //       }
-  //     }
-  //   }
-  // }
-
-  const uploadFiles = useCallback(
-    async (files: File[]): Promise<ItemImage[]> => {
-      const results: ItemImage[] = [];
-
-      for (const file of files) {
-        try {
-          const result = await uploadFile(file);
-          if (result !== null) results.push(result);
-        } catch (error) {
-          console.error(`Failed to upload ${file.name}:`, error);
-          // Continue with other files even if one fails
-        }
-      }
-
-      return results;
-    },
-    [uploadFile],
-  );
-
   // Clear upload status for a file
   const clearUploadStatus = useCallback((fileId: string) => {
     console.log("removin", fileId);
@@ -239,5 +46,134 @@ export function useUpload(url: string, { isImage }: { isImage: boolean }) {
     uploadedFilesRef.current.delete(fileId);
   }, []);
 
-  return { uploadFile, uploadFiles, uploadStatuses, isFileUploaded, clearUploadStatus };
+  const uploadFileParts = useCallback(async (file: File) => {
+    const fileId = getFileId(file);
+
+    // Skip if already uploaded or currently uploading
+    if (isFileUploaded(fileId)) {
+      // If already uploaded successfully, return the result
+      if (uploadStatuses[fileId]?.status === "success" && uploadStatuses[fileId]?.result) {
+        return uploadStatuses[fileId].result;
+      }
+
+      return null;
+    }
+
+    // Mark as uploading
+    setUploadStatuses((prev) => ({
+      ...prev,
+      [fileId]: {
+        id: fileId,
+        status: "uploading",
+        progress: 0,
+      },
+    }));
+
+    const totalChunks = Math.ceil(file.size / CHUNK_SIZE);
+    let uploadedBytes = 0;
+    const uploadPromises: Promise<any>[] = [];
+
+    // Step 1: Start multipart upload (request upload ID)
+    const { uploadId, key } = await fetch("/api/files/upload/part", {
+      method: "POST",
+      body: JSON.stringify({ contentType: file.type }),
+      headers: { "Content-Type": "application/json" },
+    }).then((res) => res.json());
+
+    const uploadedParts: { ETag: string | null; PartNumber: number }[] = [];
+
+    // Step 2: Split file into chunks and upload each one
+    for (let partNumber = 1; partNumber <= totalChunks; partNumber++) {
+      const start = (partNumber - 1) * CHUNK_SIZE;
+      const end = Math.min(start + CHUNK_SIZE, file.size);
+      const blob = file.slice(start, end);
+
+      const signedUrl = await fetch(`/api/files/upload/sign?uploadId=${uploadId}&partNumber=${partNumber}&key=${key}`)
+        .then((res) => res.json())
+        .then((data: { signedUrl: string }) => data.signedUrl);
+
+      // Step 3: Upload chunk to the pre-signed URL
+      const promise = uploadPart(signedUrl, blob, partNumber)
+        .then((data) => {
+          uploadedBytes += blob.size;
+          const percent = Math.floor((uploadedBytes / file.size) * 100);
+          console.log("uploading", percent);
+          setUploadStatuses((prev) => ({
+            ...prev,
+            [fileId]: {
+              ...prev[fileId],
+              progress: percent,
+            },
+          }));
+
+          uploadedParts.push({ ETag: data.ETag, PartNumber: partNumber });
+        })
+        .catch((error) => {
+          console.error("Error uploading part:", error);
+
+          setUploadStatuses((prev) => ({
+            ...prev,
+            [fileId]: {
+              id: fileId,
+              status: "error",
+              progress: 0,
+              error: error instanceof Error ? error.message : "Upload failed",
+            },
+          }));
+
+          throw error;
+        });
+
+      uploadPromises.push(promise);
+    }
+
+    // Wait for all parts to finish uploading
+    await Promise.all(uploadPromises);
+
+    // Step 4: Complete the upload on the backend
+    const completeResult = await fetch("/api/files/upload/complete", {
+      method: "POST",
+      body: JSON.stringify({ fileName: file.name, fileSize: file.size, uploadId, parts: uploadedParts, key, type: isImage ? "image" : "file" }),
+      headers: { "Content-Type": "application/json" },
+    }).then((res) => res.json());
+
+    setUploadStatuses((prev) => ({
+      ...prev,
+      [fileId]: {
+        id: fileId,
+        status: "success",
+        progress: 100,
+        result: {
+          id: fileId,
+          name: file.name,
+          url: completeResult.url,
+          size: file.size,
+          key: completeResult.key,
+        },
+      },
+    }));
+
+    // Add to uploaded files set
+    uploadedFilesRef.current.add(fileId);
+
+    return {
+      id: `${fileId}`,
+      name: file.name,
+      url: completeResult.url,
+      size: file.size,
+      key: completeResult.key,
+    };
+  }, []);
+
+  const uploadPart = (signedUrl: string, partBlob: Blob, partNumber: number) => {
+    return fetch(signedUrl, {
+      method: "PUT",
+      body: partBlob,
+    }).then((response) => {
+      if (!response.ok) throw new Error(`Failed to upload part ${partNumber}`);
+      return { ETag: response.headers.get("ETag"), PartNumber: partNumber };
+    });
+  };
+
+  return { uploadFileParts, uploadStatuses, isFileUploaded, clearUploadStatus };
 }

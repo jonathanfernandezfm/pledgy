@@ -148,7 +148,7 @@ function SortableImageItem({ file, id, uploadStatus, onRemove }: SortableImageIt
 }
 
 export default function ImageUploader({ images, setImages, form }: ImageUploaderProps) {
-  const { uploadFile, uploadStatuses, clearUploadStatus } = useUpload("/api/files/upload", { isImage: true });
+  const { uploadFileParts, uploadStatuses, clearUploadStatus } = useUpload("/api/files/upload", { isImage: true });
 
   useEffect(() => {
     const processUploads = async () => {
@@ -157,12 +157,12 @@ export default function ImageUploader({ images, setImages, form }: ImageUploader
           const fileId = getFileId(item);
 
           try {
-            uploadFile(item)
+            uploadFileParts(item)
               .then((result) => {
                 if (!result?.key) return;
                 // Replace the File object with the ItemImage result
                 setImages((prev) => prev.map((prevItem) => (prevItem instanceof File && getFileId(prevItem) === fileId ? result : prevItem)));
-                form.setValue("images", [...form.getValues("images"), result.key], { shouldDirty: true, shouldValidate: true });
+                form.setValue("images", [...form.getValues("images"), result.key as string], { shouldDirty: true, shouldValidate: true });
               })
               .catch((error) => {
                 console.error("Upload failed:", error);
@@ -179,7 +179,7 @@ export default function ImageUploader({ images, setImages, form }: ImageUploader
     };
 
     void processUploads();
-  }, [images, uploadFile, setImages]);
+  }, [images, uploadFileParts, setImages]);
 
   const onDrop = useCallback(
     (acceptedFiles: File[]) => {
@@ -273,6 +273,7 @@ export default function ImageUploader({ images, setImages, form }: ImageUploader
                   {images.map((item) => {
                     const id = item instanceof File ? getFileId(item) : item.id;
                     const uploadStatus = item instanceof File ? uploadStatuses[id!] : undefined;
+                    console.log(id, uploadStatus, uploadStatuses);
 
                     return <SortableImageItem key={id} id={id!} file={item} uploadStatus={uploadStatus} onRemove={removeImage} />;
                   })}

@@ -5,7 +5,6 @@ import { deleteFile, moveFile } from "@/lib/s3";
 import { CreateItemSchema } from "@/schemas/CreateItemSchema";
 import { auth } from "@/server/auth";
 import { db } from "@/server/db";
-import { logger } from "@/server/logger";
 import { revalidatePath } from "next/cache";
 import { type z } from "zod";
 
@@ -59,9 +58,9 @@ export default async function editItem(id: string, values: z.infer<typeof Create
         },
       });
 
-      logger.info(`Removed file: ${file.key}`);
+      console.log(`Removed file: ${file.key}`);
     } catch (error) {
-      logger.error(`Failed to remove file ${file.key}:`, error);
+      console.error(`Failed to remove file ${file.key}:`, error);
     }
   }
 
@@ -89,7 +88,7 @@ export default async function editItem(id: string, values: z.infer<typeof Create
     const file = item.files.find((file) => file.key === key);
 
     if (!file) {
-      logger.error(`File not found for key: ${key}`);
+      console.error(`File not found for key: ${key}`);
       continue;
     }
 
@@ -111,16 +110,16 @@ export default async function editItem(id: string, values: z.infer<typeof Create
           },
         },
       });
-      logger.info(`Reordered file: ${file.key}`);
+      console.log(`Reordered file: ${file.key}`);
     } catch (error) {
-      logger.error(`Failed to reorder file ${file.key}:`, error);
+      console.error(`Failed to reorder file ${file.key}:`, error);
     }
   }
 
   // MOVE FILES
   for (const key of allFileKeys) {
     if (key.includes(`${session.user.id}/${newItem.id}`)) {
-      logger.error(`File already exists for key: ${key}`);
+      console.error(`File already exists for key: ${key}`);
       continue;
     }
 
@@ -131,7 +130,7 @@ export default async function editItem(id: string, values: z.infer<typeof Create
     });
 
     if (!file) {
-      logger.error(`File not found for key: ${key}`);
+      console.error(`File not found for key: ${key}`);
       continue;
     }
 

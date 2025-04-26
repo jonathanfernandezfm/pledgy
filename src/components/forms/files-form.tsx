@@ -105,7 +105,7 @@ function SortableFileItem({ file, id, uploadStatus, onRemove }: SortableFileItem
   );
 }
 export default function FileUploader({ files, setFiles, form }: FileUploaderProps) {
-  const { uploadFile, uploadStatuses, clearUploadStatus } = useUpload("/api/files/upload", { isImage: false });
+  const { uploadFileParts, uploadStatuses, clearUploadStatus } = useUpload("/api/files/upload", { isImage: false });
 
   useEffect(() => {
     const processUploads = async () => {
@@ -114,12 +114,12 @@ export default function FileUploader({ files, setFiles, form }: FileUploaderProp
           const fileId = getFileId(item);
 
           try {
-            uploadFile(item)
+            uploadFileParts(item)
               .then((result) => {
                 if (!result?.key) return;
                 // Replace the File object with the ItemImage result
                 setFiles((prev) => prev.map((prevItem) => (prevItem instanceof File && getFileId(prevItem) === fileId ? result : prevItem)));
-                form.setValue("files", [...form.getValues("files"), result.key], { shouldDirty: true, shouldValidate: true });
+                form.setValue("files", [...form.getValues("files"), result.key as string], { shouldDirty: true, shouldValidate: true });
               })
               .catch((error) => {
                 console.error("Upload failed:", error);
@@ -136,7 +136,7 @@ export default function FileUploader({ files, setFiles, form }: FileUploaderProp
     };
 
     void processUploads();
-  }, [files, uploadFile, setFiles]);
+  }, [files, uploadFileParts, setFiles]);
 
   const onDrop = useCallback(
     (acceptedFiles: File[]) => {
