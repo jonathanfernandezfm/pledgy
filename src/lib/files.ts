@@ -57,16 +57,12 @@ export const reorderFiles = async (item: Item & { files: File[] }, imageKeys: st
   // ORDER FILES
   for (const file of reorderedFiles) {
     try {
-      await db.file.update({
+      await db.file.updateMany({
         where: {
           key: file.key,
         },
         data: {
-          item: {
-            connect: {
-              id: item.id,
-            },
-          },
+          itemId: item.id,
         },
       });
       console.log(`Reordered file: ${file.key}`);
