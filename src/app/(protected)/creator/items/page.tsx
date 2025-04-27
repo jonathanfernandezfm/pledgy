@@ -1,17 +1,17 @@
 import { Breadcrumb } from "@/components/breadcrum";
 import { CreatorItemsList } from "@/components/tables/creator-items-list";
 import { Button } from "@/components/ui/button";
-import { auth } from "@/server/auth";
+import { validateSession } from "@/lib/auth";
 import { db } from "@/server/db";
 import { Plus } from "lucide-react";
 import Link from "next/link";
 
 export default async function Items() {
-  const session = await auth();
+  const session = await validateSession();
 
   const items = await db.item.findMany({
     where: {
-      userId: session?.user.id,
+      userId: session.user.id,
     },
     include: {
       files: {

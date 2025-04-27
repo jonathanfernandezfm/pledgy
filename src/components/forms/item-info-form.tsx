@@ -11,14 +11,14 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { capitalize, cn } from "@/lib/utils";
-import { useUserState } from "@/providers/user-provider";
+import { usePatreon } from "@/providers/user-provider";
 import { type CreateItemSchema, months } from "@/schemas/CreateItemSchema";
 import { Check, ChevronsUpDown, X } from "lucide-react";
 import { type UseFormReturn } from "react-hook-form";
 import { type z } from "zod";
 
 export default function ItemInfoForm({ form }: { form: UseFormReturn<z.infer<typeof CreateItemSchema>> }) {
-  const { tiers } = useUserState();
+  const { tiers } = usePatreon();
 
   return (
     <div className="space-y-6">

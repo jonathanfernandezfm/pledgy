@@ -1,28 +1,14 @@
 import { Breadcrumb } from "@/components/breadcrum";
 import { PledgesTable } from "@/components/tables/pledges-table";
+import { validateSession } from "@/lib/auth";
 import { getOldestItem } from "@/lib/items";
-import { loadCreatorPledges } from "@/lib/patreon";
-import { auth } from "@/server/auth";
-
-// export default async function Pledges() {
-//   const session = await auth();
-//   if (!session?.accessToken) return null;
-
-//   const pledges = await loadCreatorPledges(session.accessToken);
-
-//   return (
-//     <div>
-//       <PaidPledgesTable pledges={pledges} />
-//     </div>
-//   );
-// }
+import { loadPatronsSubscribers } from "@/lib/patreon";
 
 export default async function PledgesPage() {
-  const session = await auth();
-  if (!session?.accessToken) return null;
+  const session = await validateSession();
 
-  const oldestItem = await getOldestItem(session.user.campaign);
-  const pledges = await loadCreatorPledges(session.accessToken, oldestItem);
+  const oldestItem = await getOldestItem(session.user.creatorCampaignId);
+  const pledges = await loadPatronsSubscribers(session.accessToken, oldestItem);
 
   return (
     <div className="p-6">

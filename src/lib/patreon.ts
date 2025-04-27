@@ -4,21 +4,21 @@ import { type Pledge, type PledgeData, type PledgeEvent, type PledgeFormatted, t
 import { type Item } from "@prisma/client";
 import { cache } from "react";
 
-export const loadUser = async (auth: string): Promise<PatreonResponse<UserPatreon>> => {
+export const loadUser = cache(async (auth: string): Promise<PatreonResponse<UserPatreon>> => {
   return fetch(`https://www.patreon.com/api/oauth2/api/current_user`, {
     headers: {
       Authorization: `Bearer ${auth}`,
     },
   }).then((res) => res.json()) as Promise<PatreonResponse<UserPatreon>>;
-};
+});
 
-export const loadCampaigns = async (auth: string): Promise<PatreonResponse<Campaign[]>> => {
+export const loadCampaigns = cache(async (auth: string): Promise<PatreonResponse<Campaign[]>> => {
   return fetch(`https://www.patreon.com/api/oauth2/v2/campaigns`, {
     headers: {
       Authorization: `Bearer ${auth}`,
     },
   }).then((res) => res.json()) as Promise<PatreonResponse<Campaign[]>>;
-};
+});
 
 // '?fields[member]=full_name,email,lifetime_support_cents,patron_status,pledge_relationship_start,next_charge_date,last_charge_status' +
 // 					'&page[size]=100' +
@@ -26,7 +26,8 @@ export const loadCampaigns = async (auth: string): Promise<PatreonResponse<Campa
 // 					cursor,
 
 const fields = ["full_name", "email", "lifetime_support_cents", "patron_status", "pledge_relationship_start", "next_charge_date", "last_charge_status"];
-export const loadCreatorPledges = cache(async (auth: string, oldestItem?: Item | null): Promise<PledgeFormatted[]> => {
+
+export const loadPatronsSubscribers = cache(async (auth: string, oldestItem?: Item | null): Promise<PledgeFormatted[]> => {
   const campaigns = await loadCampaigns(auth);
   if (!campaigns.data[0]) return [];
 
@@ -169,10 +170,3 @@ const monthNameToNumber = (month: string) => {
   const months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
   return months.indexOf(month);
 };
-
-export function calculateStartMonth(startDate: string | number | Date) {
-  const start = new Date(startDate);
-  const startMonth = start.toLocaleString("en", { month: "long" });
-
-  return startMonth.charAt(0).toUpperCase() + startMonth.slice(1);
-}

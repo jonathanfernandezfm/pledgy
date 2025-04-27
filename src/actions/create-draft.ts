@@ -17,7 +17,7 @@ export default async function createDraft() {
   // Create the item
   const newItem = await db.item.create({
     data: {
-      campaign: session?.user.campaign,
+      campaign: session?.user.creatorCampaignId,
       user: {
         connect: {
           id: session.user.id,

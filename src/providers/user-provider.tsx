@@ -5,12 +5,12 @@ import { type PatreonResponse } from "@/schemas/PatreonRequest";
 import { type Pledge, type PledgeData, type UserPatreon } from "@/schemas/UserPatreon";
 import { type FC, createContext, useContext, useEffect, useMemo, useState } from "react";
 
-interface UserProviderProps {
+interface PatreonProviderProps {
   children: React.ReactNode;
   data: PatreonResponse<UserPatreon> | null;
 }
 
-interface UserContextState {
+interface PatreonContextState {
   email?: string;
   name?: string;
   avatar?: string;
@@ -30,13 +30,13 @@ interface UserContextState {
   userPledges?: Record<string, PledgeData>;
 }
 
-export const UserContext = createContext<UserContextState>({} as UserContextState);
+export const PatreonContext = createContext<PatreonContextState>({} as PatreonContextState);
 
-export function useUserState(): UserContextState {
-  return useContext(UserContext);
+export function usePatreon(): PatreonContextState {
+  return useContext(PatreonContext);
 }
 
-export const UserProvider: FC<UserProviderProps> = ({ children, data }) => {
+export const PatreonProvider: FC<PatreonProviderProps> = ({ children, data }) => {
   const [email, setEmail] = useState<string>();
   const [name, setName] = useState<string>();
   const [avatar, setAvatar] = useState<string>();
@@ -78,7 +78,7 @@ export const UserProvider: FC<UserProviderProps> = ({ children, data }) => {
     });
   }, [data]);
 
-  const setData = (data: UserContextState) => {
+  const setData = (data: PatreonContextState) => {
     setEmail(data.email);
     setName(data.name);
     setAvatar(data.avatar);
@@ -95,5 +95,5 @@ export const UserProvider: FC<UserProviderProps> = ({ children, data }) => {
     [email, name, avatar, url, avatarCreator, pledges, relations, campaign, tiers, userPledges],
   );
 
-  return <UserContext.Provider value={context}>{children}</UserContext.Provider>;
+  return <PatreonContext.Provider value={context}>{children}</PatreonContext.Provider>;
 };

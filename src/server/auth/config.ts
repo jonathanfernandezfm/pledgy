@@ -15,7 +15,7 @@ declare module "next-auth" {
     accessToken: string;
     user: {
       id?: string;
-      campaign?: string;
+      creatorCampaignId?: string;
       // ...other properties
       // role: UserRole;
     } & DefaultSession["user"];
@@ -34,7 +34,7 @@ declare module "next-auth/jwt" {
   interface JWT {
     /** OpenID ID Token */
     id?: string;
-    campaign?: string;
+    creatorCampaignId?: string;
   }
 }
 
@@ -46,6 +46,10 @@ declare module "next-auth/jwt" {
 export const authConfig = {
   session: {
     strategy: "jwt",
+    maxAge: 60 * 60 * 48, // 48h
+  },
+  jwt: {
+    maxAge: 60 * 60 * 48, // 48h
   },
   providers: [
     PatreonProvider({
@@ -75,7 +79,7 @@ export const authConfig = {
         token.accessToken = account.access_token;
         token.tokenType = account.token_type;
         token.id = user.id;
-        token.campaign = (profile?.data as UserPatreon).relationships.campaign.data.id;
+        token.creatorCampaignId = (profile?.data as UserPatreon).relationships.campaign.data.id;
       }
       return token;
     },
@@ -87,7 +91,7 @@ export const authConfig = {
         user: {
           ...session.user,
           id: token.id,
-          campaign: token.campaign,
+          campaign: token.creatorCampaignId,
         },
       };
     },

@@ -10,7 +10,7 @@ import ItemInfoForm from "@/components/forms/item-info-form";
 import { StatusBadge } from "@/components/status-badge";
 import { Button } from "@/components/ui/button";
 import { Form } from "@/components/ui/form";
-import { useUserState } from "@/providers/user-provider";
+import { usePatreon } from "@/providers/user-provider";
 import { CreateItemSchema, months } from "@/schemas/CreateItemSchema";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { type File as FilePrisma, type Item } from "@prisma/client";
@@ -33,7 +33,7 @@ export default function CreateItemForm({ item }: CreateItemFormProps) {
   const [images, setImages] = useState<(File | Partial<FilePrisma>)[]>([]);
   const [files, setFiles] = useState<(File | Partial<FilePrisma>)[]>([]);
   const [status, setStatus] = useState<string>(item?.status ?? "draft");
-  const { campaign } = useUserState();
+  const { campaign } = usePatreon();
 
   const form = useForm<z.infer<typeof CreateItemSchema>>({
     resolver: zodResolver(CreateItemSchema),

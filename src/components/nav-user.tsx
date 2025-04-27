@@ -6,7 +6,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { SidebarMenu, SidebarMenuButton, SidebarMenuItem, useSidebar } from "@/components/ui/sidebar";
-import { useUserState } from "@/providers/user-provider";
+import { usePatreon } from "@/providers/user-provider";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useMemo } from "react";
@@ -14,7 +14,7 @@ import { useMemo } from "react";
 export function NavUser({ onLogout }: { onLogout: () => void }) {
   const { isMobile } = useSidebar();
   const pathname = usePathname();
-  const { email, name, avatar, avatarCreator, url } = useUserState();
+  const { email, name, avatar, avatarCreator, url } = usePatreon();
 
   const isCreator = useMemo(() => {
     return pathname.includes("/creator");

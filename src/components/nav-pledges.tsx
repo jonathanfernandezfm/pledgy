@@ -3,7 +3,7 @@
 import { Button } from "@/components/ui/button";
 import { SidebarMenuButton, SidebarMenuItem } from "@/components/ui/sidebar";
 import { cn } from "@/lib/utils";
-import { useUserState } from "@/providers/user-provider";
+import { usePatreon } from "@/providers/user-provider";
 import { type Campaign } from "@/schemas/Campaign";
 import Image from "next/image";
 import Link from "next/link";
@@ -11,7 +11,7 @@ import { usePathname } from "next/navigation";
 import { useMemo } from "react";
 
 export function NavPledges() {
-  const { pledges, relations } = useUserState();
+  const { pledges, relations } = usePatreon();
   const pathname = usePathname();
 
   const campaigns = useMemo(() => {

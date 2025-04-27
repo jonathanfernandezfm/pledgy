@@ -1,8 +1,8 @@
 import { Library } from "@/components/library";
 import { pledgeConditionsDB } from "@/data/permissions";
+import { validateSession } from "@/lib/auth";
 import { calculateRewardMonth, loadUser, parseMyUserPledges } from "@/lib/patreon";
 import { months } from "@/schemas/CreateItemSchema";
-import { auth } from "@/server/auth";
 import { db } from "@/server/db";
 import { redirect } from "next/navigation";
 
@@ -10,11 +10,7 @@ export default async function PledgeCampaign({ params, searchParams }: Readonly<
   const { patreon } = await params;
   const { campaign } = await searchParams;
 
-  const session = await auth();
-
-  if (!session) {
-    redirect("/");
-  }
+  const session = await validateSession();
 
   if (typeof campaign !== "string") {
     redirect("/");
