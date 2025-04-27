@@ -1,5 +1,6 @@
 import { SidebarMain } from "@/components/sidebar";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
+import { Toaster } from "@/components/ui/toaster";
 import { validateSession } from "@/lib/auth";
 import { loadUser } from "@/lib/patreon";
 import { PatreonProvider } from "@/providers/user-provider";
@@ -17,6 +18,7 @@ export default async function ProtectedLayout({ children }: Readonly<{ children:
           <div>{children}</div>
         </SidebarInset>
       </SidebarProvider>
+      <Toaster />
     </PatreonProvider>
   );
 }

@@ -12,6 +12,7 @@ import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@/components/
 import { Separator } from "@/components/ui/separator";
 import { cn, getFilesLink, getImagesLink } from "@/lib/utils";
 import { usePatreon } from "@/providers/user-provider";
+import { months } from "@/schemas/CreateItemSchema";
 import { type File, type Item } from "@prisma/client";
 import { useRouter } from "next/navigation";
 
@@ -78,7 +79,7 @@ export function ItemDetails({ item }: ItemDetailsProps) {
             </Button>
             <h1 className="text-2xl font-bold">{item.title}</h1>
             <Badge variant="outline" className="text-sm capitalize">
-              {item.month} {item.year}
+              {months[item.month!]} {item.year}
             </Badge>
           </div>
           <div className="flex items-center gap-2">
@@ -234,7 +235,7 @@ export function ItemDetails({ item }: ItemDetailsProps) {
 
                 <div className="grid grid-cols-[1fr_auto] gap-2">
                   <div className="text-sm font-medium">Month</div>
-                  <div className="text-right text-sm capitalize">{item.month}</div>
+                  <div className="text-right text-sm capitalize">{months[item.month!]}</div>
 
                   <div className="text-sm font-medium">Year</div>
                   <div className="text-right text-sm">{item.year}</div>

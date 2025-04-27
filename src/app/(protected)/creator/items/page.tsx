@@ -24,13 +24,14 @@ export default async function Items() {
     <div>
       <div className="mb-6 flex items-center justify-between">
         <Breadcrumb items={[{ label: "Items", href: "" }]} />
-        <Button asChild>
+        <Button asChild size="sm">
           <Link href="/creator/items/create">
             <Plus className="mr-2 h-4 w-4" />
             Create Item
           </Link>
         </Button>
       </div>
+      <h1 className="mb-6 text-2xl font-bold">Items</h1>
       <CreatorItemsList items={items} />
     </div>
   );

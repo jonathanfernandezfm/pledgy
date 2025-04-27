@@ -1,7 +1,7 @@
 "use client";
 
 import { format } from "date-fns";
-import { ArrowUpDown, Calendar, Download, Edit, Eye, FileText, Filter, ImageIcon, MoreHorizontal, Search, Trash2, Upload } from "lucide-react";
+import { ArrowUpDown, Calendar, Download, Edit, Eye, FileText, Filter, Gift, ImageIcon, MoreHorizontal, Search, Tag, Trash2, Upload } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useState, useTransition } from "react";
@@ -17,7 +17,9 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSepara
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { getImagesLink } from "@/lib/utils";
+import { usePatreon } from "@/providers/user-provider";
 import { months } from "@/schemas/CreateItemSchema";
 import { type File, type Item } from "@prisma/client";
 import { useRouter } from "next/navigation";
@@ -38,6 +40,7 @@ export function CreatorItemsList({ items }: CreatorItemsListProps) {
   const [monthFilter, setMonthFilter] = useState<string>("all");
   const [isPending, startTransition] = useTransition();
   const router = useRouter();
+  const { tiers } = usePatreon();
 
   // Handle item selection
   const toggleItemSelection = (itemId: string) => {
@@ -239,6 +242,7 @@ export function CreatorItemsList({ items }: CreatorItemsListProps) {
                     <ArrowUpDown className="ml-2 h-4 w-4" />
                   </Button>
                 </TableHead>
+                <TableHead>Tiers & Rewards</TableHead>
                 <TableHead>Content</TableHead>
                 <TableHead className="w-[100px]">Actions</TableHead>
               </TableRow>
@@ -246,7 +250,7 @@ export function CreatorItemsList({ items }: CreatorItemsListProps) {
             <TableBody>
               {filteredItems.length === 0 ? (
                 <TableRow>
-                  <TableCell colSpan={8} className="py-8 text-center">
+                  <TableCell colSpan={9} className="py-8 text-center">
                     <div className="flex flex-col items-center justify-center text-muted-foreground">
                       <ImageIcon className="mb-2 h-12 w-12" />
                       <h3 className="text-lg font-medium">No items found</h3>
@@ -277,7 +281,21 @@ export function CreatorItemsList({ items }: CreatorItemsListProps) {
                       </div>
                     </TableCell>
                     <TableCell>
-                      <div className="font-medium">{item.title}</div>
+                      <div className="flex items-center gap-1">
+                        <div className="font-medium">{item.title}</div>
+                        {item.isReward && (
+                          <TooltipProvider>
+                            <Tooltip>
+                              <TooltipTrigger>
+                                <Gift className="ml-1 h-4 w-4 text-amber-300" />
+                              </TooltipTrigger>
+                              <TooltipContent>
+                                <p>Loyalty Reward</p>
+                              </TooltipContent>
+                            </Tooltip>
+                          </TooltipProvider>
+                        )}
+                      </div>
                       <div className="line-clamp-1 text-sm text-muted-foreground">{item.description}</div>
                     </TableCell>
                     <TableCell>
@@ -300,6 +318,27 @@ export function CreatorItemsList({ items }: CreatorItemsListProps) {
                     </TableCell>
                     <TableCell>
                       <StatusBadge status={item.status} />
+                    </TableCell>
+                    <TableCell>
+                      <div className="space-y-2">
+                        <div className="flex flex-wrap">
+                          <div className="mr-2 flex items-center text-xs text-muted-foreground">
+                            <Tag className="mr-1 h-3 w-3" />
+                            Access:
+                          </div>
+                          {item.tier.length} tiers
+                        </div>
+
+                        {item.isReward && (
+                          <div className="flex flex-wrap">
+                            <div className="mr-2 flex items-center text-xs text-muted-foreground">
+                              <Gift className="mr-1 h-3 w-3" />
+                              Reward:
+                            </div>
+                            {item.rewardTier.length} tiers
+                          </div>
+                        )}
+                      </div>
                     </TableCell>
                     <TableCell>
                       <div className="flex items-center gap-3">

@@ -3,7 +3,7 @@ import { ComingSoon } from "@/components/coming-soon";
 
 export default async function PledgeId() {
   return (
-    <div className="p-6">
+    <div>
       <Breadcrumb
         items={[
           { label: "Home", href: "/" },

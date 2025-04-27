@@ -1,6 +1,6 @@
-import { Bell, BoxIcon, LayoutDashboard, LifeBuoy, MessageCircleHeart, Send, Settings, Share2, Trophy, UserRound } from "lucide-react";
+import { Bell, BoxIcon, LayoutDashboard, LifeBuoy, MessageCircleHeart, Send, Settings, UserRound } from "lucide-react";
 
-export const navData = {
+export const navItems = {
   navMain: [
     {
       items: [
@@ -19,11 +19,11 @@ export const navData = {
           url: "/creator/items",
           icon: BoxIcon,
         },
-        {
-          title: "Royalties",
-          url: "/creator/royalties",
-          icon: Trophy,
-        },
+        // {
+        //   title: "Royalties",
+        //   url: "/creator/royalties",
+        //   icon: Trophy,
+        // },
       ],
     },
     {
@@ -39,11 +39,11 @@ export const navData = {
     {
       title: "Socials",
       items: [
-        {
-          title: "Network",
-          url: "/creator/network",
-          icon: Share2,
-        },
+        // {
+        //   title: "Network",
+        //   url: "/creator/network",
+        //   icon: Share2,
+        // },
         {
           title: "Community",
           url: "/creator/community",
@@ -55,8 +55,8 @@ export const navData = {
       title: "Settings",
       items: [
         {
-          title: "Configuration",
-          url: "/creator/configuration",
+          title: "Settings",
+          url: "/creator/settings",
           icon: Settings,
         },
         {
@@ -66,20 +66,21 @@ export const navData = {
         },
       ],
     },
+  ],
+};
+
+export const navSupport = {
+  className: "mt-auto",
+  items: [
     {
-      className: "mt-auto",
-      items: [
-        {
-          title: "Support",
-          url: "/creator/support",
-          icon: LifeBuoy,
-        },
-        {
-          title: "Feedback",
-          url: "/creator/feedback",
-          icon: Send,
-        },
-      ],
+      title: "Support",
+      url: "/creator/support",
+      icon: LifeBuoy,
+    },
+    {
+      title: "Feedback",
+      url: "/creator/feedback",
+      icon: Send,
     },
   ],
 };

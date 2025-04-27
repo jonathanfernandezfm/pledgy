@@ -11,14 +11,9 @@ export default async function PledgesPage() {
   const pledges = await loadPatronsSubscribers(session.accessToken, oldestItem);
 
   return (
-    <div className="p-6">
+    <div>
       <div className="mb-6 flex items-center justify-between">
-        <Breadcrumb
-          items={[
-            { label: "Home", href: "/" },
-            { label: "Pledges", href: "/pledges" },
-          ]}
-        />
+        <Breadcrumb items={[{ label: "Pledges", href: "/pledges" }]} />
       </div>
       <div>
         <h1 className="mb-6 text-2xl font-bold">Patron Subscribers</h1>
