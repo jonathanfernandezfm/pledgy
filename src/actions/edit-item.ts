@@ -1,6 +1,6 @@
 "use server";
 
-import { linkFilesToItem, removeFilesFromItem, reorderFiles } from "@/lib/files";
+import { linkFilesToItem, removeFilesFromItem, reorderItemImages } from "@/lib/files";
 import { CreateItemSchema, months } from "@/schemas/CreateItemSchema";
 import { auth } from "@/server/auth";
 import { db } from "@/server/db";
@@ -77,7 +77,8 @@ export default async function editItem(id: string, values: z.infer<typeof Create
     },
   });
 
-  await reorderFiles(newItem, images, files);
+  const allFileKeys = [...images, ...files];
+  await reorderItemImages(newItem.id, allFileKeys);
 
   revalidatePath(`/creator/items/${newItem.id}`);
 

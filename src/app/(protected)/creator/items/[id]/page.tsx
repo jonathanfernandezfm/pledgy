@@ -10,7 +10,9 @@ export default async function Item({ params }: Readonly<{ params: Promise<{ id: 
       id,
     },
     include: {
-      files: true,
+      files: {
+        orderBy: { order: "asc" },
+      },
     },
   });
 

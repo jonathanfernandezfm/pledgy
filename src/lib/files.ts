@@ -1,6 +1,6 @@
 import { deleteFile } from "@/lib/s3";
 import { db } from "@/server/db";
-import { type File, type Item } from "@prisma/client";
+import { type File } from "@prisma/client";
 
 export const removeFilesFromItem = async (files: File[]) => {
   for (const file of files) {
@@ -38,36 +38,18 @@ export const linkFilesToItem = async (itemId: string, fileKeys: string[]) => {
   }
 };
 
-export const reorderFiles = async (item: Item & { files: File[] }, imageKeys: string[], fileKeys: string[]) => {
-  const allFileKeys = [...imageKeys, ...fileKeys];
-  const reorderedFiles = [];
+export async function reorderItemImages(itemId: string, imageKeysInOrder: string[]) {
+  const operations = imageKeysInOrder.map((imageKey, index) => {
+    return db.file.updateMany({
+      where: {
+        itemId: itemId,
+        key: imageKey,
+      },
+      data: {
+        order: index,
+      },
+    });
+  });
 
-  // ORDER ARRAY
-  for (const key of allFileKeys) {
-    const file = item.files.find((file) => file.key === key);
-
-    if (!file) {
-      console.error(`File not found for key: ${key}`);
-      continue;
-    }
-
-    reorderedFiles.push(file);
-  }
-
-  // ORDER FILES
-  for (const file of reorderedFiles) {
-    try {
-      await db.file.updateMany({
-        where: {
-          key: file.key,
-        },
-        data: {
-          itemId: item.id,
-        },
-      });
-      console.log(`Reordered file: ${file.key}`);
-    } catch (error) {
-      console.error(`Failed to reorder file ${file.key}:`, error);
-    }
-  }
-};
+  await db.$transaction(operations);
+}

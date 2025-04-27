@@ -3,47 +3,45 @@ import { db } from "@/server/db";
 import { type Item } from "@prisma/client";
 import { type Session } from "next-auth";
 
-export const pledgeConditionsDB = (pledgeStartDate: string) => ({
-  OR: [
-    {
-      AND: [
-        {
-          startDate: {
-            lte: pledgeStartDate,
-          },
+export const pledgeConditionsDB = (pledgeStartDate: string) => [
+  {
+    AND: [
+      {
+        startDate: {
+          lte: pledgeStartDate,
         },
-        {
-          endDate: {
-            gte: pledgeStartDate,
-          },
+      },
+      {
+        endDate: {
+          gte: pledgeStartDate,
         },
-        {
-          status: "published",
+      },
+      {
+        status: "published",
+      },
+    ],
+  },
+  {
+    AND: [
+      {
+        startDate: {
+          gte: pledgeStartDate,
         },
-      ],
-    },
-    {
-      AND: [
-        {
-          startDate: {
-            gte: pledgeStartDate,
-          },
+      },
+      {
+        startDate: {
+          lte: new Date(),
         },
-        {
-          startDate: {
-            lte: new Date(),
-          },
-          endDate: {
-            gte: new Date(),
-          },
+        endDate: {
+          gte: new Date(),
         },
-        {
-          status: "published",
-        },
-      ],
-    },
-  ],
-});
+      },
+      {
+        status: "published",
+      },
+    ],
+  },
+];
 
 export const isItemPermittedForUser = async (item: Item, session: Session) => {
   const userOwnsFile = item.userId === session.user.id;

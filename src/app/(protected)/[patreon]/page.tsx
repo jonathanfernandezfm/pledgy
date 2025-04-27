@@ -51,6 +51,9 @@ export default async function PledgeCampaign({ params, searchParams }: Readonly<
         startDate: {
           lt: parsedData[campaign]?.pledge.startDate,
         },
+        rewardTier: {
+          has: parsedData[campaign]?.tier.id,
+        },
       },
       include: {
         files: true,
@@ -60,15 +63,16 @@ export default async function PledgeCampaign({ params, searchParams }: Readonly<
 
   const items = await db.item.findMany({
     where: {
-      AND: [
-        {
-          campaign: campaign,
-        },
-        pledgeConditionsDB(parsedData[campaign]?.pledge.startDate),
-      ],
+      tier: {
+        has: parsedData[campaign]?.tier.id,
+      },
+      campaign: campaign,
+      OR: pledgeConditionsDB(parsedData[campaign]?.pledge.startDate),
     },
     include: {
-      files: true,
+      files: {
+        orderBy: { order: "asc" },
+      },
     },
   });
 

@@ -14,7 +14,9 @@ export default async function Items() {
       userId: session?.user.id,
     },
     include: {
-      files: true,
+      files: {
+        orderBy: { order: "asc" },
+      },
     },
   });
 

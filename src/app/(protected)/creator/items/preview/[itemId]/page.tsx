@@ -15,7 +15,9 @@ export default async function ItemPage({ params }: { params: Promise<{ itemId: s
       id: itemId,
     },
     include: {
-      files: true,
+      files: {
+        orderBy: { order: "asc" },
+      },
     },
   });
 
