@@ -250,7 +250,7 @@ export function ItemDetails({ item }: ItemDetailsProps) {
                         Available for
                       </div>
                       <div className="flex flex-wrap gap-2">
-                        {tier && (item.tier as string[])?.find((t) => t === tier.id) ? (
+                        {tier && item.tier?.find((t) => t === tier.id) ? (
                           <Badge variant="secondary" className="px-2 py-1">
                             {tier.name}
                           </Badge>
