@@ -1,7 +1,8 @@
 "use client";
 
+import { parseMyUserPledges } from "@/lib/patreon";
 import { type PatreonResponse } from "@/schemas/PatreonRequest";
-import { type Pledge, type UserPatreon } from "@/schemas/UserPatreon";
+import { type Pledge, type PledgeData, type UserPatreon } from "@/schemas/UserPatreon";
 import { type FC, createContext, useContext, useEffect, useMemo, useState } from "react";
 
 interface UserProviderProps {
@@ -18,6 +19,15 @@ interface UserContextState {
   pledges?: Pledge[];
   relations?: any;
   campaign?: string;
+  tiers?: {
+    id: string;
+    title: string;
+    description: string;
+    amount: number;
+    patron_currency: string;
+    published: boolean;
+  }[];
+  userPledges?: Record<string, PledgeData>;
 }
 
 export const UserContext = createContext<UserContextState>({} as UserContextState);
@@ -35,9 +45,15 @@ export const UserProvider: FC<UserProviderProps> = ({ children, data }) => {
   const [pledges, setPledges] = useState<Pledge[]>();
   const [relations, setRelations] = useState<any>();
   const [campaign, setCampaign] = useState<any>();
+  const [tiers, setTiers] = useState<any>();
+
+  const [userPledges, setUserPledges] = useState<Record<string, PledgeData>>();
 
   useEffect(() => {
     if (!data) return;
+
+    const parsedData = parseMyUserPledges(data?.data.relationships.pledges?.data ?? [], data.included);
+    setUserPledges(parsedData);
 
     setData({
       email: data.data.attributes.email,
@@ -48,6 +64,17 @@ export const UserProvider: FC<UserProviderProps> = ({ children, data }) => {
       pledges: data.data.relationships.pledges?.data,
       relations: data.included,
       campaign: data.data.relationships.campaign.data.id,
+      tiers: data.included
+        .filter((i) => i.type === "reward" && i.relationships?.campaign.data.id === data.data.relationships.campaign.data.id)
+        .filter((i) => !i.attributes.is_free_tier)
+        .map((i) => ({
+          id: i.id,
+          title: i.attributes.title,
+          description: i.attributes.description,
+          amount: i.attributes.amount,
+          patron_currency: i.attributes.patron_currency,
+          published: i.attributes.published,
+        })),
     });
   }, [data]);
 
@@ -60,9 +87,13 @@ export const UserProvider: FC<UserProviderProps> = ({ children, data }) => {
     setPledges(data.pledges);
     setRelations(data.relations);
     setCampaign(data.campaign);
+    setTiers(data.tiers);
   };
 
-  const context = useMemo(() => ({ email, name, avatar, url, avatarCreator, pledges, relations, campaign }), [email, name, avatar, url, avatarCreator, pledges, relations, campaign]);
+  const context = useMemo(
+    () => ({ email, name, avatar, url, avatarCreator, pledges, relations, campaign, tiers, userPledges }),
+    [email, name, avatar, url, avatarCreator, pledges, relations, campaign, tiers, userPledges],
+  );
 
   return <UserContext.Provider value={context}>{children}</UserContext.Provider>;
 };

@@ -151,7 +151,6 @@ function SortableImageItem({ file, id, uploadStatus, onRemove }: SortableImageIt
 export default function ImageUploader({ images, setImages, form, itemId }: ImageUploaderProps) {
   const { uploadFileParts, uploadStatuses, clearUploadStatus } = useUpload("/api/files/upload", { isImage: true });
 
-  console.log(images);
   useEffect(() => {
     const processUploads = async () => {
       for (const image of images) {

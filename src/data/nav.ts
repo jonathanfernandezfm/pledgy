@@ -36,20 +36,6 @@ export const navData = {
         },
       ],
     },
-  ],
-  navSecondary: [
-    {
-      title: "Support",
-      url: "/creator/support",
-      icon: LifeBuoy,
-    },
-    {
-      title: "Feedback",
-      url: "/creator/feedback",
-      icon: Send,
-    },
-  ],
-  projects: [
     {
       title: "Socials",
       items: [
@@ -77,6 +63,21 @@ export const navData = {
           title: "Notifications",
           url: "/creator/notifications",
           icon: Bell,
+        },
+      ],
+    },
+    {
+      className: "mt-auto",
+      items: [
+        {
+          title: "Support",
+          url: "/creator/support",
+          icon: LifeBuoy,
+        },
+        {
+          title: "Feedback",
+          url: "/creator/feedback",
+          icon: Send,
         },
       ],
     },

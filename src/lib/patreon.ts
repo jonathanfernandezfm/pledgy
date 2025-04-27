@@ -1,6 +1,7 @@
 import { type Campaign } from "@/schemas/Campaign";
 import { type PatreonResponse } from "@/schemas/PatreonRequest";
 import { type Pledge, type PledgeData, type PledgeEvent, type PledgeFormatted, type UserPatreon } from "@/schemas/UserPatreon";
+import { type Item } from "@prisma/client";
 import { cache } from "react";
 
 export const loadUser = async (auth: string): Promise<PatreonResponse<UserPatreon>> => {
@@ -25,13 +26,13 @@ export const loadCampaigns = async (auth: string): Promise<PatreonResponse<Campa
 // 					cursor,
 
 const fields = ["full_name", "email", "lifetime_support_cents", "patron_status", "pledge_relationship_start", "next_charge_date", "last_charge_status"];
-export const loadCreatorPledges = cache(async (auth: string): Promise<PledgeFormatted[]> => {
+export const loadCreatorPledges = cache(async (auth: string, oldestItem?: Item | null): Promise<PledgeFormatted[]> => {
   const campaigns = await loadCampaigns(auth);
   if (!campaigns.data[0]) return [];
 
   // TODO MAKE PAGINATION
   const pledges = (await fetch(
-    `https://www.patreon.com/api/oauth2/v2/campaigns/${campaigns.data[0].id}/members?include=currently_entitled_tiers,address,pledge_history&fields[tier]=title&fields[member]=${fields.join(",")}&page[size]=1000`,
+    `https://www.patreon.com/api/oauth2/v2/campaigns/${campaigns.data[0].id}/members?include=currently_entitled_tiers,address,pledge_history,user&fields[user]=thumb_url&fields[tier]=title&fields[member]=${fields.join(",")}&page[size]=1000`,
     {
       headers: {
         Authorization: `Bearer ${auth}`,
@@ -56,17 +57,18 @@ export const loadCreatorPledges = cache(async (auth: string): Promise<PledgeForm
 
     // Calculate the number of months they’ve been a patron
     const monthsAsPatron = (currentDate.getFullYear() - startDate.getFullYear()) * 12 + (currentDate.getMonth() - startDate.getMonth()) + 1;
-    const rewardMonth = calculateRewardMonth(startDate);
+    const reward = getRewardMonthConsideringOldestItem(startDate, oldestItem);
 
     return {
       name: full_name,
       email: email,
       status: patron_status,
-      rewardMonth,
+      reward: reward,
       monthsAsPatron,
       startTime: pledge_relationship_start,
       tierId: pledge.relationships.currently_entitled_tiers.data[0]?.id,
       tierName: pledges.included.find((i: { id: string }) => i.id === pledge.relationships.currently_entitled_tiers.data[0]?.id)?.attributes.title,
+      thumbnail: pledges.included.find((i: { id: string }) => i.id === pledge.relationships.user.data.id).attributes.thumb_url,
     };
   });
 });
@@ -120,7 +122,7 @@ export const parseMyUserPledges = (pledges: Pledge[], relations: any[]): Record<
   );
 };
 
-function calculateRewardMonth(startDate: Date) {
+export function calculateRewardMonth(startDate: Date) {
   const currentDate = new Date();
   const monthsAsPatron = (currentDate.getFullYear() - startDate.getFullYear()) * 12 + (currentDate.getMonth() - startDate.getMonth());
 
@@ -128,14 +130,45 @@ function calculateRewardMonth(startDate: Date) {
     return null; // Not eligible for rewards yet
   }
 
-  // Calculate the reward month offset (4 months back + additional months of tenure)
+  // Calculate the reward month offset (2 months back + months of tenure)
   const rewardOffset = 2 + monthsAsPatron;
   const rewardDate = new Date(currentDate);
   rewardDate.setMonth(rewardDate.getMonth() - rewardOffset);
-  const rewardMonth = rewardDate.toLocaleString("en", { month: "long" });
 
-  return rewardMonth.charAt(0).toUpperCase() + rewardMonth.slice(1);
+  const rewardMonth = rewardDate.toLocaleString("en", { month: "long" });
+  const rewardYear = rewardDate.getFullYear();
+
+  return {
+    month: rewardMonth.charAt(0).toUpperCase() + rewardMonth.slice(1),
+    year: rewardYear,
+  };
 }
+
+export function getRewardMonthConsideringOldestItem(startDate: Date, oldestItem?: Item | null) {
+  const reward = calculateRewardMonth(startDate);
+
+  if (!oldestItem) return null;
+  if (oldestItem?.month === null || oldestItem?.year === null || !reward) return null;
+
+  const rewardMonthNumber = monthNameToNumber(reward.month);
+  const oldestItemMonthNumber = oldestItem.month;
+
+  console.log(`Reward: ${reward.month} ${reward.year}, Oldest Item: ${oldestItem.month} ${oldestItem.year}`);
+
+  // Compare year first, then month
+  if (reward.year < oldestItem.year || (reward.year === oldestItem.year && rewardMonthNumber < oldestItemMonthNumber)) {
+    // reward is before the oldest item, so return the oldest item
+    return null;
+  }
+
+  // reward is valid
+  return reward;
+}
+
+const monthNameToNumber = (month: string) => {
+  const months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+  return months.indexOf(month);
+};
 
 export function calculateStartMonth(startDate: string | number | Date) {
   const start = new Date(startDate);

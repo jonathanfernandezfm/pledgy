@@ -1,9 +1,9 @@
 "use client";
 
 import { format } from "date-fns";
-import { Calendar, ChevronLeft, ChevronRight, Clock, Download, DownloadCloud, File as FileIcon, FileText, Heart, ImageIcon, Maximize2 } from "lucide-react";
+import { Calendar, ChevronLeft, ChevronRight, Clock, Download, DownloadCloud, File as FileIcon, FileText, Heart, ImageIcon, Maximize2, Tag } from "lucide-react";
 import Image from "next/image";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -11,6 +11,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Separator } from "@/components/ui/separator";
 import { cn, getFilesLink, getImagesLink } from "@/lib/utils";
+import { useUserState } from "@/providers/user-provider";
 import { type File, type Item } from "@prisma/client";
 import { useRouter } from "next/navigation";
 
@@ -22,6 +23,12 @@ export function ItemDetails({ item }: ItemDetailsProps) {
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const [isFavorite, setIsFavorite] = useState(false);
   const router = useRouter();
+  const { userPledges } = useUserState();
+
+  const tier = useMemo(() => {
+    if (!userPledges || !item.campaign) return null;
+    return userPledges[item.campaign]?.tier;
+  }, [userPledges]);
 
   const images = item.files.filter((f) => f.type === "image");
   const currentImage = images[currentImageIndex];
@@ -232,6 +239,28 @@ export function ItemDetails({ item }: ItemDetailsProps) {
                   <div className="text-sm font-medium">Year</div>
                   <div className="text-right text-sm">{item.year}</div>
                 </div>
+
+                {userPledges && Object.keys(userPledges).length > 0 && (
+                  <>
+                    <Separator />
+
+                    <div>
+                      <div className="mb-2 flex items-center text-sm font-medium">
+                        <Tag className="mr-1 h-4 w-4" />
+                        Available for
+                      </div>
+                      <div className="flex flex-wrap gap-2">
+                        {tier && (item.tier as string[])?.find((t) => t === tier.id) ? (
+                          <Badge variant="secondary" className="px-2 py-1">
+                            {tier.name}
+                          </Badge>
+                        ) : (
+                          <span className="text-sm text-muted-foreground">All tiers</span>
+                        )}
+                      </div>
+                    </div>
+                  </>
+                )}
               </div>
             </CardContent>
           </Card>
@@ -262,6 +291,11 @@ export function ItemDetails({ item }: ItemDetailsProps) {
                       </Button>
                     </div>
                   ))}
+                {item.files.filter((f) => f.type === "file").length === 0 && (
+                  <div className="flex text-sm text-muted-foreground">
+                    <p>No files available for this item.</p>
+                  </div>
+                )}
               </div>
             </CardContent>
           </Card>

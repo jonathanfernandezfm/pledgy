@@ -9,8 +9,9 @@ export function NavMain({
   items,
 }: {
   items: {
+    className?: string;
     title?: string;
-    items: {
+    items?: {
       title: string;
       url: string;
       icon: LucideIcon;
@@ -20,10 +21,10 @@ export function NavMain({
   return (
     <>
       {items.map((item, index) => (
-        <SidebarGroup key={`${item.title}${index}`}>
+        <SidebarGroup key={`${item.title}${index}`} className={item.className}>
           {item.title && <SidebarGroupLabel>{item.title}</SidebarGroupLabel>}
           <SidebarMenu>
-            {item.items.map((item) => (
+            {item.items?.map((item) => (
               <SidebarMenuItem key={item.title}>
                 <SidebarMenuButton asChild tooltip={item.title}>
                   <Link href={item.url}>
@@ -37,20 +38,5 @@ export function NavMain({
         </SidebarGroup>
       ))}
     </>
-    // <SidebarGroup>
-    //   <SidebarGroupLabel>Platform</SidebarGroupLabel>
-    //   <SidebarMenu>
-    //     {items.map((item) => (
-    //       <SidebarMenuItem key={item.title}>
-    //         <SidebarMenuButton asChild tooltip={item.title}>
-    //           <Link href={item.url}>
-    //             <item.icon />
-    //             <span>{item.title}</span>
-    //           </Link>
-    //         </SidebarMenuButton>
-    //       </SidebarMenuItem>
-    //     ))}
-    //   </SidebarMenu>
-    // </SidebarGroup>
   );
 }

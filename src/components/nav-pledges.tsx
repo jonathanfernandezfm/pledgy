@@ -1,5 +1,6 @@
 "use client";
 
+import { Button } from "@/components/ui/button";
 import { SidebarMenuButton, SidebarMenuItem } from "@/components/ui/sidebar";
 import { cn } from "@/lib/utils";
 import { useUserState } from "@/providers/user-provider";
@@ -46,6 +47,23 @@ export function NavPledges() {
           </SidebarMenuButton>
         </SidebarMenuItem>
       ))}
+
+      {!campaigns && (
+        <div>
+          <p className="mx-auto mt-10 px-10 text-center text-sm text-muted-foreground">You do not have access to any campaign</p>
+          <p className="mx-auto mt-10 px-10 text-center text-sm text-muted-foreground">
+            Make sure you are connected with your correct <strong>Patreon account</strong>
+          </p>
+          <p className="mx-auto mt-10 px-10 text-center text-sm text-muted-foreground">
+            If you are just a Creator
+            <Button asChild className="mt-4">
+              <Link href="/creator/items" className="">
+                Go to Creator
+              </Link>
+            </Button>
+          </p>
+        </div>
+      )}
     </div>
   );
 }

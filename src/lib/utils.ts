@@ -37,3 +37,22 @@ export function formatMonthYear(inputDate: Date | string): string {
   const options: Intl.DateTimeFormatOptions = { month: "long", year: "numeric" };
   return date.toLocaleDateString("en-US", options);
 }
+
+export function generateColorFromString(str: string) {
+  // Create a hash from the string
+  let hash = 0;
+  for (let i = 0; i < str.length; i++) {
+    hash = str.charCodeAt(i) + ((hash << 5) - hash);
+  }
+
+  // Convert hash to a hue value (0-360)
+  const hue = hash % 360;
+
+  // Use moderate saturation and lightness for eye-appealing colors
+  // Adjust lightness to ensure good contrast with text
+  const saturation = 65; // Moderate saturation
+  const lightness = 65; // Moderate lightness for good contrast with white text
+
+  // Return the HSL color
+  return `hsl(${hue}, ${saturation}%, ${lightness}%)`;
+}

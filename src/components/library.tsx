@@ -6,15 +6,14 @@ import { Card, CardContent, CardFooter } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
-import { parseMyUserPledges } from "@/lib/patreon";
 import { getImagesLink } from "@/lib/utils";
-import { useUserState } from "@/providers/user-provider";
+import { months } from "@/schemas/CreateItemSchema";
 import { type File, type Item } from "@prisma/client";
-import { ChevronLeft, ChevronRight, DownloadCloudIcon, DownloadIcon, Eye, FileText, Filter, ImageIcon, MoreHorizontal, Search, SlidersHorizontal } from "lucide-react";
+import { ChevronLeft, ChevronRight, DownloadCloudIcon, DownloadIcon, Eye, FileText, Filter, Gift, ImageIcon, MoreHorizontal, Search, SlidersHorizontal } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
-import { useMemo, useState } from "react";
+import { useState } from "react";
 
 interface ImageCarouselProps {
   images: Array<{
@@ -23,6 +22,12 @@ interface ImageCarouselProps {
     url: string;
     size: number;
   }>;
+}
+
+interface LibraryProps {
+  id: string;
+  items: (Item & { files: File[] })[];
+  royalties: (Item & { files: File[] })[];
 }
 
 function ImageCarousel({ images }: ImageCarouselProps) {
@@ -37,7 +42,7 @@ function ImageCarousel({ images }: ImageCarouselProps) {
   };
 
   return (
-    <div className="relative aspect-square overflow-hidden rounded-lg">
+    <div className="relative aspect-square overflow-hidden rounded-xl">
       {images[currentIndex] && (
         <Image
           src={getImagesLink(images[currentIndex].url) || "/placeholder.svg"}
@@ -73,23 +78,11 @@ function ImageCarousel({ images }: ImageCarouselProps) {
   );
 }
 
-export function Library({ items }: { id: string; items: (Item & { files: File[] })[] }) {
+export function Library({ items, royalties }: LibraryProps) {
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedItem, setSelectedItem] = useState<string | null>(null);
-  const { relations, pledges } = useUserState();
   const searchParams = useSearchParams();
   const pathname = usePathname();
-
-  const campaignId = useMemo(() => searchParams.get("campaign"), [searchParams]);
-
-  const campaign = useMemo(() => {
-    if (!campaignId) return null;
-    if (pledges) {
-      const data = parseMyUserPledges(pledges, relations as any[]);
-
-      return data[campaignId];
-    }
-  }, [pledges, relations]);
 
   if (!searchParams.get("campaign")) return null;
 
@@ -97,32 +90,148 @@ export function Library({ items }: { id: string; items: (Item & { files: File[] 
     (item) =>
       item.title?.toLowerCase().includes(searchQuery.toLowerCase()) ??
       item.description?.toLowerCase().includes(searchQuery.toLowerCase()) ??
-      item.month?.toLowerCase().includes(searchQuery.toLowerCase()) ??
+      (item.month && (months[item?.month] as string)?.includes(searchQuery.toLowerCase())) ??
       item.year?.toString().includes(searchQuery),
   );
 
-  console.log(campaign);
+  const filteredRewards = royalties.filter(
+    (item) =>
+      item.title?.toLowerCase().includes(searchQuery.toLowerCase()) ??
+      item.description?.toLowerCase().includes(searchQuery.toLowerCase()) ??
+      (item.month && (months[item?.month] as string)?.includes(searchQuery.toLowerCase())) ??
+      item.year?.toString().includes(searchQuery),
+  );
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col justify-between gap-4 sm:flex-row">
-        <div className="relative w-full sm:max-w-xs">
-          <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
-          <Input type="search" placeholder="Search items..." className="pl-8" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} />
-        </div>
-        <div className="flex gap-2">
-          <Button variant="outline" size="sm">
-            <Filter className="mr-2 h-4 w-4" />
-            Filter
-          </Button>
-          <Button variant="outline" size="sm">
-            <SlidersHorizontal className="mr-2 h-4 w-4" />
-            Sort
-          </Button>
+      <div className="flex flex-col gap-4">
+        <div className="flex flex-col justify-between gap-4 sm:flex-row">
+          <div className="relative w-full sm:max-w-xs">
+            <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+            <Input type="search" placeholder="Search items..." className="pl-8" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} />
+          </div>
+          <div className="flex gap-2">
+            <Button variant="outline" size="sm">
+              <Filter className="mr-2 h-4 w-4" />
+              Filter
+            </Button>
+            <Button variant="outline" size="sm">
+              <SlidersHorizontal className="mr-2 h-4 w-4" />
+              Sort
+            </Button>
+          </div>
         </div>
       </div>
 
       <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4">
+        {filteredRewards.map((item) => (
+          <Card key={item.id} className="overflow-hidde relative border-[1px] border-amber-400/30">
+            <Dialog open={selectedItem === item.id} onOpenChange={(open) => setSelectedItem(open ? item.id : null)}>
+              <DialogTrigger asChild>
+                <Button
+                  variant="ghost"
+                  className="absolute right-2 top-2 z-10 h-8 w-8 rounded-full bg-background/80 p-0"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setSelectedItem(item.id);
+                  }}
+                >
+                  <Eye className="h-4 w-4" />
+                  <span className="sr-only">View images</span>
+                </Button>
+              </DialogTrigger>
+              <DialogTitle hidden>View images</DialogTitle>
+              <DialogContent className="max-w-4xl">
+                <div className="space-y-4">
+                  <h2 className="text-xl font-bold">{item.title}</h2>
+                  <div className="relative aspect-video">
+                    <ImageCarousel images={item.files.filter((f) => f.type === "image")} />
+                  </div>
+                  <div className="mt-2 flex gap-2">
+                    {item.files
+                      .filter((f) => f.type === "image")
+                      .map((image) => (
+                        <div key={image.id} className="relative aspect-square flex-1 overflow-hidden rounded-md border">
+                          <Image src={getImagesLink(image.url) || "/placeholder.svg"} alt={image.name} fill className="object-cover" />
+                        </div>
+                      ))}
+                  </div>
+                </div>
+              </DialogContent>
+            </Dialog>
+
+            <div className="relative">
+              {item.files.filter((f) => f.type === "image").length > 0 ? (
+                <ImageCarousel images={item.files.filter((f) => f.type === "image")} />
+              ) : (
+                <div className="flex aspect-video items-center justify-center bg-muted">
+                  <ImageIcon className="h-10 w-10 text-muted-foreground" />
+                </div>
+              )}
+            </div>
+
+            <CardContent className="p-4">
+              <div className="mb-2 flex items-center justify-between">
+                <div className="flex gap-1">
+                  <Badge variant="outline" className="text-xs capitalize">
+                    {months[item.month!]} {item.year}
+                  </Badge>
+                  <Badge variant="outline" className="gap-1 bg-amber-400 text-xs capitalize text-orange-950">
+                    <Gift className="h-3 w-3" />
+                    Reward
+                  </Badge>
+                </div>
+                <div className="flex items-center gap-1 text-xs text-muted-foreground">
+                  <ImageIcon className="h-3 w-3" />
+                  {item.files.filter((f) => f.type === "image").length}
+                  <FileText className="ml-2 h-3 w-3" />
+                  {item.files.filter((f) => f.type === "file").length}
+                </div>
+              </div>
+              <Link href={`${pathname}/items/${item.id}`}>
+                <h3 className="mb-1 line-clamp-1 text-lg font-semibold">{item.title}</h3>
+              </Link>
+              <p className="line-clamp-2 text-sm text-muted-foreground">{item.description}</p>
+            </CardContent>
+
+            <CardFooter className="flex justify-between p-4 pt-0">
+              <div className="flex gap-2">
+                <Button variant="outline" size="sm" asChild>
+                  <Link href={`${pathname}/items/${item.id}`}>
+                    <Eye className="mr-1 h-4 w-4" />
+                    Open
+                  </Link>
+                </Button>
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button variant="outline" size="sm">
+                      <DownloadIcon className="mr-1 h-4 w-4" />
+                      Download
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end">
+                    <DropdownMenuItem>
+                      <ImageIcon className="mr-2 h-4 w-4" />
+                      Download Images
+                    </DropdownMenuItem>
+                    <DropdownMenuItem>
+                      <FileText className="mr-2 h-4 w-4" />
+                      Download Files
+                    </DropdownMenuItem>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem>
+                      <DownloadCloudIcon className="mr-2 h-4 w-4" />
+                      Download All
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              </div>
+              <Button variant="ghost" size="icon" className="h-8 w-8">
+                <MoreHorizontal className="h-4 w-4" />
+              </Button>
+            </CardFooter>
+          </Card>
+        ))}
         {filteredItems.map((item) => (
           <Card key={item.id} className="relative overflow-hidden">
             <Dialog open={selectedItem === item.id} onOpenChange={(open) => setSelectedItem(open ? item.id : null)}>
@@ -172,7 +281,7 @@ export function Library({ items }: { id: string; items: (Item & { files: File[] 
             <CardContent className="p-4">
               <div className="mb-2 flex items-center justify-between">
                 <Badge variant="outline" className="text-xs capitalize">
-                  {item.month} {item.year}
+                  {months[item.month!]} {item.year}
                 </Badge>
                 <div className="flex items-center gap-1 text-xs text-muted-foreground">
                   <ImageIcon className="h-3 w-3" />

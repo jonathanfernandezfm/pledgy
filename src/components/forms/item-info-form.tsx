@@ -1,16 +1,25 @@
 "use client";
 
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
 import { DatePicker } from "@/components/ui/date-picker";
-import { FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
-import { capitalize } from "@/lib/utils";
+import { capitalize, cn } from "@/lib/utils";
+import { useUserState } from "@/providers/user-provider";
 import { type CreateItemSchema, months } from "@/schemas/CreateItemSchema";
+import { Check, ChevronsUpDown, X } from "lucide-react";
 import { type UseFormReturn } from "react-hook-form";
 import { type z } from "zod";
 
 export default function ItemInfoForm({ form }: { form: UseFormReturn<z.infer<typeof CreateItemSchema>> }) {
+  const { tiers } = useUserState();
+
   return (
     <div className="space-y-6">
       <FormField
@@ -35,6 +44,79 @@ export default function ItemInfoForm({ form }: { form: UseFormReturn<z.infer<typ
             <FormControl>
               <Textarea placeholder="Description" rows={10} {...field} />
             </FormControl>
+            <FormMessage />
+          </FormItem>
+        )}
+      />
+      {/* Access Tiers Multi-Select */}
+      <FormField
+        control={form.control}
+        name="tier"
+        render={({ field }) => (
+          <FormItem className="flex flex-col">
+            <FormLabel>Access Tiers</FormLabel>
+            <Popover>
+              <PopoverTrigger asChild>
+                <FormControl>
+                  <Button variant="outline" role="combobox" className={cn("w-full justify-between", !field.value.length && "text-muted-foreground")}>
+                    {field.value.length > 0 ? `${field.value.length} tier${field.value.length > 1 ? "s" : ""} selected` : "Select tiers"}
+                    <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                  </Button>
+                </FormControl>
+              </PopoverTrigger>
+              <PopoverContent className="w-[var(--radix-popover-trigger-width)] p-0">
+                <Command>
+                  <CommandInput placeholder="Search tiers..." />
+                  <CommandList>
+                    <CommandEmpty>No tier found.</CommandEmpty>
+                    <CommandGroup>
+                      {tiers?.map((tier) => (
+                        <CommandItem
+                          value={tier.id}
+                          key={tier.id}
+                          onSelect={() => {
+                            const newValue = [...field.value];
+                            const index = newValue.indexOf(tier.id);
+                            if (index === -1) {
+                              newValue.push(tier.id);
+                            } else {
+                              newValue.splice(index, 1);
+                            }
+                            field.onChange(newValue);
+                          }}
+                        >
+                          <Check className={cn("mr-2 h-4 w-4", field.value.includes(tier.id) ? "opacity-100" : "opacity-0")} />
+                          {tier.title}
+                        </CommandItem>
+                      ))}
+                    </CommandGroup>
+                  </CommandList>
+                </Command>
+              </PopoverContent>
+            </Popover>
+            <div className="mt-1.5 flex flex-wrap gap-1">
+              {field.value.map((tier) => {
+                const tierObj = tiers?.find((t) => t.id === tier);
+                return (
+                  <Badge key={tier} variant="secondary" className="px-2 py-1">
+                    {tierObj?.title ?? tier}
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className="ml-1 h-4 w-4 p-0"
+                      onClick={() => {
+                        const newValue = field.value.filter((t) => t !== tier);
+                        field.onChange(newValue);
+                      }}
+                    >
+                      <X className="h-3 w-3" />
+                      <span className="sr-only">Remove {tierObj?.title ?? tier}</span>
+                    </Button>
+                  </Badge>
+                );
+              })}
+            </div>
+            <FormDescription>Select which patron tiers can access this item</FormDescription>
             <FormMessage />
           </FormItem>
         )}
@@ -103,13 +185,103 @@ export default function ItemInfoForm({ form }: { form: UseFormReturn<z.infer<typ
             <FormItem>
               <FormLabel>Year</FormLabel>
               <FormControl>
-                <Input placeholder="2025" {...field} />
+                <Input placeholder="2025" type="number" {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>
           )}
         />
       </div>
+      <FormField
+        control={form.control}
+        name="isReward"
+        render={({ field }) => (
+          <FormItem className="flex flex-row items-start space-x-3 space-y-0 rounded-md border p-4">
+            <FormControl>
+              <Checkbox checked={field.value} onCheckedChange={field.onChange} />
+            </FormControl>
+            <div className="space-y-1 leading-none">
+              <FormLabel>Loyalty Reward</FormLabel>
+              <FormDescription>Mark this item as available for loyalty rewards</FormDescription>
+            </div>
+          </FormItem>
+        )}
+      />
+
+      {form.watch("isReward") && (
+        <FormField
+          control={form.control}
+          name="rewardTier"
+          render={({ field }) => (
+            <FormItem className="flex flex-col">
+              <FormLabel>Loyalty Reward Tiers</FormLabel>
+              <Popover>
+                <PopoverTrigger asChild>
+                  <FormControl>
+                    <Button variant="outline" role="combobox" className={cn("w-full justify-between", !field.value.length && "text-muted-foreground")}>
+                      {field.value.length > 0 ? `${field.value.length} tier${field.value.length > 1 ? "s" : ""} selected` : "Select reward tiers"}
+                      <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                    </Button>
+                  </FormControl>
+                </PopoverTrigger>
+                <PopoverContent className="w-[var(--radix-popover-trigger-width)] p-0">
+                  <Command>
+                    <CommandInput placeholder="Search tiers..." />
+                    <CommandList>
+                      <CommandEmpty>No tier found.</CommandEmpty>
+                      <CommandGroup>
+                        {tiers?.map((tier) => (
+                          <CommandItem
+                            value={tier.id}
+                            key={tier.id}
+                            onSelect={() => {
+                              const newValue = [...field.value];
+                              const index = newValue.indexOf(tier.id);
+                              if (index === -1) {
+                                newValue.push(tier.id);
+                              } else {
+                                newValue.splice(index, 1);
+                              }
+                              field.onChange(newValue);
+                            }}
+                          >
+                            <Check className={cn("mr-2 h-4 w-4", field.value.includes(tier.id) ? "opacity-100" : "opacity-0")} />
+                            {tier.title}
+                          </CommandItem>
+                        ))}
+                      </CommandGroup>
+                    </CommandList>
+                  </Command>
+                </PopoverContent>
+              </Popover>
+              <div className="mt-1.5 flex flex-wrap gap-1">
+                {field.value.map((tier) => {
+                  const tierObj = tiers?.find((t) => t.id === tier);
+                  return (
+                    <Badge key={tier} variant="secondary" className="px-2 py-1">
+                      {tierObj?.title ?? tier}
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        className="ml-1 h-4 w-4 p-0"
+                        onClick={() => {
+                          const newValue = field.value.filter((t) => t !== tier);
+                          field.onChange(newValue);
+                        }}
+                      >
+                        <X className="h-3 w-3" />
+                        <span className="sr-only">Remove {tierObj?.title ?? tier}</span>
+                      </Button>
+                    </Badge>
+                  );
+                })}
+              </div>
+              <FormDescription>Select which patron tiers will receive this as a loyalty reward</FormDescription>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+      )}
     </div>
   );
 }

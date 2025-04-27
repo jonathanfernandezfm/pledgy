@@ -14,4 +14,7 @@ export const CreateItemSchema = z.object({
   images: z.string().array(),
   files: z.string().array(),
   status: z.string(),
+  isReward: z.boolean().optional(),
+  tier: z.array(z.string()).default([]),
+  rewardTier: z.array(z.string()).default([]),
 });

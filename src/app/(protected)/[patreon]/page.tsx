@@ -1,6 +1,7 @@
 import { Library } from "@/components/library";
 import { pledgeConditionsDB } from "@/data/permissions";
-import { loadUser, parseMyUserPledges } from "@/lib/patreon";
+import { calculateRewardMonth, loadUser, parseMyUserPledges } from "@/lib/patreon";
+import { months } from "@/schemas/CreateItemSchema";
 import { auth } from "@/server/auth";
 import { db } from "@/server/db";
 import { redirect } from "next/navigation";
@@ -28,6 +29,35 @@ export default async function PledgeCampaign({ params, searchParams }: Readonly<
     redirect("/");
   }
 
+  const rewardDate = calculateRewardMonth(new Date(parsedData[campaign]?.pledge.startDate));
+
+  let itemsRoyalties: any[] = [];
+  if (rewardDate) {
+    const rewardMonthIndex = months.indexOf(rewardDate.month.toLowerCase() as (typeof months)[number]);
+
+    itemsRoyalties = await db.item.findMany({
+      where: {
+        campaign: campaign,
+        status: "published",
+        OR: [
+          {
+            year: { gt: rewardDate.year },
+          },
+          {
+            year: rewardDate.year,
+            month: { gte: rewardMonthIndex },
+          },
+        ],
+        startDate: {
+          lt: parsedData[campaign]?.pledge.startDate,
+        },
+      },
+      include: {
+        files: true,
+      },
+    });
+  }
+
   const items = await db.item.findMany({
     where: {
       AND: [
@@ -42,5 +72,5 @@ export default async function PledgeCampaign({ params, searchParams }: Readonly<
     },
   });
 
-  return <Library id={patreon} items={items} />;
+  return <Library id={patreon} items={items} royalties={itemsRoyalties} />;
 }

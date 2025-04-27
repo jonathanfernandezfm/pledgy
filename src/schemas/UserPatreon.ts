@@ -49,6 +49,11 @@ export interface Pledge {
     reward: any;
     creator: string;
     address: string;
+    user: {
+      data: {
+        id: string;
+      };
+    };
     currently_entitled_tiers: {
       data: {
         id: string;
@@ -82,11 +87,15 @@ export interface PledgeFormatted {
   name: string;
   email: string;
   status: string;
-  rewardMonth: string | null;
+  reward: {
+    month: string;
+    year: number;
+  } | null;
   monthsAsPatron: number;
   startTime: string;
   tierId: string | undefined;
   tierName: string;
+  thumbnail: string;
 }
 
 export interface PledgeData {

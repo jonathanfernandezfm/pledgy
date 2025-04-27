@@ -18,6 +18,7 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { getImagesLink } from "@/lib/utils";
+import { months } from "@/schemas/CreateItemSchema";
 import { type File, type Item } from "@prisma/client";
 import { useRouter } from "next/navigation";
 
@@ -113,7 +114,7 @@ export function CreatorItemsList({ items }: CreatorItemsListProps) {
       (item) =>
         // (item.title?.toLowerCase().includes(searchQuery.toLowerCase()) || item.description?.toLowerCase().includes(searchQuery.toLowerCase())) &&
         // (statusFilter === "all" || item.status === statusFilter) && // TODO STATUS FOR ITEMS
-        monthFilter === "all" || item.month === monthFilter,
+        monthFilter === "all" || months[item.month!] === monthFilter,
     )
     .sort((a, b) => {
       const direction = sortDirection === "asc" ? 1 : -1;
@@ -125,7 +126,7 @@ export function CreatorItemsList({ items }: CreatorItemsListProps) {
           return a.startDate && b.startDate ? (a.startDate.getTime() - b.startDate.getTime()) * direction : 0;
         case "month":
           const months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
-          return a.month && b.month ? (months.indexOf(a.month) - months.indexOf(b.month)) * direction : 0;
+          return a.month && b.month ? (months.indexOf(a.month.toString()) - months.indexOf(b.month.toString())) * direction : 0;
         // case "status":
         //   return a.status.localeCompare(b.status) * direction;
         default:
@@ -168,8 +169,8 @@ export function CreatorItemsList({ items }: CreatorItemsListProps) {
                 <SelectContent>
                   <SelectItem value="all">All Months</SelectItem>
                   {uniqueMonths.map((month) => (
-                    <SelectItem key={month} value={month} className="capitalize">
-                      {month}
+                    <SelectItem key={month} value={months[month] as string} className="capitalize">
+                      {months[month]}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -294,7 +295,7 @@ export function CreatorItemsList({ items }: CreatorItemsListProps) {
                     </TableCell>
                     <TableCell>
                       <div className="text-sm capitalize">
-                        {item.month} {item.year}
+                        {months[item.month!]} {item.year}
                       </div>
                     </TableCell>
                     <TableCell>

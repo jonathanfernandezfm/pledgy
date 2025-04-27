@@ -67,11 +67,14 @@ model Item {
     description String?
     startDate   DateTime?
     endDate     DateTime?
-    month       String?
+    month       Int?
     year        Int?
     files       File[]
     status      String   @default("draft")
     createdAt   DateTime @default(now())
+    isReward    Boolean  @default(false)
+    tier        String[]
+    rewardTier  String[]
 
     user        User    @relation(fields: [userId], references: [id], onDelete: Cascade)
     userId      String    

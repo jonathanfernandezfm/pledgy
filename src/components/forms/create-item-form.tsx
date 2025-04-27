@@ -11,9 +11,9 @@ import { StatusBadge } from "@/components/status-badge";
 import { Button } from "@/components/ui/button";
 import { Form } from "@/components/ui/form";
 import { useUserState } from "@/providers/user-provider";
-import { CreateItemSchema } from "@/schemas/CreateItemSchema";
+import { CreateItemSchema, months } from "@/schemas/CreateItemSchema";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { type File as FilePrisma } from "@prisma/client";
+import { type File as FilePrisma, type Item } from "@prisma/client";
 import { Download, Loader2, Upload, X } from "lucide-react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -22,11 +22,8 @@ import { useForm } from "react-hook-form";
 import { type z } from "zod";
 
 export interface CreateItemFormProps {
-  item: {
-    id: string;
-    values: z.infer<typeof CreateItemSchema>;
+  item: Item & {
     files: FilePrisma[];
-    images: FilePrisma[];
   };
 }
 
@@ -35,29 +32,32 @@ export default function CreateItemForm({ item }: CreateItemFormProps) {
   const [isPendingPublish, startTransitionPublish] = useTransition();
   const [images, setImages] = useState<(File | Partial<FilePrisma>)[]>([]);
   const [files, setFiles] = useState<(File | Partial<FilePrisma>)[]>([]);
-  const [status, setStatus] = useState<string>(item?.values.status ?? "draft");
+  const [status, setStatus] = useState<string>(item?.status ?? "draft");
   const { campaign } = useUserState();
 
   const form = useForm<z.infer<typeof CreateItemSchema>>({
     resolver: zodResolver(CreateItemSchema),
     defaultValues: {
-      title: item?.values?.title ?? "",
-      description: item?.values?.description ?? "",
-      startDate: item?.values?.startDate ?? new Date(),
-      endDate: item?.values?.endDate ?? new Date(),
-      month: item?.values?.month ?? undefined,
-      year: item?.values?.year ?? new Date().getFullYear(),
-      images: item?.images.map((image) => image.key) ?? [],
-      files: item?.files.map((file) => file.key) ?? [],
-      campaign: item?.values?.campaign ?? campaign ?? "",
-      status: item?.values?.status ?? "draft",
+      title: item?.title ?? "",
+      description: item?.description ?? "",
+      startDate: item?.startDate ?? new Date(),
+      endDate: item?.endDate ?? new Date(),
+      month: months[Number(item.month)] ?? undefined,
+      year: item?.year ?? new Date().getFullYear(),
+      images: item?.files?.filter((file) => file.type === "image").map((f) => f.key) ?? [],
+      files: item?.files?.filter((file) => file.type === "file").map((f) => f.key) ?? [],
+      campaign: item?.campaign ?? campaign ?? "",
+      status: item?.status ?? "draft",
+      isReward: item?.isReward ?? false,
+      tier: item?.tier ?? "",
+      rewardTier: item?.rewardTier ?? "",
     },
   });
 
   useEffect(() => {
     if (item) {
-      setImages(item.images || []);
-      setFiles(item.files || []);
+      setImages(item?.files?.filter((file) => file.type === "image") || []);
+      setFiles(item?.files?.filter((file) => file.type === "file") || []);
     }
   }, [item]);
 
@@ -98,7 +98,6 @@ export default function CreateItemForm({ item }: CreateItemFormProps) {
     });
   }
 
-  console.log(item);
   return (
     <>
       <div className="mb-6 flex items-center justify-between">
@@ -107,7 +106,7 @@ export default function CreateItemForm({ item }: CreateItemFormProps) {
             items={[
               { label: "Items", href: "/creator/items" },
               { label: item ? "Edit" : "Create", href: "/creator/items" },
-              { label: item?.values?.title ?? "Item", href: "" },
+              { label: item?.title ?? "Item", href: "" },
             ]}
           />
           <StatusBadge status={status} />

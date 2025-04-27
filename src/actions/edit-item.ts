@@ -1,7 +1,7 @@
 "use server";
 
 import { linkFilesToItem, removeFilesFromItem, reorderFiles } from "@/lib/files";
-import { CreateItemSchema } from "@/schemas/CreateItemSchema";
+import { CreateItemSchema, months } from "@/schemas/CreateItemSchema";
 import { auth } from "@/server/auth";
 import { db } from "@/server/db";
 import { type File } from "@prisma/client";
@@ -43,9 +43,9 @@ export default async function editItem(id: string, values: z.infer<typeof Create
     return { errors: validatedFields.error.flatten(), success: false };
   }
 
-  const { title, description, startDate, endDate, month, year, images, files, campaign } = validatedFields.data;
+  const { title, description, startDate, endDate, month, year, images, files, campaign, rewardTier, tier, isReward } = validatedFields.data;
 
-  const keysToKeep = new Set([...images, ...files]);
+  const keysToKeep = new Set<string>([...images, ...files]);
   const filesToRemove = item.files.filter((file: File) => !keysToKeep.has(file.key));
 
   // REMOVE FILES
@@ -66,8 +66,11 @@ export default async function editItem(id: string, values: z.infer<typeof Create
       description,
       startDate,
       endDate,
-      month,
+      month: months.indexOf(month!),
       year,
+      rewardTier,
+      tier,
+      isReward,
     },
     include: {
       files: true,
