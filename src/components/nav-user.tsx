@@ -22,8 +22,6 @@ export function NavUser({ onLogout }: { onLogout: () => void }) {
     return pathname.includes("/creator");
   }, [pathname]);
 
-  console.log(session);
-
   return (
     <SidebarMenu>
       <SidebarMenuItem>

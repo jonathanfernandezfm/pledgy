@@ -57,14 +57,14 @@ export function NavPledges() {
             Make sure you are connected with your correct <strong>Patreon account</strong>
           </p>
           {session?.user.creatorCampaignId && (
-            <>
+            <div className="flex flex-col items-center">
               <p className="mx-auto mt-10 px-10 text-center text-sm text-muted-foreground">If you are just a Creator</p>
               <Button asChild className="mt-4">
                 <Link href="/creator/items" className="">
                   Go to Creator
                 </Link>
               </Button>
-            </>
+            </div>
           )}
           {!session?.user.creatorCampaignId && <p className="mx-auto mt-10 px-10 text-center text-sm text-muted-foreground">Visit Patreon to subscribe to a campaign</p>}
         </div>
