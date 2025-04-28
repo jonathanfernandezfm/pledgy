@@ -5,7 +5,7 @@ import { type Item } from "@prisma/client";
 import { cache } from "react";
 
 export const loadUser = cache(async (auth: string): Promise<PatreonResponse<UserPatreon>> => {
-  return fetch(`https://www.patreon.com/api/oauth2/api/current_user?include=campaign,pledges,memberships`, {
+  return fetch(`https://www.patreon.com/api/oauth2/api/current_user`, {
     headers: {
       Authorization: `Bearer ${auth}`,
     },
@@ -78,7 +78,7 @@ export const parseMyUserPledges = (pledges: Pledge[], relations: any[]): Record<
   const pledgeArray = pledges.map((p) => {
     const pledge = relations.find((r: any) => r.type === "pledge" && r.id === p.id) as Pledge;
     const reward = relations.find((r: any) => r.type === "reward" && r.id === pledge.relationships.reward.data.id);
-    const campaign = relations.find((r: any) => r.type === "campaign" && r.id === reward.relationships.campaign.data.id);
+    const campaign = relations.find((r: any) => r.type === "campaign" && r.id === reward.relationships.campaign?.data.id);
 
     const currentDate = new Date();
     const startDate = new Date(pledge.attributes.created_at);

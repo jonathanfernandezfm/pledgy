@@ -62,7 +62,7 @@ export const PatreonProvider: FC<PatreonProviderProps> = ({ children, data }) =>
     setUserPledges(parsedData);
 
     const tiers = data.included
-      ?.filter((i) => i.type === "reward" && i.relationships?.campaign.data.id === data.data.relationships?.campaign.data.id)
+      ?.filter((i) => i.type === "reward" && i.relationships?.campaign?.data.id === data.data.relationships?.campaign?.data.id)
       .filter((i) => !i.attributes.is_free_tier)
       .map((i) => ({
         id: i.id,
@@ -73,7 +73,7 @@ export const PatreonProvider: FC<PatreonProviderProps> = ({ children, data }) =>
         published: i.attributes.published,
       }));
 
-    const avatarCreator = data.included?.find((i) => i.type === "campaign" && i.id === data.data.relationships?.campaign.data.id).attributes.avatar_photo_image_urls.thumbnail as string;
+    const avatarCreator = data.included?.find((i) => i.type === "campaign" && i.id === data.data.relationships?.campaign?.data.id)?.attributes.avatar_photo_image_urls.thumbnail as string;
 
     setEmail(data.data.attributes.email);
     setName(data.data.attributes.full_name);
