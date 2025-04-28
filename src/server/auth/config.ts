@@ -79,7 +79,7 @@ export const authConfig = {
         token.accessToken = account.access_token;
         token.tokenType = account.token_type;
         token.id = user.id;
-        token.creatorCampaignId = (profile?.data as UserPatreon).relationships.campaign.data.id;
+        token.creatorCampaignId = (profile?.data as UserPatreon).relationships?.campaign.data.id;
       }
       return token;
     },

@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { SidebarMenu, SidebarMenuButton, SidebarMenuItem, useSidebar } from "@/components/ui/sidebar";
 import { usePatreon } from "@/providers/user-provider";
+import { useSession } from "next-auth/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useMemo } from "react";
@@ -14,6 +15,7 @@ import { useMemo } from "react";
 export function NavUser({ onLogout }: { onLogout: () => void }) {
   const { isMobile } = useSidebar();
   const pathname = usePathname();
+  const { data: session } = useSession();
   const { email, name, avatar, avatarCreator, url } = usePatreon();
 
   const isCreator = useMemo(() => {
@@ -57,7 +59,7 @@ export function NavUser({ onLogout }: { onLogout: () => void }) {
             </DropdownMenuLabel>
             <DropdownMenuSeparator />
             <DropdownMenuGroup>
-              <DropdownMenuItem asChild className="cursor-pointer">
+              <DropdownMenuItem asChild className="cursor-pointer" disabled={!session?.user.creatorCampaignId}>
                 <Link href={isCreator ? "/home" : "/creator/items"}>
                   {isCreator ? <UserRound /> : <SquareUserRound />}
                   {isCreator ? "User Mode" : "Creator Mode"}
