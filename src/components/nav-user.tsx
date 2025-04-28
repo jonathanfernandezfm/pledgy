@@ -15,12 +15,14 @@ import { useMemo } from "react";
 export function NavUser({ onLogout }: { onLogout: () => void }) {
   const { isMobile } = useSidebar();
   const pathname = usePathname();
-  const { data: session } = useSession();
   const { user, creator } = usePatreon();
+  const { data: session } = useSession();
 
   const isCreator = useMemo(() => {
     return pathname.includes("/creator");
   }, [pathname]);
+
+  console.log(session);
 
   return (
     <SidebarMenu>

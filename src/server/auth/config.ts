@@ -91,7 +91,7 @@ export const authConfig = {
         user: {
           ...session.user,
           id: token.id,
-          campaign: token.creatorCampaignId,
+          creatorCampaignId: token.creatorCampaignId,
         },
       };
     },
