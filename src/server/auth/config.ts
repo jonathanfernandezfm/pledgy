@@ -55,7 +55,7 @@ export const authConfig = {
     PatreonProvider({
       authorization: {
         params: {
-          scope: "identity identity[email] campaigns campaigns.members campaigns.members[email]",
+          scope: "identity identity[email] identity.memberships campaigns campaigns.members campaigns.members[email]",
         },
       },
       clientId: process.env.PATREON_ID,
@@ -79,7 +79,7 @@ export const authConfig = {
         token.accessToken = account.access_token;
         token.tokenType = account.token_type;
         token.id = user.id;
-        token.creatorCampaignId = (profile?.data as UserPatreon).relationships?.campaign.data.id;
+        token.creatorCampaignId = (profile?.data as UserPatreon).relationships?.campaign?.data.id;
       }
       return token;
     },
