@@ -19,7 +19,6 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { getImagesLink } from "@/lib/utils";
-import { usePatreon } from "@/providers/user-provider";
 import { months } from "@/schemas/CreateItemSchema";
 import { type File, type Item } from "@prisma/client";
 import { useRouter } from "next/navigation";
@@ -40,7 +39,6 @@ export function CreatorItemsList({ items }: CreatorItemsListProps) {
   const [monthFilter, setMonthFilter] = useState<string>("all");
   const [isPending, startTransition] = useTransition();
   const router = useRouter();
-  const { tiers } = usePatreon();
 
   // Handle item selection
   const toggleItemSelection = (itemId: string) => {

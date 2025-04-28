@@ -10,11 +10,11 @@ import ItemInfoForm from "@/components/forms/item-info-form";
 import { StatusBadge } from "@/components/status-badge";
 import { Button } from "@/components/ui/button";
 import { Form } from "@/components/ui/form";
-import { usePatreon } from "@/providers/user-provider";
 import { CreateItemSchema, months } from "@/schemas/CreateItemSchema";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { type File as FilePrisma, type Item } from "@prisma/client";
 import { Download, Loader2, Upload, X } from "lucide-react";
+import { useSession } from "next-auth/react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
@@ -28,12 +28,12 @@ export interface CreateItemFormProps {
 }
 
 export default function CreateItemForm({ item }: CreateItemFormProps) {
+  const { data: session } = useSession();
   const [isPending, startTransition] = useTransition();
   const [isPendingPublish, startTransitionPublish] = useTransition();
   const [images, setImages] = useState<(File | Partial<FilePrisma>)[]>([]);
   const [files, setFiles] = useState<(File | Partial<FilePrisma>)[]>([]);
   const [status, setStatus] = useState<string>(item?.status ?? "draft");
-  const { campaign } = usePatreon();
 
   const form = useForm<z.infer<typeof CreateItemSchema>>({
     resolver: zodResolver(CreateItemSchema),
@@ -46,7 +46,7 @@ export default function CreateItemForm({ item }: CreateItemFormProps) {
       year: item?.year ?? new Date().getFullYear(),
       images: item?.files?.filter((file) => file.type === "image").map((f) => f.key) ?? [],
       files: item?.files?.filter((file) => file.type === "file").map((f) => f.key) ?? [],
-      campaign: item?.campaign ?? campaign ?? "",
+      campaign: item?.campaign ?? session?.user.creatorCampaignId ?? "",
       status: item?.status ?? "draft",
       isReward: item?.isReward ?? false,
       tier: item?.tier ?? "",

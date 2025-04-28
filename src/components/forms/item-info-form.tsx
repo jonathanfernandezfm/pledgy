@@ -18,7 +18,7 @@ import { type UseFormReturn } from "react-hook-form";
 import { type z } from "zod";
 
 export default function ItemInfoForm({ form }: { form: UseFormReturn<z.infer<typeof CreateItemSchema>> }) {
-  const { tiers } = usePatreon();
+  const { creator } = usePatreon();
 
   return (
     <div className="space-y-6">
@@ -70,7 +70,7 @@ export default function ItemInfoForm({ form }: { form: UseFormReturn<z.infer<typ
                   <CommandList>
                     <CommandEmpty>No tier found.</CommandEmpty>
                     <CommandGroup>
-                      {tiers?.map((tier) => (
+                      {creator.tiers?.map((tier) => (
                         <CommandItem
                           value={tier.id}
                           key={tier.id}
@@ -96,7 +96,7 @@ export default function ItemInfoForm({ form }: { form: UseFormReturn<z.infer<typ
             </Popover>
             <div className="mt-1.5 flex flex-wrap gap-1">
               {field.value.map((tier) => {
-                const tierObj = tiers?.find((t) => t.id === tier);
+                const tierObj = creator.tiers?.find((t) => t.id === tier);
                 return (
                   <Badge key={tier} variant="secondary" className="px-2 py-1">
                     {tierObj?.title ?? tier}
@@ -230,7 +230,7 @@ export default function ItemInfoForm({ form }: { form: UseFormReturn<z.infer<typ
                     <CommandList>
                       <CommandEmpty>No tier found.</CommandEmpty>
                       <CommandGroup>
-                        {tiers?.map((tier) => (
+                        {creator.tiers?.map((tier) => (
                           <CommandItem
                             value={tier.id}
                             key={tier.id}
@@ -256,7 +256,7 @@ export default function ItemInfoForm({ form }: { form: UseFormReturn<z.infer<typ
               </Popover>
               <div className="mt-1.5 flex flex-wrap gap-1">
                 {field.value.map((tier) => {
-                  const tierObj = tiers?.find((t) => t.id === tier);
+                  const tierObj = creator.tiers?.find((t) => t.id === tier);
                   return (
                     <Badge key={tier} variant="secondary" className="px-2 py-1">
                       {tierObj?.title ?? tier}

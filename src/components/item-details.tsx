@@ -24,12 +24,12 @@ export function ItemDetails({ item }: ItemDetailsProps) {
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const [isFavorite, setIsFavorite] = useState(false);
   const router = useRouter();
-  const { userPledges } = usePatreon();
+  const { user } = usePatreon();
 
   const tier = useMemo(() => {
-    if (!userPledges || !item.campaign) return null;
-    return userPledges[item.campaign]?.tier;
-  }, [userPledges]);
+    if (!user.pledges || !item.campaign) return null;
+    return user.pledges[item.campaign]?.tier;
+  }, [user.pledges]);
 
   const images = item.files.filter((f) => f.type === "image");
   const currentImage = images[currentImageIndex];
@@ -241,7 +241,7 @@ export function ItemDetails({ item }: ItemDetailsProps) {
                   <div className="text-right text-sm">{item.year}</div>
                 </div>
 
-                {userPledges && Object.keys(userPledges).length > 0 && (
+                {user.pledges && Object.keys(user.pledges).length > 0 && (
                   <>
                     <Separator />
 

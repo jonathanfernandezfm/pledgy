@@ -5,27 +5,29 @@ import { SidebarMenuButton, SidebarMenuItem } from "@/components/ui/sidebar";
 import { cn } from "@/lib/utils";
 import { usePatreon } from "@/providers/user-provider";
 import { type Campaign } from "@/schemas/Campaign";
+import { useSession } from "next-auth/react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useMemo } from "react";
 
 export function NavPledges() {
-  const { pledges, relations } = usePatreon();
+  const { user, creator } = usePatreon();
+  const { data: session } = useSession();
   const pathname = usePathname();
 
   const campaigns = useMemo(() => {
-    if (!relations) return;
+    if (!user.relations) return;
 
-    const all = pledges?.map((p) => {
-      const pledge = (relations as any[]).find((r: any) => r.id === p.id);
-      const reward = (relations as any[]).find((r: any) => r.id === pledge.relationships.reward.data.id);
-      const campaign = (relations as any[]).find((r: any) => r.id === reward.relationships.campaign.data.id);
+    const all = creator.pledges?.map((p) => {
+      const pledge = (user.relations as any[]).find((r: any) => r.id === p.id);
+      const reward = (user.relations as any[]).find((r: any) => r.id === pledge.relationships.reward.data.id);
+      const campaign = (user.relations as any[]).find((r: any) => r.id === reward.relationships.campaign.data.id);
       return { pledge, reward, campaign: campaign as Campaign };
     });
 
     return all;
-  }, [pledges, relations]);
+  }, [creator.pledges, user.relations]);
 
   return (
     <div className="flex w-full items-center gap-4">
@@ -54,14 +56,17 @@ export function NavPledges() {
           <p className="mx-auto mt-10 px-10 text-center text-sm text-muted-foreground">
             Make sure you are connected with your correct <strong>Patreon account</strong>
           </p>
-          <p className="mx-auto mt-10 px-10 text-center text-sm text-muted-foreground">
-            If you are just a Creator
-            <Button asChild className="mt-4">
-              <Link href="/creator/items" className="">
-                Go to Creator
-              </Link>
-            </Button>
-          </p>
+          {session?.user.creatorCampaignId && (
+            <>
+              <p className="mx-auto mt-10 px-10 text-center text-sm text-muted-foreground">If you are just a Creator</p>
+              <Button asChild className="mt-4">
+                <Link href="/creator/items" className="">
+                  Go to Creator
+                </Link>
+              </Button>
+            </>
+          )}
+          {!session?.user.creatorCampaignId && <p className="mx-auto mt-10 px-10 text-center text-sm text-muted-foreground">Visit Patreon to subscribe to a campaign</p>}
         </div>
       )}
     </div>
