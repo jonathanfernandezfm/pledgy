@@ -5,7 +5,7 @@ import { type Item } from "@prisma/client";
 import { cache } from "react";
 
 export const loadUser = cache(async (auth: string): Promise<PatreonResponse<UserPatreon>> => {
-  return fetch(`https://www.patreon.com/api/oauth2/api/current_user`, {
+  return fetch(`https://www.patreon.com/api/oauth2/api/current_user?include=campaign,pledges,memberships`, {
     headers: {
       Authorization: `Bearer ${auth}`,
     },
