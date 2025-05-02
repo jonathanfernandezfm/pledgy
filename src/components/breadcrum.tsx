@@ -1,6 +1,5 @@
 import { Separator } from "@/components/ui/separator";
-import { SidebarTrigger } from "@/components/ui/sidebar";
-import { ChevronRight } from "lucide-react";
+import { ChevronRight, House } from "lucide-react";
 import Link from "next/link";
 
 interface BreadcrumbItem {
@@ -15,7 +14,7 @@ interface BreadcrumbProps {
 export function Breadcrumb({ items }: BreadcrumbProps) {
   return (
     <header className="flex h-8 shrink-0 items-center gap-2 transition-[width,height] ease-linear group-has-[[data-collapsible=icon]]/sidebar-wrapper:h-12">
-      <SidebarTrigger className="-ml-1" />
+      <House className="mx-1 h-4 w-4 text-muted-foreground" />
       <Separator orientation="vertical" className="mr-2 h-4" />
       <nav aria-label="Breadcrumb">
         <ol className="flex items-center space-x-2 text-sm">

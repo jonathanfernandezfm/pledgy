@@ -4,6 +4,7 @@ import { validateSession } from "@/lib/auth";
 import { calculateRewardMonth, loadUser, parseMyUserPledges } from "@/lib/patreon";
 import { months } from "@/schemas/CreateItemSchema";
 import { db } from "@/server/db";
+import { type File, type Item } from "@prisma/client";
 import { redirect } from "next/navigation";
 
 export default async function PledgeCampaign({ params, searchParams }: Readonly<{ params: Promise<{ patreon: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> }>) {
@@ -27,7 +28,7 @@ export default async function PledgeCampaign({ params, searchParams }: Readonly<
 
   const rewardDate = calculateRewardMonth(new Date(parsedData[campaign]?.pledge.startDate));
 
-  let itemsRoyalties: any[] = [];
+  let itemsRoyalties: (Item & { files: File[] })[] = [];
   if (rewardDate) {
     const rewardMonthIndex = months.indexOf(rewardDate.month.toLowerCase() as (typeof months)[number]);
 
@@ -51,6 +52,14 @@ export default async function PledgeCampaign({ params, searchParams }: Readonly<
           has: parsedData[campaign]?.tier.id,
         },
       },
+      orderBy: [
+        {
+          year: "asc",
+        },
+        {
+          month: "asc",
+        },
+      ],
       include: {
         files: true,
       },
@@ -65,6 +74,14 @@ export default async function PledgeCampaign({ params, searchParams }: Readonly<
       campaign: campaign,
       OR: pledgeConditionsDB(parsedData[campaign]?.pledge.startDate),
     },
+    orderBy: [
+      {
+        year: "asc",
+      },
+      {
+        month: "asc",
+      },
+    ],
     include: {
       files: {
         orderBy: { order: "asc" },
@@ -72,5 +89,7 @@ export default async function PledgeCampaign({ params, searchParams }: Readonly<
     },
   });
 
-  return <Library id={patreon} items={items} royalties={itemsRoyalties} />;
+  const filteredRoyalties = itemsRoyalties.filter((item) => !items.some((i) => i.id === item.id));
+
+  return <Library id={patreon} items={items} royalties={filteredRoyalties} />;
 }

@@ -36,10 +36,10 @@ export function NavPledges() {
           key={campaign.id}
           className={cn("w-full", pathname.replaceAll("/", "") === campaign.attributes.name.toLocaleLowerCase().replaceAll(" ", "-") && "rounded-md bg-sidebar-accent")}
         >
-          <SidebarMenuButton className="h-auto w-full" asChild>
+          <SidebarMenuButton className="h-auto w-full group-data-[collapsible=icon]:p-0" asChild>
             <Link href={`/${campaign.attributes.name.toLocaleLowerCase().replaceAll(" ", "-")}?campaign=${campaign.id}`}>
-              <div className="flex items-center gap-4">
-                <Image src={campaign.attributes.avatar_photo_image_urls.thumbnail} alt="Campaign image" width={50} height={50} />
+              <div className="flex w-full items-center gap-4">
+                <Image src={campaign.attributes.avatar_photo_image_urls.thumbnail} alt="Campaign image" width={50} height={50} className="group-data-[collapsible=icon]:w-fit" />
                 <div>
                   <p className="text-sm font-medium">{campaign.attributes.name}</p>
                   <p className="break-words text-xs text-muted-foreground">{campaign.attributes.creation_name}</p>

@@ -42,6 +42,7 @@ export const loadPatronsSubscribers = cache(async (auth: string, oldestItem?: It
     },
   ).then((res) => res.json())) as PatreonResponse<Pledge[]>;
 
+  console.log(pledges.data.filter((m) => m.attributes.full_name.includes("leonn")));
   const members = pledges.data.filter((member: { attributes: { patron_status: string } }) => member.attributes.patron_status === "active_patron");
 
   const currentDate = new Date();
@@ -153,8 +154,6 @@ export function getRewardMonthConsideringOldestItem(startDate: Date, oldestItem?
 
   const rewardMonthNumber = monthNameToNumber(reward.month);
   const oldestItemMonthNumber = oldestItem.month;
-
-  console.log(`Reward: ${reward.month} ${reward.year}, Oldest Item: ${oldestItem.month} ${oldestItem.year}`);
 
   // Compare year first, then month
   if (reward.year < oldestItem.year || (reward.year === oldestItem.year && rewardMonthNumber < oldestItemMonthNumber)) {

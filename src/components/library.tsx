@@ -123,7 +123,7 @@ export function Library({ items, royalties }: LibraryProps) {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
         {filteredRewards.map((item) => (
           <Card key={item.id} className="overflow-hidde relative border-[1px] border-amber-400/30">
             <Dialog open={selectedItem === item.id} onOpenChange={(open) => setSelectedItem(open ? item.id : null)}>
@@ -171,7 +171,7 @@ export function Library({ items, royalties }: LibraryProps) {
             </div>
 
             <CardContent className="p-4">
-              <div className="mb-2 flex items-center justify-between">
+              <div className="mb-2 flex flex-wrap items-center justify-between">
                 <div className="flex gap-1">
                   <Badge variant="outline" className="text-xs capitalize">
                     {months[item.month!]} {item.year}
@@ -194,7 +194,7 @@ export function Library({ items, royalties }: LibraryProps) {
               <p className="line-clamp-2 text-sm text-muted-foreground">{item.description}</p>
             </CardContent>
 
-            <CardFooter className="flex justify-between p-4 pt-0">
+            <CardFooter className="flex flex-wrap justify-between p-4 pt-0">
               <div className="flex gap-2">
                 <Button variant="outline" size="sm" asChild>
                   <Link href={`${pathname}/items/${item.id}`}>
@@ -279,7 +279,7 @@ export function Library({ items, royalties }: LibraryProps) {
             </div>
 
             <CardContent className="p-4">
-              <div className="mb-2 flex items-center justify-between">
+              <div className="mb-2 flex flex-wrap items-center justify-between gap-y-2">
                 <Badge variant="outline" className="text-xs capitalize">
                   {months[item.month!]} {item.year}
                 </Badge>
@@ -296,8 +296,8 @@ export function Library({ items, royalties }: LibraryProps) {
               <p className="line-clamp-2 text-sm text-muted-foreground">{item.description}</p>
             </CardContent>
 
-            <CardFooter className="flex justify-between p-4 pt-0">
-              <div className="flex gap-2">
+            <CardFooter className="flex flex-wrap justify-between p-4 pt-0">
+              <div className="flex flex-wrap gap-2">
                 <Button variant="outline" size="sm" asChild>
                   <Link href={`${pathname}/items/${item.id}`}>
                     <Eye className="mr-1 h-4 w-4" />

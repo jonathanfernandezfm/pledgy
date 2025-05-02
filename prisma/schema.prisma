@@ -75,6 +75,7 @@ model Item {
     isReward    Boolean  @default(false)
     tier        String[]
     rewardTier  String[]
+    tags        String[]
 
     user        User    @relation(fields: [userId], references: [id], onDelete: Cascade)
     userId      String    
