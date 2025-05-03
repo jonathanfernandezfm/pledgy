@@ -71,6 +71,9 @@ export const authConfig = {
      * @see https://next-auth.js.org/providers/github
      */
   ],
+  pages: {
+    error: "/",
+  },
   adapter: PrismaAdapter(db),
   callbacks: {
     jwt({ token, account, user, profile }) {
