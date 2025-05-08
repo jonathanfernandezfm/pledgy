@@ -102,6 +102,12 @@ export function Library({ items, royalties }: LibraryProps) {
       item.year?.toString().includes(searchQuery),
   );
 
+  const handleDownloadAllImages = async (item: (typeof items)[0]) => {
+    const param = encodeURIComponent(JSON.stringify(item.files.filter((f) => f.type === "image").map((f) => f.key)));
+    const url = `/api/images/all?keys=${param}&name=${item.title}-images.zip`;
+    window.location.href = url;
+  };
+
   return (
     <div className="space-y-6">
       <div className="flex flex-col gap-4">
@@ -210,7 +216,7 @@ export function Library({ items, royalties }: LibraryProps) {
                     </Button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end">
-                    <DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => handleDownloadAllImages(item)}>
                       <ImageIcon className="mr-2 h-4 w-4" />
                       Download Images
                     </DropdownMenuItem>
@@ -312,7 +318,7 @@ export function Library({ items, royalties }: LibraryProps) {
                     </Button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end">
-                    <DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => handleDownloadAllImages(item)}>
                       <ImageIcon className="mr-2 h-4 w-4" />
                       Download Images
                     </DropdownMenuItem>

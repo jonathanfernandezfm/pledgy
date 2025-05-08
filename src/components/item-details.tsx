@@ -69,13 +69,19 @@ export function ItemDetails({ item }: ItemDetailsProps) {
     }
   };
 
+  const handleDownloadAllImages = async () => {
+    const param = encodeURIComponent(JSON.stringify(item.files.filter((f) => f.type === "image").map((f) => f.key)));
+    const url = `/api/images/all?keys=${param}&name=${item.title}-images.zip`;
+    window.location.href = url;
+  };
+
   return (
     <div className="space-y-8">
       <div className="flex flex-col gap-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <Button variant="secondary" onClick={() => router.back()}>
-              Back
+            <Button variant="secondary" onClick={() => router.back()} size="icon">
+              <ChevronLeft />
             </Button>
             <h1 className="text-2xl font-bold">{item.title}</h1>
             <Badge variant="outline" className="text-sm capitalize">
@@ -83,7 +89,7 @@ export function ItemDetails({ item }: ItemDetailsProps) {
             </Badge>
           </div>
           <div className="flex items-center gap-2">
-            <Button variant="outline" size="sm">
+            <Button variant="outline" size="sm" onClick={handleDownloadAllImages}>
               <ImageIcon className="mr-2 h-4 w-4" />
               Download Images
             </Button>

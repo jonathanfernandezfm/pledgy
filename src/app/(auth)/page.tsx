@@ -41,13 +41,7 @@ export default async function LoginPage(props: { searchParams: Promise<{ callbac
           <div className="animate-blob absolute -left-1/2 -top-1/2 z-20 h-full w-full rounded-full bg-purple-600/20 blur-[100px]"></div>
           <div className="animate-blob animation-delay-2000 absolute -bottom-1/2 -right-1/2 z-20 h-full w-full rounded-full bg-blue-600/20 blur-[100px]"></div>
 
-          {/* Medium secondary orbs */}
-          <div className="animate-blob animation-delay-4000 absolute -right-1/4 top-1/4 z-20 h-[600px] w-[600px] rounded-full bg-indigo-600/15 blur-[80px]"></div>
-          <div className="animate-blob animation-delay-6000 absolute -left-1/4 bottom-1/4 z-20 h-[600px] w-[600px] rounded-full bg-violet-600/15 blur-[80px]"></div>
-
           {/* Smaller accent orbs */}
-          <div className="animate-blob-spin absolute left-1/3 top-1/2 z-20 h-[300px] w-[300px] rounded-full bg-fuchsia-600/5 blur-[60px]"></div>
-          <div className="animate-blob-reverse absolute bottom-1/3 right-1/4 z-20 h-[400px] w-[400px] rounded-full bg-blue-600/5 blur-[70px]"></div>
 
           {/* Dark gradient overlay for better contrast */}
           <div className="absolute inset-0 bg-gradient-to-br from-black via-black/95 to-black/90"></div>
