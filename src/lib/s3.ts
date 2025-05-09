@@ -1,5 +1,5 @@
 import { env } from "@/env";
-import { logger } from "@/server/logger";
+import logger from "@/server/logger";
 import { s3 } from "@/server/s3";
 import { DeleteObjectCommand } from "@aws-sdk/client-s3";
 

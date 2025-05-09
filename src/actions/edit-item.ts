@@ -4,6 +4,7 @@ import { linkFilesToItem, removeFilesFromItem, reorderItemImages } from "@/lib/f
 import { CreateItemSchema, months } from "@/schemas/CreateItemSchema";
 import { auth } from "@/server/auth";
 import { db } from "@/server/db";
+import logger from "@/server/logger";
 import { type File } from "@prisma/client";
 import { revalidatePath } from "next/cache";
 import { type z } from "zod";
@@ -11,6 +12,7 @@ import { type z } from "zod";
 export default async function editItem(id: string, values: z.infer<typeof CreateItemSchema>) {
   const session = await auth();
 
+  logger.info(`Edit item ${JSON.stringify({ userId: session?.user.id, itemId: id })}`);
   // Auth is required
   if (!session?.user.id) {
     return {

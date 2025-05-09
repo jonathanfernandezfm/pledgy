@@ -2,10 +2,12 @@
 
 import { auth } from "@/server/auth";
 import { db } from "@/server/db";
+import logger from "@/server/logger";
 
 export default async function createDraft() {
   const session = await auth();
 
+  logger.info(`Create draft ${JSON.stringify({ userId: session?.user.id })}`);
   // Auth is required
   if (!session?.user.id) {
     return {

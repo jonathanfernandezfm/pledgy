@@ -3,12 +3,13 @@
 import { deleteFile } from "@/lib/s3";
 import { auth } from "@/server/auth";
 import { db } from "@/server/db";
-import { logger } from "@/server/logger";
+import logger from "@/server/logger";
 import { revalidatePath } from "next/cache";
 
 export default async function deleteItem(id: string) {
   const session = await auth();
 
+  logger.info(`Delete item ${JSON.stringify({ userId: session?.user.id })}`);
   // Auth is required
   if (!session?.user.id) {
     return {

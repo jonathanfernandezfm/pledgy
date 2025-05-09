@@ -2,10 +2,12 @@
 
 import { auth } from "@/server/auth";
 import { db } from "@/server/db";
+import logger from "@/server/logger";
 
 export default async function sendFeedback(message: string) {
   const session = await auth();
 
+  logger.info(`Feedback sent ${JSON.stringify({ userId: session?.user.id })}`);
   // Auth is required
   if (!session?.user.id) {
     return {

@@ -2,11 +2,13 @@
 
 import { auth } from "@/server/auth";
 import { db } from "@/server/db";
+import logger from "@/server/logger";
 import { revalidatePath } from "next/cache";
 
 export default async function unpublishItem({ itemId }: { itemId: string }) {
   const session = await auth();
 
+  logger.info(`Unpublish item ${JSON.stringify({ userId: session?.user.id, itemId })}`);
   // Auth is required
   if (!session?.user.id) {
     return {

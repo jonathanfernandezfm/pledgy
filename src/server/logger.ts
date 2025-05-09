@@ -1,24 +1,14 @@
-import winston from "winston";
+import { createLogger, format, transports } from "winston";
 
-export const logger = winston.createLogger({
-  level: "info",
-  format: winston.format.json(),
-  defaultMeta: { service: "user-service" },
-  transports: [
-    //
-    // - Write all logs with importance level of `error` or higher to `error.log`
-    //   (i.e., error, fatal, but not other levels)
-    //
-    new winston.transports.Console({
-      format: winston.format.simple(),
+const logger = createLogger({
+  level: process.env.NODE_ENV === "production" ? "info" : "debug",
+  format: format.combine(
+    format.timestamp(),
+    format.printf(({ level, message, timestamp }) => {
+      return `${timestamp as string} [${level.toUpperCase()}]: ${message as string}`;
     }),
-  ],
+  ),
+  transports: [new transports.Console()],
 });
 
-if (process.env.NODE_ENV !== "production") {
-  logger.add(
-    new winston.transports.Console({
-      format: winston.format.simple(),
-    }),
-  );
-}
+export default logger;
