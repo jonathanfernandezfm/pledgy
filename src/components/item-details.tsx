@@ -1,7 +1,7 @@
 "use client";
 
 import { format } from "date-fns";
-import { Calendar, ChevronLeft, ChevronRight, Clock, Download, DownloadCloud, File as FileIcon, FileText, Heart, ImageIcon, Maximize2, Tag } from "lucide-react";
+import { Calendar, ChevronLeft, ChevronRight, Clock, Download, DownloadCloud, File as FileIcon, FileText, ImageIcon, Maximize2, Tag } from "lucide-react";
 import Image from "next/image";
 import { useMemo, useState } from "react";
 
@@ -11,6 +11,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Separator } from "@/components/ui/separator";
 import { cn, getFilesLink, getImagesLink } from "@/lib/utils";
+import { useDownloadQueue } from "@/providers/download-queue-provider";
 import { usePatreon } from "@/providers/user-provider";
 import { months } from "@/schemas/CreateItemSchema";
 import { type File, type Item } from "@prisma/client";
@@ -22,9 +23,9 @@ interface ItemDetailsProps {
 
 export function ItemDetails({ item }: ItemDetailsProps) {
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
-  const [isFavorite, setIsFavorite] = useState(false);
   const router = useRouter();
   const { user } = usePatreon();
+  const { addDownloads } = useDownloadQueue();
 
   const tier = useMemo(() => {
     if (!user.pledges || !item.campaign) return null;
@@ -40,10 +41,6 @@ export function ItemDetails({ item }: ItemDetailsProps) {
 
   const prevImage = () => {
     setCurrentImageIndex((prev) => (prev - 1 + images.length) % images.length);
-  };
-
-  const toggleFavorite = () => {
-    setIsFavorite(!isFavorite);
   };
 
   const formatFileSize = (bytes: number) => {
@@ -75,6 +72,18 @@ export function ItemDetails({ item }: ItemDetailsProps) {
     window.location.href = url;
   };
 
+  const handleDownloadAllFiles = async () => {
+    const files = item.files.filter((i) => i.type === "file");
+    if (!files.length) return;
+    addDownloads(
+      files.map((file) => ({
+        filename: file.name,
+        key: file.key,
+        size: file.size,
+      })),
+    );
+  };
+
   return (
     <div className="space-y-8">
       <div className="flex flex-col gap-4">
@@ -89,20 +98,20 @@ export function ItemDetails({ item }: ItemDetailsProps) {
             </Badge>
           </div>
           <div className="flex items-center gap-2">
-            <Button variant="outline" size="sm" onClick={handleDownloadAllImages}>
+            <Button variant="default" size="sm" onClick={handleDownloadAllImages}>
               <ImageIcon className="mr-2 h-4 w-4" />
               Download Images
             </Button>
 
-            <Button variant="outline" size="sm">
+            <Button variant="default" size="sm" onClick={handleDownloadAllFiles}>
               <DownloadCloud className="mr-2 h-4 w-4" />
-              Download All
+              Download Files
             </Button>
 
-            <Button variant={isFavorite ? "default" : "outline"} size="icon" className="h-9 w-9" onClick={toggleFavorite}>
+            {/* <Button variant={isFavorite ? "default" : "outline"} size="icon" className="h-9 w-9" onClick={toggleFavorite}>
               <Heart className={cn("h-4 w-4", isFavorite ? "fill-current" : "")} />
               <span className="sr-only">{isFavorite ? "Remove from favorites" : "Add to favorites"}</span>
-            </Button>
+            </Button> */}
           </div>
         </div>
       </div>

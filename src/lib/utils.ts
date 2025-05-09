@@ -56,3 +56,9 @@ export function generateColorFromString(str: string) {
   // Return the HSL color
   return `hsl(${hue}, ${saturation}%, ${lightness}%)`;
 }
+
+export async function getPresignedDownloadUrls(keys: string[]) {
+  const res = await fetch(`/api/files/all?keys=${encodeURIComponent(JSON.stringify(keys))}`);
+  if (!res.ok) throw new Error("Failed to fetch download URLs");
+  return (await res.json()) as { key: string; url: string }[];
+}

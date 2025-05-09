@@ -1,6 +1,8 @@
 import { ThemeProvider } from "@/providers/theme-provider";
 import "@/styles/globals.css";
 
+import { DownloadQueueProvider } from "@/providers/download-queue-provider";
+import { PostHogProvider } from "@/providers/posthog-provider";
 import { GeistSans } from "geist/font/sans";
 import { type Metadata } from "next";
 import { SessionProvider } from "next-auth/react";
@@ -15,9 +17,13 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="en" className={`${GeistSans.variable}`}>
       <body>
-        <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
-          <SessionProvider>{children}</SessionProvider>
-        </ThemeProvider>
+        <PostHogProvider>
+          <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
+            <SessionProvider>
+              <DownloadQueueProvider>{children}</DownloadQueueProvider>
+            </SessionProvider>
+          </ThemeProvider>
+        </PostHogProvider>
       </body>
     </html>
   );

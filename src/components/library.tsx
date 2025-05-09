@@ -4,12 +4,13 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
 import { getImagesLink } from "@/lib/utils";
+import { useDownloadQueue } from "@/providers/download-queue-provider";
 import { months } from "@/schemas/CreateItemSchema";
 import { type File, type Item } from "@prisma/client";
-import { ChevronLeft, ChevronRight, DownloadCloudIcon, DownloadIcon, Eye, FileText, Filter, Gift, ImageIcon, MoreHorizontal, Search, SlidersHorizontal } from "lucide-react";
+import { ChevronLeft, ChevronRight, DownloadIcon, Eye, FileText, Filter, Gift, ImageIcon, MoreHorizontal, Search, SlidersHorizontal } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
@@ -83,6 +84,7 @@ export function Library({ items, royalties }: LibraryProps) {
   const [selectedItem, setSelectedItem] = useState<string | null>(null);
   const searchParams = useSearchParams();
   const pathname = usePathname();
+  const { addDownloads } = useDownloadQueue();
 
   if (!searchParams.get("campaign")) return null;
 
@@ -106,6 +108,18 @@ export function Library({ items, royalties }: LibraryProps) {
     const param = encodeURIComponent(JSON.stringify(item.files.filter((f) => f.type === "image").map((f) => f.key)));
     const url = `/api/images/all?keys=${param}&name=${item.title}-images.zip`;
     window.location.href = url;
+  };
+
+  const handleDownloadAllFiles = async (item: (typeof items)[0]) => {
+    const files = item.files.filter((i) => i.type === "file");
+    if (!files.length) return;
+    addDownloads(
+      files.map((file) => ({
+        filename: file.name,
+        key: file.key,
+        size: file.size,
+      })),
+    );
   };
 
   return (
@@ -220,14 +234,9 @@ export function Library({ items, royalties }: LibraryProps) {
                       <ImageIcon className="mr-2 h-4 w-4" />
                       Download Images
                     </DropdownMenuItem>
-                    <DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => handleDownloadAllFiles(item)}>
                       <FileText className="mr-2 h-4 w-4" />
                       Download Files
-                    </DropdownMenuItem>
-                    <DropdownMenuSeparator />
-                    <DropdownMenuItem>
-                      <DownloadCloudIcon className="mr-2 h-4 w-4" />
-                      Download All
                     </DropdownMenuItem>
                   </DropdownMenuContent>
                 </DropdownMenu>
@@ -302,14 +311,8 @@ export function Library({ items, royalties }: LibraryProps) {
               <p className="line-clamp-2 text-sm text-muted-foreground">{item.description}</p>
             </CardContent>
 
-            <CardFooter className="flex flex-wrap justify-between p-4 pt-0">
+            <CardFooter className="flex flex-wrap justify-end p-4 pt-0">
               <div className="flex flex-wrap gap-2">
-                <Button variant="outline" size="sm" asChild>
-                  <Link href={`${pathname}/items/${item.id}`}>
-                    <Eye className="mr-1 h-4 w-4" />
-                    Open
-                  </Link>
-                </Button>
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
                     <Button variant="outline" size="sm">
@@ -322,21 +325,22 @@ export function Library({ items, royalties }: LibraryProps) {
                       <ImageIcon className="mr-2 h-4 w-4" />
                       Download Images
                     </DropdownMenuItem>
-                    <DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => handleDownloadAllFiles(item)}>
                       <FileText className="mr-2 h-4 w-4" />
                       Download Files
                     </DropdownMenuItem>
-                    <DropdownMenuSeparator />
-                    <DropdownMenuItem>
-                      <DownloadCloudIcon className="mr-2 h-4 w-4" />
-                      Download All
-                    </DropdownMenuItem>
                   </DropdownMenuContent>
                 </DropdownMenu>
+                <Button variant="outline" size="sm" asChild>
+                  <Link href={`${pathname}/items/${item.id}`}>
+                    <Eye className="mr-1 h-4 w-4" />
+                    Open
+                  </Link>
+                </Button>
               </div>
-              <Button variant="ghost" size="icon" className="h-8 w-8">
+              {/* <Button variant="ghost" size="icon" className="h-8 w-8">
                 <MoreHorizontal className="h-4 w-4" />
-              </Button>
+              </Button> */}
             </CardFooter>
           </Card>
         ))}

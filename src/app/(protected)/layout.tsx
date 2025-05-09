@@ -1,3 +1,4 @@
+import { DownloadQueue } from "@/components/download-queue";
 import { SidebarMain } from "@/components/sidebar";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { Toaster } from "@/components/ui/toaster";
@@ -19,6 +20,7 @@ export default async function ProtectedLayout({ children }: Readonly<{ children:
         </SidebarInset>
       </SidebarProvider>
       <Toaster />
+      <DownloadQueue />
     </PatreonProvider>
   );
 }
