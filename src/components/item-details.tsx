@@ -98,12 +98,12 @@ export function ItemDetails({ item }: ItemDetailsProps) {
             </Badge>
           </div>
           <div className="flex items-center gap-2">
-            <Button variant="default" size="sm" onClick={handleDownloadAllImages}>
+            <Button variant="default" size="sm" onClick={handleDownloadAllImages} disabled={!item.files.filter((i) => i.type === "image").length}>
               <ImageIcon className="mr-2 h-4 w-4" />
               Download Images
             </Button>
 
-            <Button variant="default" size="sm" onClick={handleDownloadAllFiles}>
+            <Button variant="default" size="sm" onClick={handleDownloadAllFiles} disabled={!item.files.filter((i) => i.type === "file").length}>
               <DownloadCloud className="mr-2 h-4 w-4" />
               Download Files
             </Button>

@@ -1,11 +1,13 @@
 "use client";
 
-import { BadgeCheck, Bell, ChevronsUpDown, CreditCard, LogOut, Sparkles, SquareArrowOutUpRight, SquareUserRound, UserRound } from "lucide-react";
+import { BadgeCheck, Bell, ChevronsUpDown, CreditCard, Crown, LogOut, Sparkles, SquareArrowOutUpRight, SquareUserRound, UserRound } from "lucide-react";
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { SidebarMenu, SidebarMenuButton, SidebarMenuItem, useSidebar } from "@/components/ui/sidebar";
+import { cn } from "@/lib/utils";
+import { useBilling } from "@/providers/billing-provider";
 import { usePatreon } from "@/providers/user-provider";
 import { useSession } from "next-auth/react";
 import Link from "next/link";
@@ -14,6 +16,11 @@ import { useMemo } from "react";
 
 export function NavUser({ onLogout }: { onLogout: () => void }) {
   const { isMobile } = useSidebar();
+  const {
+    subscription,
+    subscriptionsDialog: { openDialog: openSubscriptionsDialog },
+    billingDialog: { openDialog: openBillingDialog },
+  } = useBilling();
   const pathname = usePathname();
   const { user, creator } = usePatreon();
   const { data: session } = useSession();
@@ -48,7 +55,9 @@ export function NavUser({ onLogout }: { onLogout: () => void }) {
                     <AvatarFallback className="rounded-lg">{user.name?.slice(0, 2)}</AvatarFallback>
                   </Avatar>
                   <div className="grid flex-1 text-left text-sm leading-tight">
-                    <span className="truncate font-semibold">{user.name}</span>
+                    <span className="flex items-center gap-2 truncate font-semibold">
+                      {user.name} <span>{subscription?.status === "active" && <Crown size={12} className="text-amber-500" />}</span>
+                    </span>
                     <span className="truncate text-xs text-muted-foreground">{user.email}</span>
                   </div>
                 </div>
@@ -68,10 +77,23 @@ export function NavUser({ onLogout }: { onLogout: () => void }) {
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
             <DropdownMenuGroup>
-              <DropdownMenuItem disabled>
-                <Sparkles />
-                Upgrade to Pro
-              </DropdownMenuItem>
+              {subscription?.status === "active" ? (
+                <DropdownMenuItem
+                  className={cn("text-amber-500", subscription?.status === "active" ? "pointer-events-none" : "cursor-pointer")}
+                  onClick={() => {
+                    if (subscription?.status === "active") return;
+                    openSubscriptionsDialog();
+                  }}
+                >
+                  <Crown />
+                  Subscription: Pro
+                </DropdownMenuItem>
+              ) : (
+                <DropdownMenuItem>
+                  <Sparkles />
+                  Upgrade to Pro
+                </DropdownMenuItem>
+              )}
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
             <DropdownMenuGroup>
@@ -79,7 +101,7 @@ export function NavUser({ onLogout }: { onLogout: () => void }) {
                 <BadgeCheck />
                 Account
               </DropdownMenuItem>
-              <DropdownMenuItem disabled>
+              <DropdownMenuItem className="cursor-pointer" onClick={openBillingDialog} disabled={subscription?.status !== "active"}>
                 <CreditCard />
                 Billing
               </DropdownMenuItem>

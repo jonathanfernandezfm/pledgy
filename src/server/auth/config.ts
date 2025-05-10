@@ -21,9 +21,8 @@ declare module "next-auth" {
     } & DefaultSession["user"];
   }
 
-  // interface User {
+  // interface AdapterUser {
   //   // ...other properties
-  //   // role: UserRole;
   // }
 }
 

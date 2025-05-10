@@ -1,6 +1,7 @@
 import { ThemeProvider } from "@/providers/theme-provider";
 import "@/styles/globals.css";
 
+import { BillingProvider } from "@/providers/billing-provider";
 import { DownloadQueueProvider } from "@/providers/download-queue-provider";
 import { PostHogProvider } from "@/providers/posthog-provider";
 import { GeistSans } from "geist/font/sans";
@@ -20,7 +21,9 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <PostHogProvider>
           <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
             <SessionProvider>
-              <DownloadQueueProvider>{children}</DownloadQueueProvider>
+              <BillingProvider>
+                <DownloadQueueProvider>{children}</DownloadQueueProvider>
+              </BillingProvider>
             </SessionProvider>
           </ThemeProvider>
         </PostHogProvider>

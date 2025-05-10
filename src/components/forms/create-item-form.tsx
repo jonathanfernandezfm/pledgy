@@ -100,8 +100,8 @@ export default function CreateItemForm({ item }: CreateItemFormProps) {
 
   return (
     <>
-      <div className="mb-6 flex items-center justify-between">
-        <div className="flex items-center gap-2">
+      <div className="mb-6 flex flex-wrap items-center justify-between">
+        <div className="flex flex-wrap items-center gap-2">
           <Breadcrumb
             items={[
               { label: "Items", href: "/creator/items" },
