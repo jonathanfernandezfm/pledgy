@@ -17,9 +17,7 @@ export default async function ProtectedLayout({ children }: Readonly<{ children:
     <PatreonProvider data={userData}>
       <SidebarProvider>
         <SidebarMain />
-        <SidebarInset className="p-6 pt-16 sm:pt-6">
-          <div>{children}</div>
-        </SidebarInset>
+        <SidebarInset className="p-6 pt-16 sm:pt-6">{children}</SidebarInset>
       </SidebarProvider>
       <Toaster />
       <DownloadQueue />

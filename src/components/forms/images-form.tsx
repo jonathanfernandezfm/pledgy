@@ -21,6 +21,7 @@ interface ImageUploaderProps {
   setImages: React.Dispatch<React.SetStateAction<(File | Partial<FilePrisma>)[]>>;
   form: UseFormReturn<z.infer<typeof CreateItemSchema>>;
   itemId?: string;
+  maxFileSize?: number;
 }
 
 interface SortableImageItemProps {
@@ -148,8 +149,9 @@ function SortableImageItem({ file, id, uploadStatus, onRemove }: SortableImageIt
   );
 }
 
-export default function ImageUploader({ images, setImages, form, itemId }: ImageUploaderProps) {
+export default function ImageUploader({ images, setImages, form, itemId, maxFileSize }: ImageUploaderProps) {
   const { uploadFileParts, uploadStatuses, clearUploadStatus } = useUpload("/api/files/upload", { isImage: true });
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     const processUploads = async () => {
@@ -184,10 +186,16 @@ export default function ImageUploader({ images, setImages, form, itemId }: Image
 
   const onDrop = useCallback(
     (acceptedFiles: File[]) => {
+      setError(null);
+      const tooLarge = acceptedFiles.find((file) => maxFileSize && file.size > maxFileSize);
+      if (tooLarge) {
+        setError(`Your subscription does not allow bigger files than ${(maxFileSize! / (1024 * 1024 * 1024)).toFixed(1)} GB. '${tooLarge.name}' is too large.`);
+        return;
+      }
       if (images.some((item) => acceptedFiles.some((file) => (item as Partial<FilePrisma>).id === getFileId(file)))) return;
       setImages((prev) => [...prev, ...acceptedFiles]);
     },
-    [images],
+    [images, maxFileSize],
   );
 
   const { getRootProps, getInputProps, isDragActive } = useDropzone({
@@ -260,7 +268,8 @@ export default function ImageUploader({ images, setImages, form, itemId }: Image
           <div className="flex flex-col items-center gap-1">
             <Upload className="mb-2 h-8 w-8 text-muted-foreground" />
             <p className="text-sm font-medium">Drag & drop images here, or click to select files</p>
-            <p className="text-xs text-muted-foreground">Supports: JPG, PNG, GIF (Max 5MB each)</p>
+            <p className="text-xs text-muted-foreground">Supports: JPG, PNG, GIF (Max {maxFileSize ? (maxFileSize / (1024 * 1024 * 1024)).toFixed(1) : 5} GB each)</p>
+            {error && <span className="mt-1 text-xs text-red-500">{error}</span>}
           </div>
         </div>
         {images.length > 0 && (

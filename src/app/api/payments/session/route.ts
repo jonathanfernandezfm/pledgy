@@ -12,6 +12,8 @@ export async function POST(request: NextRequest) {
 
   try {
     const session = await stripe.checkout.sessions.retrieve(sessionId as string);
+    const subscription = await stripe.subscriptions.retrieve(session.subscription as string);
+    const product = await stripe.products.retrieve(subscription.items.data[0]?.price.product as string);
 
     if (session.payment_status === "paid") {
       await db.user.update({
@@ -19,6 +21,7 @@ export async function POST(request: NextRequest) {
         data: {
           stripeCustomerId: session.customer as string,
           stripeSubscriptionId: session.subscription as string,
+          stripeSubscriptionName: product?.name,
           subscriptionStatus: "active",
         },
       });

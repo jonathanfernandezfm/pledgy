@@ -1,6 +1,6 @@
 "use client";
 
-import { LifeBuoy, Send, type LucideIcon } from "lucide-react";
+import { Send, type LucideIcon } from "lucide-react";
 
 import { FeedbackForm } from "@/components/feedback-form";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -24,9 +24,10 @@ type NavMainItem = {
 
 interface NavMainProps {
   items: NavMainItem[];
+  onNavigate?: () => void;
 }
 
-export function NavMain({ items }: NavMainProps) {
+export function NavMain({ items, onNavigate }: NavMainProps) {
   const [feedbackOpen, setFeedbackOpen] = useState(false);
   const pathname = usePathname();
 
@@ -45,7 +46,7 @@ export function NavMain({ items }: NavMainProps) {
             {item.items?.map((item) => (
               <SidebarMenuItem key={item.title}>
                 <SidebarMenuButton asChild tooltip={item.title} isActive={isActive(item.url)}>
-                  <Link href={item.url}>
+                  <Link href={item.url} onClick={onNavigate}>
                     <item.icon />
                     <span>{item.title}</span>
                   </Link>
@@ -58,15 +59,9 @@ export function NavMain({ items }: NavMainProps) {
       <SidebarGroup className={"mt-auto"}>
         <SidebarMenu>
           <SidebarMenuItem>
-            <SidebarMenuButton className={cn("flex w-full items-center rounded-md px-3 py-2 text-left text-sm")}>
-              <LifeBuoy className="mr-3 h-4 w-4" />
-              Support
-            </SidebarMenuButton>
-          </SidebarMenuItem>
-          <SidebarMenuItem>
             <Popover open={feedbackOpen} onOpenChange={setFeedbackOpen}>
               <PopoverTrigger asChild>
-                <SidebarMenuButton className={cn("flex w-full items-center rounded-md px-3 py-2 text-left text-sm", feedbackOpen ? "bg-white/10" : "text-gray-300 hover:bg-white/5")}>
+                <SidebarMenuButton className={cn("flex w-full items-center rounded-md px-3 py-2 text-left text-sm", feedbackOpen ? "bg-white/10" : "hover:bg-white/5")}>
                   <Send className="mr-3 h-4 w-4" />
                   Feedback
                 </SidebarMenuButton>

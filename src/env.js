@@ -18,6 +18,7 @@ export const env = createEnv({
     S3_API_TOKEN: z.string(),
     NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
     STRIPE_SECRET_KEY: z.string(),
+    STRIPE_WEBHOOK_SECRET: z.string(),
   },
 
   /**
@@ -49,6 +50,7 @@ export const env = createEnv({
     NEXT_PUBLIC_S3_URL: process.env.NEXT_PUBLIC_S3_URL,
     STRIPE_SECRET_KEY: process.env.STRIPE_SECRET_KEY,
     NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY: process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY,
+    STRIPE_WEBHOOK_SECRET: process.env.STRIPE_WEBHOOK_SECRET,
   },
   /**
    * Run `build` or `dev` with `SKIP_ENV_VALIDATION` to skip env validation. This is especially

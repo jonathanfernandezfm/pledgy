@@ -1,4 +1,4 @@
-import { Bell, BoxIcon, LayoutDashboard, LifeBuoy, MessageCircleHeart, Send, Settings, UserRound } from "lucide-react";
+import { Bell, BoxIcon, LayoutDashboard, MessageCircleHeart, Settings, UserRound } from "lucide-react";
 
 export const navItems = {
   navMain: [
@@ -19,11 +19,6 @@ export const navItems = {
           url: "/creator/items",
           icon: BoxIcon,
         },
-        // {
-        //   title: "Royalties",
-        //   url: "/creator/royalties",
-        //   icon: Trophy,
-        // },
       ],
     },
     {
@@ -39,11 +34,6 @@ export const navItems = {
     {
       title: "Socials",
       items: [
-        // {
-        //   title: "Network",
-        //   url: "/creator/network",
-        //   icon: Share2,
-        // },
         {
           title: "Community",
           url: "/creator/community",
@@ -65,22 +55,6 @@ export const navItems = {
           icon: Bell,
         },
       ],
-    },
-  ],
-};
-
-export const navSupport = {
-  className: "mt-auto",
-  items: [
-    {
-      title: "Support",
-      url: "/creator/support",
-      icon: LifeBuoy,
-    },
-    {
-      title: "Feedback",
-      url: "/creator/feedback",
-      icon: Send,
     },
   ],
 };

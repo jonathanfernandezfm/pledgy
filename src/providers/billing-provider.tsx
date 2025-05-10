@@ -1,5 +1,6 @@
 "use client";
 
+import { useSession } from "next-auth/react";
 import type React from "react";
 import { createContext, useContext, useEffect, useState } from "react";
 import type Stripe from "stripe";
@@ -7,6 +8,7 @@ import type Stripe from "stripe";
 type BillingContextType = {
   subscription: Stripe.Subscription | null;
   invoices: Stripe.Invoice[] | null;
+  product: Stripe.Product | null;
   subscriptionsDialog: {
     isOpen: boolean;
     openDialog: () => void;
@@ -24,9 +26,11 @@ const BillingContext = createContext<BillingContextType | undefined>(undefined);
 export function BillingProvider({ children }: { children: React.ReactNode }) {
   const [subscription, setSubscription] = useState<Stripe.Subscription | null>(null);
   const [invoices, setInvoices] = useState<Stripe.Invoice[] | null>(null);
+  const [product, setProduct] = useState<Stripe.Product | null>(null);
   const [loading, setLoading] = useState(false);
   const [subscriptionsIsOpen, setSubscriptionsIsOpen] = useState(false);
   const [billingIsOpen, setBillingIsOpen] = useState(false);
+  const { data: session } = useSession();
 
   const openSubscriptionsDialog = () => setSubscriptionsIsOpen(true);
   const closeSubscriptionsDialog = () => setSubscriptionsIsOpen(false);
@@ -35,9 +39,9 @@ export function BillingProvider({ children }: { children: React.ReactNode }) {
   const closeBillingDialog = () => setBillingIsOpen(false);
 
   useEffect(() => {
-    if (loading || subscription) return;
+    if (loading || subscription || !session?.user) return;
     void fetchStripeData();
-  }, []);
+  }, [session]);
 
   async function fetchStripeData() {
     setLoading(true);
@@ -45,10 +49,11 @@ export function BillingProvider({ children }: { children: React.ReactNode }) {
       method: "GET",
     });
 
-    const { subscription, invoices }: { subscription: Stripe.Subscription; invoices: Stripe.Invoice[] } = await response.json();
+    const { subscription, invoices, product }: { subscription: Stripe.Subscription; invoices: Stripe.Invoice[]; product: Stripe.Product } = await response.json();
 
     setSubscription(subscription);
     setInvoices(invoices);
+    setProduct(product);
     setLoading(false);
   }
 
@@ -57,6 +62,7 @@ export function BillingProvider({ children }: { children: React.ReactNode }) {
       value={{
         subscription,
         invoices,
+        product,
         subscriptionsDialog: {
           isOpen: subscriptionsIsOpen,
           openDialog: openSubscriptionsDialog,

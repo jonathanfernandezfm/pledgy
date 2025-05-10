@@ -11,7 +11,7 @@ import { CSS } from "@dnd-kit/utilities";
 import { type File as FilePrisma } from "@prisma/client";
 import { DialogTitle } from "@radix-ui/react-dialog";
 import { Eye, FileText, GripVertical, Loader2, Upload, X } from "lucide-react";
-import { useCallback, useEffect } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useDropzone } from "react-dropzone";
 import { type UseFormReturn } from "react-hook-form";
 import { type z } from "zod";
@@ -21,6 +21,7 @@ interface FileUploaderProps {
   setFiles: React.Dispatch<React.SetStateAction<(File | Partial<FilePrisma>)[]>>;
   form: UseFormReturn<z.infer<typeof CreateItemSchema>>;
   itemId?: string;
+  maxFileSize?: number;
 }
 
 interface SortableFileItemProps {
@@ -105,8 +106,9 @@ function SortableFileItem({ file, id, uploadStatus, onRemove }: SortableFileItem
     </div>
   );
 }
-export default function FileUploader({ files, setFiles, form, itemId }: FileUploaderProps) {
+export default function FileUploader({ files, setFiles, form, itemId, maxFileSize }: FileUploaderProps) {
   const { uploadFileParts, uploadStatuses, clearUploadStatus } = useUpload("/api/files/upload", { isImage: false });
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     const processUploads = async () => {
@@ -141,9 +143,15 @@ export default function FileUploader({ files, setFiles, form, itemId }: FileUplo
 
   const onDrop = useCallback(
     (acceptedFiles: File[]) => {
+      setError(null);
+      const tooLarge = acceptedFiles.find((file) => maxFileSize && file.size > maxFileSize);
+      if (tooLarge) {
+        setError(`Your subscription does not allow bigger files than ${(maxFileSize! / (1024 * 1024 * 1024)).toFixed(1)} GB. '${tooLarge.name}' is too large.`);
+        return;
+      }
       setFiles((prev) => [...prev, ...acceptedFiles]);
     },
-    [setFiles],
+    [setFiles, maxFileSize],
   );
 
   const { getRootProps, getInputProps, isDragActive } = useDropzone({
@@ -215,7 +223,8 @@ export default function FileUploader({ files, setFiles, form, itemId }: FileUplo
           <div className="flex flex-col items-center gap-1">
             <Upload className="mb-2 h-8 w-8 text-muted-foreground" />
             <p className="text-sm font-medium">Drag & drop files here, or click to select files</p>
-            <p className="text-xs text-muted-foreground">Supports: PDF, DOC, DOCX, XLS, XLSX, etc. (Max 10MB each)</p>
+            <p className="text-xs text-muted-foreground">Supports: PDF, DOC, DOCX, XLS, XLSX, etc. (Max {maxFileSize ? (maxFileSize / (1024 * 1024 * 1024)).toFixed(1) : 1} GB each)</p>
+            {error && <span className="mt-1 text-xs text-red-500">{error}</span>}
           </div>
         </div>
 

@@ -7,26 +7,23 @@ import { db } from "@/server/db";
 import { type File, type Item } from "@prisma/client";
 import { redirect } from "next/navigation";
 
-export default async function PledgeCampaign({ params, searchParams }: Readonly<{ params: Promise<{ patreon: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> }>) {
+export default async function PledgeCampaign({ params }: Readonly<{ params: Promise<{ patreon: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> }>) {
   const { patreon } = await params;
-  const { campaign } = await searchParams;
 
   const session = await validateSession();
-
-  if (typeof campaign !== "string") {
-    redirect("/");
-  }
 
   if (!session.accessToken) return null;
 
   const userData = await loadUser(session.accessToken);
   const parsedData = parseMyUserPledges(userData?.data.relationships.pledges?.data, userData.included);
 
-  if (!parsedData[campaign]?.pledge.startDate) {
+  const campaign = Object.values(parsedData).find((campaign) => campaign.campaign.name.toLocaleLowerCase() === patreon.replaceAll("-", " "));
+
+  if (!campaign) {
     redirect("/");
   }
 
-  const rewardDate = calculateRewardMonth(new Date(parsedData[campaign]?.pledge.startDate));
+  const rewardDate = calculateRewardMonth(new Date(campaign?.pledge.startDate));
 
   let itemsRoyalties: (Item & { files: File[] })[] = [];
   if (rewardDate) {
@@ -34,7 +31,7 @@ export default async function PledgeCampaign({ params, searchParams }: Readonly<
 
     itemsRoyalties = await db.item.findMany({
       where: {
-        campaign: campaign,
+        campaign: campaign.campaign.id,
         status: "published",
         OR: [
           {
@@ -46,10 +43,10 @@ export default async function PledgeCampaign({ params, searchParams }: Readonly<
           },
         ],
         startDate: {
-          lt: parsedData[campaign]?.pledge.startDate,
+          lt: campaign?.pledge.startDate,
         },
         rewardTier: {
-          has: parsedData[campaign]?.tier.id,
+          has: campaign?.tier.id,
         },
       },
       orderBy: [
@@ -69,10 +66,10 @@ export default async function PledgeCampaign({ params, searchParams }: Readonly<
   const items = await db.item.findMany({
     where: {
       tier: {
-        has: parsedData[campaign]?.tier.id,
+        has: campaign?.tier.id,
       },
-      campaign: campaign,
-      OR: pledgeConditionsDB(parsedData[campaign]?.pledge.startDate),
+      campaign: campaign.campaign.id,
+      OR: pledgeConditionsDB(campaign?.pledge.startDate),
     },
     orderBy: [
       {

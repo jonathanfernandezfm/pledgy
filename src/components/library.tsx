@@ -13,7 +13,7 @@ import { type File, type Item } from "@prisma/client";
 import { ChevronLeft, ChevronRight, DownloadIcon, Eye, FileText, Filter, Gift, ImageIcon, MoreHorizontal, Search, SlidersHorizontal } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { usePathname, useSearchParams } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { useState } from "react";
 
 interface ImageCarouselProps {
@@ -82,11 +82,8 @@ function ImageCarousel({ images }: ImageCarouselProps) {
 export function Library({ items, royalties }: LibraryProps) {
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedItem, setSelectedItem] = useState<string | null>(null);
-  const searchParams = useSearchParams();
   const pathname = usePathname();
   const { addDownloads } = useDownloadQueue();
-
-  if (!searchParams.get("campaign")) return null;
 
   const filteredItems = items.filter(
     (item) =>

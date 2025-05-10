@@ -2,11 +2,11 @@
 
 import { BadgeCheck, Bell, ChevronsUpDown, CreditCard, Crown, LogOut, Sparkles, SquareArrowOutUpRight, SquareUserRound, UserRound } from "lucide-react";
 
+import { ModeToggle } from "@/components/theme-button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { SidebarMenu, SidebarMenuButton, SidebarMenuItem, useSidebar } from "@/components/ui/sidebar";
-import { cn } from "@/lib/utils";
 import { useBilling } from "@/providers/billing-provider";
 import { usePatreon } from "@/providers/user-provider";
 import { useSession } from "next-auth/react";
@@ -78,18 +78,17 @@ export function NavUser({ onLogout }: { onLogout: () => void }) {
             <DropdownMenuSeparator />
             <DropdownMenuGroup>
               {subscription?.status === "active" ? (
+                <DropdownMenuItem className="pointer-events-none text-amber-500">
+                  <Crown />
+                  Subscription: Pro
+                </DropdownMenuItem>
+              ) : (
                 <DropdownMenuItem
-                  className={cn("text-amber-500", subscription?.status === "active" ? "pointer-events-none" : "cursor-pointer")}
                   onClick={() => {
                     if (subscription?.status === "active") return;
                     openSubscriptionsDialog();
                   }}
                 >
-                  <Crown />
-                  Subscription: Pro
-                </DropdownMenuItem>
-              ) : (
-                <DropdownMenuItem>
                   <Sparkles />
                   Upgrade to Pro
                 </DropdownMenuItem>
@@ -111,6 +110,14 @@ export function NavUser({ onLogout }: { onLogout: () => void }) {
               </DropdownMenuItem>
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
+            <DropdownMenuItem
+              onClick={(e) => {
+                e.preventDefault();
+              }}
+              className="cursor-pointer"
+            >
+              <ModeToggle />
+            </DropdownMenuItem>
             <DropdownMenuItem onClick={onLogout} className="cursor-pointer">
               <LogOut />
               Log out

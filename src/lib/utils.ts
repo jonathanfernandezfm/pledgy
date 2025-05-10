@@ -62,3 +62,10 @@ export async function getPresignedDownloadUrls(keys: string[]) {
   if (!res.ok) throw new Error("Failed to fetch download URLs");
   return (await res.json()) as { key: string; url: string }[];
 }
+
+export function getMaxFileSize(planName: string | undefined) {
+  if (!planName) return 1_073_741_824; // Free: 1GB
+  if (planName.includes("pro")) return 5_368_709_120; // Pro: 5GB
+  if (planName.includes("plus")) return 3_221_225_472; // Plus: 3GB
+  return 1_073_741_824; // Default to Free: 1GB
+}

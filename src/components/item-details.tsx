@@ -46,7 +46,8 @@ export function ItemDetails({ item }: ItemDetailsProps) {
   const formatFileSize = (bytes: number) => {
     if (bytes < 1024) return bytes + " B";
     else if (bytes < 1048576) return (bytes / 1024).toFixed(1) + " KB";
-    else return (bytes / 1048576).toFixed(1) + " MB";
+    else if (bytes < 1073741824) return (bytes / 1048576).toFixed(1) + " MB";
+    else return (bytes / 1073741824).toFixed(1) + " GB";
   };
 
   const getFileIcon = (type: string) => {
@@ -86,40 +87,35 @@ export function ItemDetails({ item }: ItemDetailsProps) {
 
   return (
     <div className="space-y-8">
-      <div className="flex flex-col gap-4">
-        <div className="flex items-center justify-between">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
           <div className="flex items-center gap-2">
             <Button variant="secondary" onClick={() => router.back()} size="icon">
               <ChevronLeft />
             </Button>
-            <h1 className="text-2xl font-bold">{item.title}</h1>
-            <Badge variant="outline" className="text-sm capitalize">
-              {months[item.month!]} {item.year}
-            </Badge>
+            <h1 className="text-xl font-bold sm:text-2xl">{item.title}</h1>
           </div>
-          <div className="flex items-center gap-2">
-            <Button variant="default" size="sm" onClick={handleDownloadAllImages} disabled={!item.files.filter((i) => i.type === "image").length}>
-              <ImageIcon className="mr-2 h-4 w-4" />
-              Download Images
-            </Button>
+          <Badge variant="outline" className="mt-1 w-fit text-xs capitalize sm:mt-0 sm:text-sm">
+            {months[item.month!]} {item.year}
+          </Badge>
+        </div>
+        <div className="flex w-full gap-2 sm:w-auto sm:flex-row sm:gap-2">
+          <Button variant="default" size="sm" onClick={handleDownloadAllImages} disabled={!item.files.filter((i) => i.type === "image").length} className="w-full sm:w-auto">
+            <ImageIcon className="mr-2 h-4 w-4" />
+            Download Images
+          </Button>
 
-            <Button variant="default" size="sm" onClick={handleDownloadAllFiles} disabled={!item.files.filter((i) => i.type === "file").length}>
-              <DownloadCloud className="mr-2 h-4 w-4" />
-              Download Files
-            </Button>
-
-            {/* <Button variant={isFavorite ? "default" : "outline"} size="icon" className="h-9 w-9" onClick={toggleFavorite}>
-              <Heart className={cn("h-4 w-4", isFavorite ? "fill-current" : "")} />
-              <span className="sr-only">{isFavorite ? "Remove from favorites" : "Add to favorites"}</span>
-            </Button> */}
-          </div>
+          <Button variant="default" size="sm" onClick={handleDownloadAllFiles} disabled={!item.files.filter((i) => i.type === "file").length} className="w-full sm:w-auto">
+            <DownloadCloud className="mr-2 h-4 w-4" />
+            Download Files
+          </Button>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 gap-8 lg:grid-cols-[40%_1fr]">
+      <div className="grid grid-cols-1 gap-4 sm:gap-8 lg:grid-cols-[40%_1fr]">
         {/* Left column - Images */}
         <div>
-          <Card>
+          <Card className="w-full rounded-lg">
             <CardContent className="relative p-0">
               {/* Main carousel image */}
               <div className="relative aspect-square overflow-hidden rounded-t-lg">
@@ -129,7 +125,7 @@ export function ItemDetails({ item }: ItemDetailsProps) {
                   <Button
                     variant="secondary"
                     size="icon"
-                    className="ml-4 h-8 w-8 rounded-full opacity-80 hover:opacity-100"
+                    className="ml-2 h-8 w-8 rounded-full opacity-80 hover:opacity-100"
                     onClick={(e) => {
                       e.stopPropagation();
                       prevImage();
@@ -144,7 +140,7 @@ export function ItemDetails({ item }: ItemDetailsProps) {
                   <Button
                     variant="secondary"
                     size="icon"
-                    className="mr-4 h-8 w-8 rounded-full opacity-80 hover:opacity-100"
+                    className="mr-2 h-8 w-8 rounded-full opacity-80 hover:opacity-100"
                     onClick={(e) => {
                       e.stopPropagation();
                       nextImage();
@@ -155,7 +151,7 @@ export function ItemDetails({ item }: ItemDetailsProps) {
                   </Button>
                 </div>
 
-                <Button variant="secondary" size="icon" className="absolute right-14 top-4 h-8 w-8 rounded-full opacity-80 hover:opacity-100">
+                <Button variant="secondary" size="icon" className="absolute right-14 top-2 h-8 w-8 rounded-full opacity-80 hover:opacity-100">
                   <a href={getImagesLink(currentImage?.url)} download={currentImage?.name}>
                     <Download className="h-4 w-4" />
                     <span className="sr-only">Download {currentImage?.name}</span>
@@ -163,7 +159,7 @@ export function ItemDetails({ item }: ItemDetailsProps) {
                 </Button>
                 <Dialog>
                   <DialogTrigger asChild>
-                    <Button variant="secondary" size="icon" className="absolute right-4 top-4 h-8 w-8 rounded-full opacity-80 hover:opacity-100" onClick={(e) => e.stopPropagation()}>
+                    <Button variant="secondary" size="icon" className="absolute right-2 top-2 h-8 w-8 rounded-full opacity-80 hover:opacity-100" onClick={(e) => e.stopPropagation()}>
                       <Maximize2 className="h-4 w-4" />
                       <span className="sr-only">View full size</span>
                     </Button>
@@ -187,13 +183,13 @@ export function ItemDetails({ item }: ItemDetailsProps) {
               </div>
 
               {/* Thumbnail navigation */}
-              <div className="p-4">
-                <div className="mb-2 flex items-center justify-between">
+              <div className="p-2 sm:p-4">
+                <div className="mb-2 flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
                   <h3 className="flex items-center gap-1 font-medium">
                     <ImageIcon className="h-4 w-4" />
                     Images
                   </h3>
-                  <span className="text-sm text-muted-foreground">
+                  <span className="text-xs text-muted-foreground sm:text-sm">
                     {currentImageIndex + 1} of {images.length}
                   </span>
                 </div>
@@ -202,7 +198,7 @@ export function ItemDetails({ item }: ItemDetailsProps) {
                     <button
                       key={image.id}
                       onClick={() => setCurrentImageIndex(index)}
-                      className={cn("relative h-16 w-16 flex-shrink-0 overflow-hidden rounded-md border-2", index === currentImageIndex ? "border-primary" : "border-transparent")}
+                      className={cn("relative h-12 w-12 flex-shrink-0 overflow-hidden rounded-md border-2 sm:h-16 sm:w-16", index === currentImageIndex ? "border-primary" : "border-transparent")}
                     >
                       <Image src={getImagesLink(image.url) ?? "/placeholder.svg"} alt={image.name} fill className="object-cover" />
                     </button>
@@ -214,33 +210,33 @@ export function ItemDetails({ item }: ItemDetailsProps) {
         </div>
 
         {/* Right column - Details and Files */}
-        <div className="space-y-6">
-          <Card>
-            <CardContent className="p-4">
-              <h3 className="mb-4 font-medium">Description</h3>
+        <div className="space-y-4 sm:space-y-6">
+          <Card className="w-full">
+            <CardContent className="p-2 sm:p-4">
+              <h3 className="mb-2 font-medium sm:mb-4">Description</h3>
               <div className="whitespace-pre-wrap text-sm">{item.description}</div>
             </CardContent>
           </Card>
 
-          <Card>
-            <CardContent className="p-4">
-              <h3 className="mb-4 font-medium">Details</h3>
-              <div className="space-y-4">
+          <Card className="w-full">
+            <CardContent className="p-2 sm:p-4">
+              <h3 className="mb-2 font-medium sm:mb-4">Details</h3>
+              <div className="space-y-2 sm:space-y-4">
                 <div className="grid grid-cols-[1fr_auto] gap-2">
-                  <div className="text-sm font-medium">Start Date</div>
-                  <div className="flex items-center gap-1 text-right text-sm">
+                  <div className="text-xs font-medium sm:text-sm">Start Date</div>
+                  <div className="flex items-center gap-1 text-right text-xs sm:text-sm">
                     <Calendar className="h-3.5 w-3.5 text-muted-foreground" />
                     {item.startDate && format(item.startDate, "PPP")}
                   </div>
 
-                  <div className="text-sm font-medium">End Date</div>
-                  <div className="flex items-center gap-1 text-right text-sm">
+                  <div className="text-xs font-medium sm:text-sm">End Date</div>
+                  <div className="flex items-center gap-1 text-right text-xs sm:text-sm">
                     <Calendar className="h-3.5 w-3.5 text-muted-foreground" />
                     {item.endDate && format(item.endDate, "PPP")}
                   </div>
 
-                  <div className="text-sm font-medium">Duration</div>
-                  <div className="flex items-center gap-1 text-right text-sm">
+                  <div className="text-xs font-medium sm:text-sm">Duration</div>
+                  <div className="flex items-center gap-1 text-right text-xs sm:text-sm">
                     <Clock className="h-3.5 w-3.5 text-muted-foreground" />
                     {item.endDate && item.startDate && Math.ceil((item.endDate.getTime() - item.startDate.getTime()) / (1000 * 60 * 60 * 24))} days
                   </div>
@@ -249,11 +245,11 @@ export function ItemDetails({ item }: ItemDetailsProps) {
                 <Separator />
 
                 <div className="grid grid-cols-[1fr_auto] gap-2">
-                  <div className="text-sm font-medium">Month</div>
-                  <div className="text-right text-sm capitalize">{months[item.month!]}</div>
+                  <div className="text-xs font-medium sm:text-sm">Month</div>
+                  <div className="text-right text-xs capitalize sm:text-sm">{months[item.month!]}</div>
 
-                  <div className="text-sm font-medium">Year</div>
-                  <div className="text-right text-sm">{item.year}</div>
+                  <div className="text-xs font-medium sm:text-sm">Year</div>
+                  <div className="text-right text-xs sm:text-sm">{item.year}</div>
                 </div>
 
                 {user.pledges && Object.keys(user.pledges).length > 0 && (
@@ -261,7 +257,7 @@ export function ItemDetails({ item }: ItemDetailsProps) {
                     <Separator />
 
                     <div>
-                      <div className="mb-2 flex items-center text-sm font-medium">
+                      <div className="mb-2 flex items-center text-xs font-medium sm:text-sm">
                         <Tag className="mr-1 h-4 w-4" />
                         Available for
                       </div>
@@ -271,7 +267,7 @@ export function ItemDetails({ item }: ItemDetailsProps) {
                             {tier.name}
                           </Badge>
                         ) : (
-                          <span className="text-sm text-muted-foreground">All tiers</span>
+                          <span className="text-xs text-muted-foreground sm:text-sm">All tiers</span>
                         )}
                       </div>
                     </div>
@@ -281,22 +277,22 @@ export function ItemDetails({ item }: ItemDetailsProps) {
             </CardContent>
           </Card>
 
-          <Card>
-            <CardContent className="p-4">
-              <h3 className="mb-4 flex items-center gap-1 font-medium">
+          <Card className="w-full">
+            <CardContent className="p-2 sm:p-4">
+              <h3 className="mb-2 flex items-center gap-1 font-medium sm:mb-4">
                 <FileText className="h-4 w-4" />
                 Files
               </h3>
-              <div className="space-y-3">
+              <div className="space-y-2 sm:space-y-3">
                 {item.files
                   .filter((f) => f.type === "file")
                   .map((file) => (
-                    <div key={file.id} className="flex items-center justify-between rounded-lg border bg-card p-3 transition-colors hover:bg-accent/50">
-                      <div className="flex items-center gap-3">
+                    <div key={file.id} className="flex items-center justify-between rounded-lg border bg-card p-2 transition-colors hover:bg-accent/50 sm:p-3">
+                      <div className="flex items-center gap-2 sm:gap-3">
                         {getFileIcon(file.type)}
                         <div>
-                          <p className="text-sm font-medium">{file.name}</p>
-                          <p className="text-xs text-muted-foreground">{formatFileSize(file.size)}</p>
+                          <p className="text-xs font-medium sm:text-sm">{file.name}</p>
+                          <p className="text-[10px] text-muted-foreground sm:text-xs">{formatFileSize(file.size)}</p>
                         </div>
                       </div>
                       <Button variant="ghost" size="icon" asChild>
@@ -308,7 +304,7 @@ export function ItemDetails({ item }: ItemDetailsProps) {
                     </div>
                   ))}
                 {item.files.filter((f) => f.type === "file").length === 0 && (
-                  <div className="flex text-sm text-muted-foreground">
+                  <div className="flex text-xs text-muted-foreground sm:text-sm">
                     <p>No files available for this item.</p>
                   </div>
                 )}
