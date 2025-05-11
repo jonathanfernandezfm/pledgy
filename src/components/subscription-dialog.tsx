@@ -7,7 +7,7 @@ import { env } from "@/env";
 import { useBilling } from "@/providers/billing-provider";
 import { type StripePlan } from "@/schemas/Stripe";
 import { loadStripe } from "@stripe/stripe-js";
-import { Check, Crown } from "lucide-react";
+import { Check, Crown, File, FileLock, Infinity, X } from "lucide-react";
 import { useEffect, useState } from "react";
 
 const stripePromise = loadStripe(env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY);
@@ -42,20 +42,23 @@ export function SubscriptionDialog() {
     }
   };
 
+  const plusPlan = plans.find((plan) => plan.name === "Pledgy Plus");
+  const proPlan = plans.find((plan) => plan.name === "Pledgy Pro");
+
   return (
     <Dialog open={isOpen} onOpenChange={closeDialog}>
-      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-[800px]">
+      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-[1000px]">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-xl">
             <Crown className="h-5 w-5 text-yellow-500" />
-            Upgrade to Pledgy Pro
+            Upgrade your Pledgy account
           </DialogTitle>
           <DialogDescription>Choose the right plan to unlock creator features and start delivering your content</DialogDescription>
         </DialogHeader>
 
         <div className="space-y-6">
           {/* Plans Comparison */}
-          <div className="grid gap-6 md:grid-cols-2">
+          <div className="grid gap-6 md:grid-cols-3">
             <Card className="border-2">
               <CardHeader>
                 <CardTitle>Free</CardTitle>
@@ -66,19 +69,55 @@ export function SubscriptionDialog() {
                 <ul className="space-y-2 text-sm">
                   <li className="flex items-start gap-2">
                     <Check className="mt-0.5 h-4 w-4 text-green-500" />
-                    <span>Access to your pledge content</span>
+                    <span>Access to your pledges content</span>
                   </li>
                   <li className="flex items-start gap-2">
                     <Check className="mt-0.5 h-4 w-4 text-green-500" />
-                    <span>Bulk download images and files</span>
+                    <span>Creator mode</span>
                   </li>
                   <li className="flex items-start gap-2">
                     <Check className="mt-0.5 h-4 w-4 text-green-500" />
-                    <span>Access Royalty rewards</span>
+                    <span>
+                      Pledge views <span className="text-muted-foreground">(Creator)</span>
+                    </span>
                   </li>
                   <li className="flex items-start gap-2">
-                    <Check className="mt-0.5 h-4 w-4 text-green-500" />
-                    <span>Basic filtering and statistics</span>
+                    <X className="mt-0.5 h-4 w-4 text-red-500" />
+                    <span>
+                      Analytics <span className="text-muted-foreground">(Creator)</span>
+                    </span>
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <X className="mt-0.5 h-4 w-4 text-red-500" />
+                    <span>Royalty rewards</span>
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <X className="mt-0.5 h-4 w-4 text-red-500" />
+                    <span>
+                      Messages <span className="text-muted-foreground">(Coming soon)</span>
+                    </span>
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <X className="mt-0.5 h-4 w-4 text-red-500" />
+                    <span>
+                      Item versioning <span className="text-muted-foreground">(Coming soon)</span>
+                    </span>
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <FileLock className="mt-0.5 h-4 w-4" />
+                    <span>20 items limited</span>
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <FileLock className="mt-0.5 h-4 w-4" />
+                    <span>10 MB image upload size</span>
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <FileLock className="mt-0.5 h-4 w-4" />
+                    <span>1 GB file upload size</span>
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <FileLock className="mt-0.5 h-4 w-4" />
+                    <span>50 GB storage</span>
                   </li>
                 </ul>
               </CardContent>
@@ -88,16 +127,16 @@ export function SubscriptionDialog() {
                 </Button>
               </CardFooter>
             </Card>
-            {plans.map((plan) => (
-              <Card className="border-2 border-primary" key={plan.id}>
+            {plusPlan && (
+              <Card className="border-2 border-primary">
                 <CardHeader>
                   <div className="flex items-center justify-between">
-                    <CardTitle>Pledgy Pro</CardTitle>
+                    <CardTitle>{plusPlan.name}</CardTitle>
                     <div className="rounded-full bg-primary/10 px-2 py-1 text-xs text-primary">Most Popular</div>
                   </div>
-                  <CardDescription>Full creator capabilities</CardDescription>
+                  <CardDescription>For medium size creators</CardDescription>
                   <div className="mt-1">
-                    {plan.price && <span className="text-3xl font-bold">${plan.price / 100}</span>}
+                    {plusPlan.price && <span className="text-3xl font-bold">${plusPlan.price / 100}</span>}
                     <span className="text-sm text-muted-foreground">/month</span>
                   </div>
                 </CardHeader>
@@ -105,37 +144,140 @@ export function SubscriptionDialog() {
                   <ul className="space-y-2 text-sm">
                     <li className="flex items-start gap-2">
                       <Check className="mt-0.5 h-4 w-4 text-green-500" />
-                      <span>Everything in Free plan</span>
+                      <span>Access to your pledges content</span>
                     </li>
                     <li className="flex items-start gap-2">
                       <Check className="mt-0.5 h-4 w-4 text-green-500" />
-                      <span>Create and publish unlimited content</span>
+                      <span>Creator mode</span>
                     </li>
                     <li className="flex items-start gap-2">
                       <Check className="mt-0.5 h-4 w-4 text-green-500" />
-                      <span>Upload unlimited file sizes</span>
+                      <span>
+                        Pledge views <span className="text-muted-foreground">(Creator)</span>
+                      </span>
                     </li>
                     <li className="flex items-start gap-2">
                       <Check className="mt-0.5 h-4 w-4 text-green-500" />
-                      <span>Detailed analytics and insights</span>
+                      <span>
+                        Analytics <span className="text-muted-foreground">(Creator)</span>
+                      </span>
                     </li>
                     <li className="flex items-start gap-2">
                       <Check className="mt-0.5 h-4 w-4 text-green-500" />
-                      <span>Pledge information and communication</span>
+                      <span>Royalty rewards</span>
                     </li>
                     <li className="flex items-start gap-2">
-                      <Check className="mt-0.5 h-4 w-4 text-green-500" />
-                      <span>Priority support</span>
+                      <X className="mt-0.5 h-4 w-4 text-red-500" />
+                      <span>
+                        Messages <span className="text-muted-foreground">(Coming soon)</span>
+                      </span>
+                    </li>
+                    <li className="flex items-start gap-2">
+                      <X className="mt-0.5 h-4 w-4 text-red-500" />
+                      <span>
+                        Item versioning <span className="text-muted-foreground">(Coming soon)</span>
+                      </span>
+                    </li>
+                    <li className="flex items-start gap-2">
+                      <FileLock className="mt-0.5 h-4 w-4" />
+                      <span>60 items limited</span>
+                    </li>
+                    <li className="flex items-start gap-2">
+                      <FileLock className="mt-0.5 h-4 w-4" />
+                      <span>20 MB image upload size</span>
+                    </li>
+                    <li className="flex items-start gap-2">
+                      <FileLock className="mt-0.5 h-4 w-4" />
+                      <span>3 GB file upload size</span>
+                    </li>
+                    <li className="flex items-start gap-2">
+                      <FileLock className="mt-0.5 h-4 w-4" />
+                      <span>250 GB storage</span>
                     </li>
                   </ul>
                 </CardContent>
                 <CardFooter>
-                  <Button className="w-full" onClick={() => handleSubscribe(plan.price_id)}>
+                  <Button className="w-full" onClick={() => handleSubscribe(plusPlan.price_id)}>
+                    Upgrade to Plus
+                  </Button>
+                </CardFooter>
+              </Card>
+            )}
+            {proPlan && (
+              <Card>
+                <CardHeader>
+                  <div className="flex items-center justify-between">
+                    <CardTitle>{proPlan.name}</CardTitle>
+                  </div>
+                  <CardDescription>For big creators</CardDescription>
+                  <div className="mt-1">
+                    {proPlan.price && <span className="text-3xl font-bold">${proPlan.price / 100}</span>}
+                    <span className="text-sm text-muted-foreground">/month</span>
+                  </div>
+                </CardHeader>
+                <CardContent>
+                  <ul className="space-y-2 text-sm">
+                    <li className="flex items-start gap-2">
+                      <Check className="mt-0.5 h-4 w-4 text-green-500" />
+                      <span>Access to your pledges content</span>
+                    </li>
+                    <li className="flex items-start gap-2">
+                      <Check className="mt-0.5 h-4 w-4 text-green-500" />
+                      <span>Creator mode</span>
+                    </li>
+                    <li className="flex items-start gap-2">
+                      <Check className="mt-0.5 h-4 w-4 text-green-500" />
+                      <span>
+                        Pledge views <span className="text-muted-foreground">(Creator)</span>
+                      </span>
+                    </li>
+                    <li className="flex items-start gap-2">
+                      <Check className="mt-0.5 h-4 w-4 text-green-500" />
+                      <span>
+                        Analytics <span className="text-muted-foreground">(Creator)</span>
+                      </span>
+                    </li>
+                    <li className="flex items-start gap-2">
+                      <Check className="mt-0.5 h-4 w-4 text-green-500" />
+                      <span>Royalty rewards</span>
+                    </li>
+                    <li className="flex items-start gap-2">
+                      <Check className="mt-0.5 h-4 w-4 text-green-500" />
+                      <span>
+                        Messages <span className="text-muted-foreground">(Coming soon)</span>
+                      </span>
+                    </li>
+                    <li className="flex items-start gap-2">
+                      <Check className="mt-0.5 h-4 w-4 text-green-500" />
+                      <span>
+                        Item versioning <span className="text-muted-foreground">(Coming soon)</span>
+                      </span>
+                    </li>
+                    <li className="flex items-start gap-2">
+                      <Infinity className="mt-0.5 h-4 w-4" />
+                      <span>Unlimited items</span>
+                    </li>
+                    <li className="flex items-start gap-2">
+                      <Infinity className="mt-0.5 h-4 w-4" />
+                      <span>Unlimited image size</span>
+                    </li>
+                    <li className="flex items-start gap-2">
+                      <File className="mt-0.5 h-4 w-4 text-green-500" />
+                      <span>5 GB file upload size</span>
+                    </li>
+                    <li className="flex items-start gap-2">
+                      <File className="mt-0.5 h-4 w-4 text-green-500" />
+                      <span>5 TB storage</span>
+                    </li>
+                  </ul>
+                </CardContent>
+                <CardFooter>
+                  <Button className="w-full" onClick={() => handleSubscribe(proPlan.price_id)}>
                     Upgrade to Pro
                   </Button>
                 </CardFooter>
               </Card>
-            ))}
+            )}
           </div>
 
           {/* Testimonial */}
@@ -148,13 +290,6 @@ export function SubscriptionDialog() {
           <div className="text-sm">
             <h3 className="mb-2 font-medium text-foreground">Subscription FAQs</h3>
             <div className="space-y-4">
-              <div>
-                <h4 className="font-medium">What&apos;s included in the Pro Creator plan?</h4>
-                <p className="text-muted-foreground">
-                  The Pro Creator plan includes all the tools you need to create, publish, and deliver your content. You&apos;ll get access to analytics, pledge list and filtering, royalty rewards,
-                  and the ability to communicate with your audience.
-                </p>
-              </div>
               <div>
                 <h4 className="font-medium">Can I cancel my subscription anytime?</h4>
                 <p className="text-muted-foreground">Yes, you can cancel your subscription at any time. Your benefits will continue until the end of your current billing period.</p>

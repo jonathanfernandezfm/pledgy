@@ -10,7 +10,7 @@ import ItemInfoForm from "@/components/forms/item-info-form";
 import { StatusBadge } from "@/components/status-badge";
 import { Button } from "@/components/ui/button";
 import { Form } from "@/components/ui/form";
-import { getMaxFileSize } from "@/lib/utils";
+import { getMaxFileSizeFiles, getMaxFileSizeImages } from "@/lib/utils";
 import { useBilling } from "@/providers/billing-provider";
 import { CreateItemSchema, months } from "@/schemas/CreateItemSchema";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -64,7 +64,9 @@ export default function CreateItemForm({ item }: CreateItemFormProps) {
     }
   }, [item]);
 
-  const maxFileSize = getMaxFileSize(product?.name);
+  console.log(product?.name);
+  const maxFileSizeFiles = getMaxFileSizeFiles(product?.name);
+  const maxFileSizeImages = getMaxFileSizeImages(product?.name);
 
   async function onSubmit(values: z.infer<typeof CreateItemSchema>) {
     startTransition(async () => {
@@ -165,8 +167,8 @@ export default function CreateItemForm({ item }: CreateItemFormProps) {
         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4" id="create-item-form">
           <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
             <div className="space-y-6">
-              <ImageUploader images={images} setImages={setImages} form={form} itemId={item?.id} maxFileSize={maxFileSize} />
-              <FileUploader files={files} setFiles={setFiles} form={form} itemId={item?.id} maxFileSize={maxFileSize} />
+              <ImageUploader images={images} setImages={setImages} form={form} itemId={item?.id} maxFileSize={maxFileSizeImages} />
+              <FileUploader files={files} setFiles={setFiles} form={form} itemId={item?.id} maxFileSize={maxFileSizeFiles} />
             </div>
             <ItemInfoForm form={form} />
           </div>

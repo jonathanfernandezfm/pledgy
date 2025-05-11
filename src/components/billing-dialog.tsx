@@ -52,7 +52,6 @@ export function BillingDialog() {
 
   if (!subscription || !invoices) return;
 
-  console.log(progressValue);
   return (
     <Dialog open={isOpen} onOpenChange={closeDialog}>
       <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-[700px]">

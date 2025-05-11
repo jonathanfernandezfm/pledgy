@@ -6,9 +6,11 @@ import { createContext, useContext, useEffect, useState } from "react";
 import type Stripe from "stripe";
 
 type BillingContextType = {
+  loading: boolean;
   subscription: Stripe.Subscription | null;
   invoices: Stripe.Invoice[] | null;
   product: Stripe.Product | null;
+  storage: { size: number; fileCount: number; imageCount: number } | null;
   subscriptionsDialog: {
     isOpen: boolean;
     openDialog: () => void;
@@ -27,6 +29,7 @@ export function BillingProvider({ children }: { children: React.ReactNode }) {
   const [subscription, setSubscription] = useState<Stripe.Subscription | null>(null);
   const [invoices, setInvoices] = useState<Stripe.Invoice[] | null>(null);
   const [product, setProduct] = useState<Stripe.Product | null>(null);
+  const [storage, setStorage] = useState<{ size: number; fileCount: number; imageCount: number } | null>(null);
   const [loading, setLoading] = useState(false);
   const [subscriptionsIsOpen, setSubscriptionsIsOpen] = useState(false);
   const [billingIsOpen, setBillingIsOpen] = useState(false);
@@ -49,10 +52,15 @@ export function BillingProvider({ children }: { children: React.ReactNode }) {
       method: "GET",
     });
 
-    const { subscription, invoices, product }: { subscription: Stripe.Subscription; invoices: Stripe.Invoice[]; product: Stripe.Product } = await response.json();
+    const { subscription, invoices, product, storage }: { subscription: Stripe.Subscription; invoices: Stripe.Invoice[]; product: Stripe.Product; storage: any } = await response.json();
 
     setSubscription(subscription);
     setInvoices(invoices);
+    setStorage({
+      fileCount: storage?.fileCount,
+      imageCount: storage?.imageCount,
+      size: storage?.size,
+    });
     setProduct(product);
     setLoading(false);
   }
@@ -60,9 +68,11 @@ export function BillingProvider({ children }: { children: React.ReactNode }) {
   return (
     <BillingContext.Provider
       value={{
+        loading,
         subscription,
         invoices,
         product,
+        storage,
         subscriptionsDialog: {
           isOpen: subscriptionsIsOpen,
           openDialog: openSubscriptionsDialog,

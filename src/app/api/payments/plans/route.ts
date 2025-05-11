@@ -12,14 +12,19 @@ export async function GET() {
       type: "recurring",
     });
 
-    const plans = prices.data.map((price) => ({
-      id: price.id,
-      name: (price.product as Stripe.Product).name,
-      description: (price.product as Stripe.Product).description,
-      price: price.unit_amount,
-      interval: price.recurring?.interval,
-      price_id: price.id,
-    }));
+    const plans = prices.data
+      .map((price) => ({
+        id: price.id,
+        name: (price.product as Stripe.Product).name,
+        description: (price.product as Stripe.Product).description,
+        price: price.unit_amount,
+        interval: price.recurring?.interval,
+        price_id: price.id,
+      }))
+      .filter((plan) => plan.name.includes("Pledgy"))
+      .sort((a, b) => {
+        return (a.price ?? 0) - (b.price ?? 0);
+      });
 
     return NextResponse.json(plans);
   } catch (error) {

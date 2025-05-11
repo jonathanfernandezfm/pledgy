@@ -1,8 +1,7 @@
+import { Logo } from "@/components/logo";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
-import LogoDark from "@/public/logo_dark.svg";
 import { FileQuestion, Home } from "lucide-react";
-import Image from "next/image";
 import Link from "next/link";
 
 export default async function NotFound() {
@@ -12,7 +11,7 @@ export default async function NotFound() {
         <Card className="w-full max-w-md shadow-lg">
           <CardHeader className="space-y-1 text-center">
             <div className="mb-4 flex justify-center">
-              <Image src={LogoDark} alt="Logo" width={180} height={40} className="h-10 w-auto" />
+              <Logo width={180} height={40} className="h-10" />
             </div>
             <CardTitle className="text-2xl">Not Found</CardTitle>
             <CardDescription>The resources does not exist</CardDescription>

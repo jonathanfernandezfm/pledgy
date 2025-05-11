@@ -1,12 +1,15 @@
 "use client";
 
-import { BadgeCheck, Bell, ChevronsUpDown, CreditCard, Crown, LogOut, Sparkles, SquareArrowOutUpRight, SquareUserRound, UserRound } from "lucide-react";
+import { BadgeCheck, Bell, ChevronsUpDown, CreditCard, Crown, Info, Loader2, LogOut, Sparkles, SquareArrowOutUpRight, SquareUserRound, UserRound } from "lucide-react";
 
 import { ModeToggle } from "@/components/theme-button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { Progress } from "@/components/ui/progress";
 import { SidebarMenu, SidebarMenuButton, SidebarMenuItem, useSidebar } from "@/components/ui/sidebar";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { cn, formatFileSize, getMaxStorageSize } from "@/lib/utils";
 import { useBilling } from "@/providers/billing-provider";
 import { usePatreon } from "@/providers/user-provider";
 import { useSession } from "next-auth/react";
@@ -17,7 +20,10 @@ import { useMemo } from "react";
 export function NavUser({ onLogout }: { onLogout: () => void }) {
   const { isMobile } = useSidebar();
   const {
+    loading,
     subscription,
+    product,
+    storage,
     subscriptionsDialog: { openDialog: openSubscriptionsDialog },
     billingDialog: { openDialog: openBillingDialog },
   } = useBilling();
@@ -67,31 +73,80 @@ export function NavUser({ onLogout }: { onLogout: () => void }) {
               </Link>
             </DropdownMenuLabel>
             <DropdownMenuSeparator />
-            <DropdownMenuGroup>
+
+            {!loading && (
+              <>
+                <div className="px-2 py-2">
+                  <div className="mb-1 flex items-center justify-between text-xs">
+                    <span className="font-medium text-muted-foreground">Storage</span>
+                    <span>
+                      {formatFileSize(storage?.size ?? 0)} / <span className={cn(subscription?.status === "active" && "text-amber-500")}>{formatFileSize(getMaxStorageSize(product?.name))}</span>
+                    </span>
+                  </div>
+                  <Progress
+                    value={Math.min((storage?.size ?? 0) / getMaxStorageSize(product?.name), 100)}
+                    className={
+                      (storage?.size ?? 0) / getMaxStorageSize(product?.name) > 0.9
+                        ? "bg-red-200 [&>div]:bg-red-500"
+                        : (storage?.size ?? 0) / getMaxStorageSize(product?.name) > 0.8
+                          ? "bg-orange-200 [&>div]:bg-orange-500"
+                          : undefined
+                    }
+                  />
+                </div>
+                <DropdownMenuSeparator />
+              </>
+            )}
+
+            <DropdownMenuGroup className="relative">
               <DropdownMenuItem asChild className="cursor-pointer" disabled={!session?.user.creatorCampaignId}>
                 <Link href={isCreator ? "/home" : "/creator/items"}>
                   {isCreator ? <UserRound /> : <SquareUserRound />}
-                  {isCreator ? "User Mode" : "Creator Mode"}
+                  {isCreator ? "User Mode" : <>Creator Mode </>}
                 </Link>
               </DropdownMenuItem>
+              {!session?.user.creatorCampaignId && (
+                <Tooltip>
+                  <TooltipTrigger asChild className="absolute left-[128px] top-[calc(50%+1px)] -translate-y-1/2 text-muted-foreground">
+                    <Info className="w-[16px]" />
+                  </TooltipTrigger>
+                  <TooltipContent>
+                    <p className="text-center">
+                      You are not a creator. <br />
+                      Visit Patreon and activate your creator account
+                    </p>
+                  </TooltipContent>
+                </Tooltip>
+              )}
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
             <DropdownMenuGroup>
-              {subscription?.status === "active" ? (
-                <DropdownMenuItem className="pointer-events-none text-amber-500">
-                  <Crown />
-                  Subscription: Pro
+              {loading && (
+                <DropdownMenuItem className="pointer-events-none">
+                  <Loader2 className="mr-1 h-4 w-4 animate-spin" />
+                  Loading
                 </DropdownMenuItem>
-              ) : (
-                <DropdownMenuItem
-                  onClick={() => {
-                    if (subscription?.status === "active") return;
-                    openSubscriptionsDialog();
-                  }}
-                >
-                  <Sparkles />
-                  Upgrade to Pro
-                </DropdownMenuItem>
+              )}
+              {!loading && (
+                <>
+                  {subscription?.status === "active" ? (
+                    <DropdownMenuItem className="pointer-events-none text-amber-500">
+                      <Crown />
+                      Subscription: {product?.name}
+                    </DropdownMenuItem>
+                  ) : (
+                    <DropdownMenuItem
+                      onClick={() => {
+                        if (subscription?.status === "active") return;
+                        openSubscriptionsDialog();
+                      }}
+                      className="cursor-pointer"
+                    >
+                      <Sparkles />
+                      Upgrade to Pro
+                    </DropdownMenuItem>
+                  )}
+                </>
               )}
             </DropdownMenuGroup>
             <DropdownMenuSeparator />

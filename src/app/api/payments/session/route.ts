@@ -27,7 +27,7 @@ export async function POST(request: NextRequest) {
       });
     }
 
-    return NextResponse.json({ session });
+    return NextResponse.json({ session, product });
   } catch (error: any) {
     return NextResponse.json({ error: error.message }, { status: 400 });
   }

@@ -63,9 +63,31 @@ export async function getPresignedDownloadUrls(keys: string[]) {
   return (await res.json()) as { key: string; url: string }[];
 }
 
-export function getMaxFileSize(planName: string | undefined) {
+export function getMaxFileSizeFiles(planName: string | undefined) {
   if (!planName) return 1_073_741_824; // Free: 1GB
-  if (planName.includes("pro")) return 5_368_709_120; // Pro: 5GB
-  if (planName.includes("plus")) return 3_221_225_472; // Plus: 3GB
+  if (planName.includes("Plus")) return 3_221_225_472; // Plus: 3GB
+  if (planName.includes("Pro")) return 5_368_709_120; // Pro: 5GB
   return 1_073_741_824; // Default to Free: 1GB
 }
+
+export function getMaxFileSizeImages(planName: string | undefined) {
+  if (!planName) return 10_485_760; // Free: 10MB
+  if (planName.includes("Plus")) return 20_971_520; // Plus: 20MB
+  if (planName.includes("Pro")) return -1; // Pro: Unlimited
+  return 10_485_760; // Default to Free: 10MB
+}
+
+export function getMaxStorageSize(planName: string | undefined) {
+  if (!planName) return 53_687_091_200; // Free: 50GB
+  if (planName.includes("Plus")) return 268_435_456_000; // Plus: 250GB
+  if (planName.includes("Pro")) return 5_497_558_138_880; // Pro: 5TB
+  return 53_687_091_200; // Default to Free: 50GB
+}
+
+export const formatFileSize = (bytes: number) => {
+  if (bytes < 1024) return bytes + " B";
+  else if (bytes < 1048576) return (bytes / 1024).toFixed(1) + " KB";
+  else if (bytes < 1073741824) return (bytes / 1048576).toFixed(1) + " MB";
+  else if (bytes < 1099511627776) return (bytes / 1073741824).toFixed(1) + " GB";
+  else return (bytes / 1099511627776).toFixed(1) + " TB";
+};

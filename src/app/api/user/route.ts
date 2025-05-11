@@ -1,6 +1,7 @@
 import { env } from "@/env";
 import { auth } from "@/server/auth";
 import { db } from "@/server/db";
+import logger from "@/server/logger";
 import { NextResponse } from "next/server";
 import Stripe from "stripe";
 
@@ -15,6 +16,7 @@ export async function GET() {
 
   const user = await db.user.findUnique({
     where: { id: session?.user.id },
+    include: { storage: true },
   });
 
   if (!user) {
@@ -28,8 +30,9 @@ export async function GET() {
       limit: 5,
     });
     const product = await stripe.products.retrieve(subscription.items.data[0]?.price.product as string);
-    return NextResponse.json({ subscription, invoices: invoices.data, product });
+    return NextResponse.json({ subscription, invoices: invoices.data, product, storage: user.storage });
   } catch (error: any) {
+    logger.error(error);
     return NextResponse.json({});
   }
 }

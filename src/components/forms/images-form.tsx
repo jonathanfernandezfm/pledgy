@@ -187,10 +187,12 @@ export default function ImageUploader({ images, setImages, form, itemId, maxFile
   const onDrop = useCallback(
     (acceptedFiles: File[]) => {
       setError(null);
-      const tooLarge = acceptedFiles.find((file) => maxFileSize && file.size > maxFileSize);
-      if (tooLarge) {
-        setError(`Your subscription does not allow bigger files than ${(maxFileSize! / (1024 * 1024 * 1024)).toFixed(1)} GB. '${tooLarge.name}' is too large.`);
-        return;
+      if (maxFileSize !== -1) {
+        const tooLarge = acceptedFiles.find((file) => maxFileSize && file.size > maxFileSize);
+        if (tooLarge) {
+          setError(`Your subscription does not allow bigger files than ${(maxFileSize! / (1024 * 1024 * 1024)).toFixed(1)} GB. '${tooLarge.name}' is too large.`);
+          return;
+        }
       }
       if (images.some((item) => acceptedFiles.some((file) => (item as Partial<FilePrisma>).id === getFileId(file)))) return;
       setImages((prev) => [...prev, ...acceptedFiles]);
@@ -253,6 +255,7 @@ export default function ImageUploader({ images, setImages, form, itemId, maxFile
 
   const itemIds = images.map((item) => (item instanceof File ? getFileId(item) : item.id!));
 
+  console.log(maxFileSize);
   return (
     <div>
       <h3 className="mb-2 text-sm font-medium">Images</h3>
@@ -268,7 +271,7 @@ export default function ImageUploader({ images, setImages, form, itemId, maxFile
           <div className="flex flex-col items-center gap-1">
             <Upload className="mb-2 h-8 w-8 text-muted-foreground" />
             <p className="text-sm font-medium">Drag & drop images here, or click to select files</p>
-            <p className="text-xs text-muted-foreground">Supports: JPG, PNG, GIF (Max {maxFileSize ? (maxFileSize / (1024 * 1024 * 1024)).toFixed(1) : 5} GB each)</p>
+            <p className="text-xs text-muted-foreground">Supports: JPG, PNG, GIF {maxFileSize !== -1 && <>(Max {maxFileSize && (maxFileSize / (1024 * 1024 * 1024)).toFixed(1)} GB each)</>}</p>
             {error && <span className="mt-1 text-xs text-red-500">{error}</span>}
           </div>
         </div>

@@ -53,6 +53,7 @@ model User {
     items                 Item[]
     files                 File[]
     feedbacks             Feedback[]
+    storage               Storage?
 
     @@index([id])
 }
@@ -63,6 +64,18 @@ model VerificationToken {
     expires    DateTime
 
     @@unique([identifier, token])
+}
+
+model Storage {
+    id        String  @id @default(cuid())
+    size      Int
+    fileCount Int
+    imageCount Int
+
+    user      User?   @relation(fields: [userId], references: [id], onDelete: Cascade)
+    userId    String? @unique
+
+    @@index([id])
 }
 
 model Item {

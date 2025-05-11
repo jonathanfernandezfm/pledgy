@@ -21,7 +21,21 @@ export const removeFilesFromItem = async (files: File[]) => {
 };
 
 export const linkFilesToItem = async (itemId: string, fileKeys: string[]) => {
-  console.log(fileKeys, itemId);
+  const files = await db.file.findMany({
+    where: {
+      key: {
+        in: fileKeys,
+      },
+    },
+  });
+
+  const size = files.reduce((acc, item) => acc + item.size, 0);
+  const imageCount = files.reduce((acc, item) => acc + (item.type === "image" ? 1 : 0), 0);
+  const fileCount = files.reduce((acc, item) => acc + (item.type === "file" ? 1 : 0), 0);
+
+  const userId = files.at(0)?.userId;
+  if (userId) await addToStorage(userId, size, fileCount, imageCount);
+
   for (const key of fileKeys) {
     try {
       await db.file.updateMany({
@@ -52,4 +66,33 @@ export async function reorderItemImages(itemId: string, imageKeysInOrder: string
   });
 
   await db.$transaction(operations);
+}
+
+async function addToStorage(userId: string, size: number, fileCount: number, imageCount: number) {
+  const storage = await db.storage.findFirst({
+    where: {
+      userId: userId,
+    },
+  });
+
+  await db.storage.upsert({
+    create: {
+      user: {
+        connect: {
+          id: userId,
+        },
+      },
+      size: size,
+      fileCount: fileCount,
+      imageCount: imageCount,
+    },
+    where: {
+      userId: userId,
+    },
+    update: {
+      size: (storage?.size ?? 0) + size,
+      fileCount: (storage?.fileCount ?? 0) + fileCount,
+      imageCount: (storage?.imageCount ?? 0) + imageCount,
+    },
+  });
 }

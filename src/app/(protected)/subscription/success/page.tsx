@@ -13,6 +13,7 @@ import type Stripe from "stripe";
 
 export default function SubscriptionSuccessPage() {
   const [status, setStatus] = useState("loading");
+  const [product, setProduct] = useState<Stripe.Product | null>(null);
   const searchParams = useSearchParams();
   const sessionId = searchParams.get("session_id");
 
@@ -31,7 +32,7 @@ export default function SubscriptionSuccessPage() {
       body: JSON.stringify({ sessionId }),
     });
 
-    const { session, error }: { session: Stripe.Checkout.Session; error: any } = await response.json();
+    const { session, product, error }: { session: Stripe.Checkout.Session; product: Stripe.Product; error: any } = await response.json();
 
     if (error) {
       setStatus("failed");
@@ -47,6 +48,7 @@ export default function SubscriptionSuccessPage() {
     console.log(session);
 
     setStatus(session.status!);
+    setProduct(product);
   }
 
   useEffect(() => {
@@ -99,8 +101,10 @@ export default function SubscriptionSuccessPage() {
         <div className="mb-6 inline-flex h-20 w-20 items-center justify-center rounded-full bg-green-500/10">
           <CheckCircle className="h-10 w-10 text-green-500" />
         </div>
-        <h1 className="mb-2 text-4xl font-bold">Welcome to Pro!</h1>
-        <p className="mx-auto max-w-md text-lg text-muted-foreground">Your subscription has been successfully activated. You now have access to all Pro features!</p>
+        <h1 className="mb-2 text-4xl font-bold">Welcome to {product?.name}!</h1>
+        <p className="mx-auto max-w-md text-lg text-muted-foreground">
+          Your subscription has been successfully activated. You now have access to all {product?.name.includes("Pro") ? "Pro" : "Plus"} features!
+        </p>
       </motion.div>
 
       <motion.div initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.5, delay: 0.2 }} className="mb-8 w-full max-w-3xl">
@@ -110,26 +114,51 @@ export default function SubscriptionSuccessPage() {
               <div className="flex-1 space-y-4">
                 <div className="flex items-center gap-2">
                   <Crown className="h-5 w-5 text-purple-500" />
-                  <h2 className="text-xl font-semibold">Pro Creator Benefits</h2>
+                  <h2 className="text-xl font-semibold">{product?.name.includes("Pro") ? "Pro" : "Plus"} Creator Benefits</h2>
                 </div>
-                <ul className="space-y-3">
-                  <li className="flex items-start gap-2">
-                    <Sparkles className="mt-0.5 h-5 w-5 flex-shrink-0 text-purple-500" />
-                    <span>Create and publish unlimited content</span>
-                  </li>
-                  <li className="flex items-start gap-2">
-                    <Sparkles className="mt-0.5 h-5 w-5 flex-shrink-0 text-purple-500" />
-                    <span>Accept payments and subscriptions from your audience</span>
-                  </li>
-                  <li className="flex items-start gap-2">
-                    <Sparkles className="mt-0.5 h-5 w-5 flex-shrink-0 text-purple-500" />
-                    <span>Access detailed analytics and audience insights</span>
-                  </li>
-                  <li className="flex items-start gap-2">
-                    <Sparkles className="mt-0.5 h-5 w-5 flex-shrink-0 text-purple-500" />
-                    <span>Priority support and early access to new features</span>
-                  </li>
-                </ul>
+                {product?.name.includes("Pro") ? (
+                  <ul className="space-y-3">
+                    <li className="flex items-start gap-2">
+                      <Sparkles className="mt-0.5 h-5 w-5 flex-shrink-0 text-purple-500" />
+                      <span>Create and publish unlimited content</span>
+                    </li>
+                    <li className="flex items-start gap-2">
+                      <Sparkles className="mt-0.5 h-5 w-5 flex-shrink-0 text-purple-500" />
+                      <span>No image size limits</span>
+                    </li>
+                    <li className="flex items-start gap-2">
+                      <Sparkles className="mt-0.5 h-5 w-5 flex-shrink-0 text-purple-500" />
+                      <span>Access detailed analytics, loyalty rewards, messages and more</span>
+                    </li>
+                    <li className="flex items-start gap-2">
+                      <Sparkles className="mt-0.5 h-5 w-5 flex-shrink-0 text-purple-500" />
+                      <span>Huge storage</span>
+                    </li>
+                    <li className="flex items-start gap-2">
+                      <Sparkles className="mt-0.5 h-5 w-5 flex-shrink-0 text-purple-500" />
+                      <span>Priority support and early access to upcoming features</span>
+                    </li>
+                  </ul>
+                ) : (
+                  <ul className="space-y-3">
+                    <li className="flex items-start gap-2">
+                      <Sparkles className="mt-0.5 h-5 w-5 flex-shrink-0 text-purple-500" />
+                      <span>Create and publish more content</span>
+                    </li>
+                    <li className="flex items-start gap-2">
+                      <Sparkles className="mt-0.5 h-5 w-5 flex-shrink-0 text-purple-500" />
+                      <span>Access detailed analytics and loyalty rewards</span>
+                    </li>
+                    <li className="flex items-start gap-2">
+                      <Sparkles className="mt-0.5 h-5 w-5 flex-shrink-0 text-purple-500" />
+                      <span>Increased storage and file upload limits</span>
+                    </li>
+                    <li className="flex items-start gap-2">
+                      <Sparkles className="mt-0.5 h-5 w-5 flex-shrink-0 text-purple-500" />
+                      <span>Priority support and access to new features included in the plan</span>
+                    </li>
+                  </ul>
+                )}
               </div>
 
               <div className="flex-1 space-y-4">
