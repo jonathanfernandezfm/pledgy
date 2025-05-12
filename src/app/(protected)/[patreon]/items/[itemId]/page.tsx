@@ -86,9 +86,5 @@ export default async function ItemPage({ params }: { params: Promise<{ itemId: s
     redirect(`/${patreon}`);
   }
 
-  return (
-    <div className="pt-0 sm:p-6">
-      <div className="mt-6">{item && <ItemDetails item={item} />}</div>
-    </div>
-  );
+  return <div className="mt-2">{item && <ItemDetails item={item} />}</div>;
 }

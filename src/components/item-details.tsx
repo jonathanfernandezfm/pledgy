@@ -111,7 +111,7 @@ export function ItemDetails({ item }: ItemDetailsProps) {
   return (
     <div className="space-y-8">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+        <div className="flex flex-wrap gap-2 sm:flex-row sm:items-center">
           <div className="flex items-center gap-2">
             <Button variant="secondary" onClick={() => router.back()} size="icon">
               <ChevronLeft />
