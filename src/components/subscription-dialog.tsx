@@ -3,14 +3,11 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { env } from "@/env";
+import getStripe from "@/lib/stripe";
 import { useBilling } from "@/providers/billing-provider";
 import { type StripePlan } from "@/schemas/Stripe";
-import { loadStripe } from "@stripe/stripe-js";
 import { Check, Crown, File, FileLock, Infinity, X } from "lucide-react";
 import { useEffect, useState } from "react";
-
-const stripePromise = loadStripe(env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY);
 
 export function SubscriptionDialog() {
   const [plans, setPlans] = useState<StripePlan[]>([]);
@@ -26,7 +23,7 @@ export function SubscriptionDialog() {
 
   const handleSubscribe = async (priceId?: string) => {
     if (!priceId) return;
-    const stripe = await stripePromise;
+    const stripe = await getStripe();
     const { sessionId } = await fetch("/api/payments/checkout", {
       method: "POST",
       headers: {

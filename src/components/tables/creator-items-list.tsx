@@ -194,7 +194,7 @@ export function CreatorItemsList({ items }: CreatorItemsListProps) {
                   <Upload className="mr-2 h-4 w-4" />
                   Publish
                 </Button>
-                <Button variant="destructive" size="sm" onClick={() => handleDelete()}>
+                <Button variant="destructive" className="text-red-600" size="sm" onClick={() => handleDelete()}>
                   <Trash2 className="mr-2 h-4 w-4" />
                   Delete
                 </Button>
@@ -407,13 +407,9 @@ export function CreatorItemsList({ items }: CreatorItemsListProps) {
                                 </>
                               )}
                             </DropdownMenuItem>
-                            {/* <DropdownMenuItem>
-                              <Plus className="mr-2 h-4 w-4" />
-                              Duplicate
-                            </DropdownMenuItem> */}
                             <DropdownMenuSeparator />
                             <DropdownMenuItem
-                              className="text-destructive"
+                              className="text-red-600"
                               onClick={(e) => {
                                 e.stopPropagation();
                                 handleDelete(item.id);

@@ -10,6 +10,7 @@ import ItemInfoForm from "@/components/forms/item-info-form";
 import { StatusBadge } from "@/components/status-badge";
 import { Button } from "@/components/ui/button";
 import { Form } from "@/components/ui/form";
+import { useToast } from "@/hooks/use-toast";
 import { getMaxFileSizeFiles, getMaxFileSizeImages } from "@/lib/utils";
 import { useBilling } from "@/providers/billing-provider";
 import { CreateItemSchema, months } from "@/schemas/CreateItemSchema";
@@ -32,6 +33,7 @@ export interface CreateItemFormProps {
 export default function CreateItemForm({ item }: CreateItemFormProps) {
   const { data: session } = useSession();
   const { product } = useBilling();
+  const { toast } = useToast();
   const [isPending, startTransition] = useTransition();
   const [isPendingPublish, startTransitionPublish] = useTransition();
   const [images, setImages] = useState<(File | Partial<FilePrisma>)[]>([]);
@@ -77,7 +79,13 @@ export default function CreateItemForm({ item }: CreateItemFormProps) {
         else form.reset();
       }
 
-      redirect("/creator/items");
+      if (!result.success && result.errors) {
+        toast({
+          title: "Error",
+          description: "Storage exceeded. Update your subscription or remove files.",
+          variant: "destructive",
+        });
+      }
     });
   }
 

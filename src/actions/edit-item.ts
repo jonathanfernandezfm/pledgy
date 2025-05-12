@@ -21,6 +21,19 @@ export default async function editItem(id: string, values: z.infer<typeof Create
     };
   }
 
+  const user = await db.user.findUnique({
+    where: {
+      id: session.user.id,
+    },
+  });
+
+  if (!user) {
+    return {
+      errors: [{ message: "User not found." }],
+      success: false,
+    };
+  }
+
   // Find the item
   const item = await db.item.findUnique({
     where: {
@@ -54,8 +67,16 @@ export default async function editItem(id: string, values: z.infer<typeof Create
   await removeFilesFromItem(filesToRemove);
 
   // Link files
-  const filesToAdd = Array.from(keysToKeep).filter((key) => !item.files.some((file) => file.key === key));
-  await linkFilesToItem(item.id, filesToAdd);
+  try {
+    const filesToAdd = Array.from(keysToKeep).filter((key) => !item.files.some((file) => file.key === key));
+    await linkFilesToItem(user, item.id, filesToAdd);
+  } catch (error: any) {
+    logger.error(`Failed to link files to item ${item.id}: ${error}`);
+    return {
+      errors: [{ message: "Storage exceeded." }],
+      success: false,
+    };
+  }
 
   // Update the item
   const newItem = await db.item.update({

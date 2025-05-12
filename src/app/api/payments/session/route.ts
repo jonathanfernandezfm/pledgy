@@ -1,10 +1,8 @@
-import { env } from "@/env";
 import { auth } from "@/server/auth";
 import { db } from "@/server/db";
+import { posthog } from "@/server/posthog";
+import { stripe } from "@/server/stripe";
 import { type NextRequest, NextResponse } from "next/server";
-import Stripe from "stripe";
-
-const stripe = new Stripe(env.STRIPE_SECRET_KEY);
 
 export async function POST(request: NextRequest) {
   const { sessionId } = await request.json();
@@ -16,6 +14,14 @@ export async function POST(request: NextRequest) {
     const product = await stripe.products.retrieve(subscription.items.data[0]?.price.product as string);
 
     if (session.payment_status === "paid") {
+      posthog.capture({
+        distinctId: authSession?.user.id ?? "unknown",
+        event: "upgraded_subscription",
+        properties: {
+          plan: product?.name,
+        },
+      });
+
       await db.user.update({
         where: { id: authSession?.user.id },
         data: {

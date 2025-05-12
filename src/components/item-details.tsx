@@ -15,16 +15,20 @@ import { useDownloadQueue } from "@/providers/download-queue-provider";
 import { usePatreon } from "@/providers/user-provider";
 import { months } from "@/schemas/CreateItemSchema";
 import { type File, type Item } from "@prisma/client";
+import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
+import { usePostHog } from "posthog-js/react";
 
 interface ItemDetailsProps {
   item: Item & { files: File[] };
 }
 
 export function ItemDetails({ item }: ItemDetailsProps) {
+  const { data: session } = useSession();
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const router = useRouter();
   const { user } = usePatreon();
+  const posthog = usePostHog();
   const { addDownloads } = useDownloadQueue();
 
   const tier = useMemo(() => {
@@ -61,12 +65,26 @@ export function ItemDetails({ item }: ItemDetailsProps) {
   };
 
   const handleDownloadAllImages = async () => {
+    posthog.capture("download_all_images", {
+      distinctId: session?.user.id,
+      plan: item.id,
+      campaign: item.campaign,
+      timestamp: new Date().toISOString(),
+    });
+
     const param = encodeURIComponent(JSON.stringify(item.files.filter((f) => f.type === "image").map((f) => f.key)));
     const url = `/api/images/all?keys=${param}&name=${item.title}-images.zip`;
     window.location.href = url;
   };
 
   const handleDownloadAllFiles = async () => {
+    posthog.capture("download_all_files", {
+      distinctId: session?.user.id,
+      plan: item.id,
+      campaign: item.campaign,
+      timestamp: new Date().toISOString(),
+    });
+
     const files = item.files.filter((i) => i.type === "file");
     if (!files.length) return;
     addDownloads(
@@ -76,6 +94,18 @@ export function ItemDetails({ item }: ItemDetailsProps) {
         size: file.size,
       })),
     );
+  };
+
+  const trackClick = (file: File) => {
+    posthog.capture("download_file", {
+      distinctId: session?.user.id,
+      fileId: file.id,
+      fileName: file.name,
+      fileKey: file.key,
+      plan: item.id,
+      campaign: item.campaign,
+      timestamp: new Date().toISOString(),
+    });
   };
 
   return (
@@ -289,7 +319,7 @@ export function ItemDetails({ item }: ItemDetailsProps) {
                         </div>
                       </div>
                       <Button variant="ghost" size="icon" asChild>
-                        <a href={getFilesLink(file.url)} download={file.name}>
+                        <a href={getFilesLink(file.url)} download={file.name} onClick={() => trackClick(file)}>
                           <Download className="h-4 w-4" />
                           <span className="sr-only">Download {file.name}</span>
                         </a>

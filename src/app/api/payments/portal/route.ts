@@ -1,10 +1,7 @@
-import { env } from "@/env";
 import { auth } from "@/server/auth";
 import { db } from "@/server/db";
+import { stripe } from "@/server/stripe";
 import { type NextRequest, NextResponse } from "next/server";
-import Stripe from "stripe";
-
-const stripe = new Stripe(env.STRIPE_SECRET_KEY);
 
 export async function POST(request: NextRequest) {
   try {

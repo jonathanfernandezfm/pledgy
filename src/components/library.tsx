@@ -10,10 +10,12 @@ import { getImagesLink } from "@/lib/utils";
 import { useDownloadQueue } from "@/providers/download-queue-provider";
 import { months } from "@/schemas/CreateItemSchema";
 import { type File, type Item } from "@prisma/client";
-import { ChevronLeft, ChevronRight, DownloadIcon, Eye, FileText, Filter, Gift, ImageIcon, MoreHorizontal, Search, SlidersHorizontal } from "lucide-react";
+import { ChevronLeft, ChevronRight, DownloadIcon, Eye, FileText, Gift, ImageIcon, MoreHorizontal, Search } from "lucide-react";
+import { useSession } from "next-auth/react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { usePostHog } from "posthog-js/react";
 import { useState } from "react";
 
 interface ImageCarouselProps {
@@ -80,10 +82,12 @@ function ImageCarousel({ images }: ImageCarouselProps) {
 }
 
 export function Library({ items, royalties }: LibraryProps) {
+  const { data: session } = useSession();
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedItem, setSelectedItem] = useState<string | null>(null);
   const pathname = usePathname();
   const { addDownloads } = useDownloadQueue();
+  const posthog = usePostHog();
 
   const filteredItems = items.filter(
     (item) =>
@@ -102,12 +106,26 @@ export function Library({ items, royalties }: LibraryProps) {
   );
 
   const handleDownloadAllImages = async (item: (typeof items)[0]) => {
+    posthog.capture("download_all_images", {
+      distinctId: session?.user.id,
+      plan: item.id,
+      campaign: item.campaign,
+      timestamp: new Date().toISOString(),
+    });
+
     const param = encodeURIComponent(JSON.stringify(item.files.filter((f) => f.type === "image").map((f) => f.key)));
     const url = `/api/images/all?keys=${param}&name=${item.title}-images.zip`;
     window.location.href = url;
   };
 
   const handleDownloadAllFiles = async (item: (typeof items)[0]) => {
+    posthog.capture("download_all_files", {
+      distinctId: session?.user.id,
+      plan: item.id,
+      campaign: item.campaign,
+      timestamp: new Date().toISOString(),
+    });
+
     const files = item.files.filter((i) => i.type === "file");
     if (!files.length) return;
     addDownloads(
@@ -128,14 +146,14 @@ export function Library({ items, royalties }: LibraryProps) {
             <Input type="search" placeholder="Search items..." className="pl-8" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} />
           </div>
           <div className="flex gap-2">
-            <Button variant="outline" size="sm">
+            {/* <Button variant="outline" size="sm">
               <Filter className="mr-2 h-4 w-4" />
               Filter
             </Button>
             <Button variant="outline" size="sm">
               <SlidersHorizontal className="mr-2 h-4 w-4" />
               Sort
-            </Button>
+            </Button> */}
           </div>
         </div>
       </div>

@@ -3,7 +3,7 @@
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/dialog";
 import { getFileId, useUpload, type UploadStatus } from "@/hooks/use-upload";
-import { cn } from "@/lib/utils";
+import { cn, formatFileSize } from "@/lib/utils";
 import { type CreateItemSchema } from "@/schemas/CreateItemSchema";
 import { closestCenter, DndContext, KeyboardSensor, PointerSensor, useSensor, useSensors, type DragEndEvent } from "@dnd-kit/core";
 import { arrayMove, rectSortingStrategy, SortableContext, sortableKeyboardCoordinates, useSortable } from "@dnd-kit/sortable";
@@ -59,7 +59,7 @@ function SortableFileItem({ file, id, uploadStatus, onRemove }: SortableFileItem
         <p className="truncate text-sm font-medium">{fileName}</p>
         <div className="flex items-center gap-2">
           <span className="rounded-sm bg-muted px-1.5 py-0.5 text-xs">{extension}</span>
-          <span className="text-xs text-muted-foreground">{(fileSize / 1024).toFixed(1)} KB</span>
+          <span className="text-xs text-muted-foreground">{formatFileSize(fileSize)}</span>
         </div>
       </div>
       <div className="flex items-center gap-1">
@@ -88,7 +88,7 @@ function SortableFileItem({ file, id, uploadStatus, onRemove }: SortableFileItem
                       <div className="font-medium">Type:</div>
                       <div>{file.type ?? "Unknown"}</div>
                       <div className="font-medium">Size:</div>
-                      <div>{(fileSize / 1024).toFixed(1)} KB</div>
+                      <div>{formatFileSize(fileSize)}</div>
                       <div className="font-medium">Last Modified:</div>
                       <div>{lastModified ? new Date(lastModified).toLocaleString() : ""}</div>
                     </div>
