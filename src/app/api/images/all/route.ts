@@ -14,7 +14,7 @@ export async function GET(request: NextRequest) {
 
   let imageKeys: string[];
   try {
-    imageKeys = JSON.parse(keysParam); // Expect an array of image keys
+    imageKeys = JSON.parse(keysParam);
     if (!Array.isArray(imageKeys)) throw new Error();
   } catch {
     return new Response("Invalid keys parameter", { status: 400 });
@@ -51,7 +51,7 @@ export async function GET(request: NextRequest) {
   return new Response(stream, {
     headers: {
       "Content-Type": "application/zip",
-      "Content-Disposition": `attachment; filename=${name?.replaceAll(" ", "") ?? "images.zip"}`,
+      "Content-Disposition": `attachment; filename=${encodeURIComponent(name?.replaceAll(" ", "") ?? "images.zip")}`,
     },
   });
 }
