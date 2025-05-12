@@ -96,7 +96,7 @@ export default function SubscriptionSuccessPage() {
   }
 
   return (
-    <div className="mt-[200px] flex flex-col items-center justify-center bg-gradient-to-b from-background to-background/80">
+    <div className="flex flex-col items-center justify-center bg-gradient-to-b from-background to-background/80">
       <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }} className="mb-8 text-center">
         <div className="mb-6 inline-flex h-20 w-20 items-center justify-center rounded-full bg-green-500/10">
           <CheckCircle className="h-10 w-10 text-green-500" />

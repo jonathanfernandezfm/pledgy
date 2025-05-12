@@ -24,7 +24,7 @@ export default async function ItemPage({ params }: { params: Promise<{ itemId: s
 
   let extraConditionsOR: any = [];
   if (rewardDate) {
-    const rewardMonthIndex = months.indexOf(rewardDate.month.toLowerCase() as (typeof months)[number]);
+    const rewardMonthIndex = months.indexOf(rewardDate.month.toLowerCase() as (typeof months)[number]) + 1;
 
     extraConditionsOR = [
       {
@@ -36,23 +36,39 @@ export default async function ItemPage({ params }: { params: Promise<{ itemId: s
       },
     ];
   }
+
+  const items = await db.item.findMany({
+    where: {
+      campaign: campaign.campaign.id,
+      status: "published",
+    },
+    orderBy: [
+      {
+        year: "asc",
+      },
+      {
+        month: "asc",
+      },
+    ],
+  });
+
   const item = await db.item.findUnique({
     where: {
       id: itemId,
       tier: {
         has: campaign?.tier.id,
       },
+      status: "published",
       campaign: campaign.campaign.id,
-      AND: [
+      OR: [
         {
-          OR: [...pledgeConditionsDB(campaign?.pledge.startDate), ...extraConditionsOR],
+          OR: pledgeConditionsDB(campaign?.pledge.startDate),
         },
         {
+          OR: extraConditionsOR,
           startDate: {
             lt: campaign?.pledge.startDate,
           },
-        },
-        {
           rewardTier: {
             has: campaign?.tier.id,
           },

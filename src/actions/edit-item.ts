@@ -69,7 +69,6 @@ export default async function editItem(id: string, values: z.infer<typeof Create
   // Link files
   try {
     const filesToAdd = Array.from(keysToKeep).filter((key) => !item.files.some((file) => file.key === key));
-    console.log(filesToAdd);
     await linkFilesToItem(user, item.id, filesToAdd);
   } catch (error: any) {
     logger.error(`Failed to link files to item ${item.id}: ${error}`);

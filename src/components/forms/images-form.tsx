@@ -184,6 +184,15 @@ export default function ImageUploader({ images, setImages, form, itemId, maxFile
     void processUploads();
   }, [images, uploadFileParts, setImages]);
 
+  useEffect(() => {
+    if (!images.some((i) => i instanceof File)) {
+      form.setValue(
+        "images",
+        images.filter((image) => "key" in image).map((prevItem: Partial<FilePrisma>) => prevItem.key!),
+      );
+    }
+  }, [images]);
+
   const onDrop = useCallback(
     (acceptedFiles: File[]) => {
       setError(null);

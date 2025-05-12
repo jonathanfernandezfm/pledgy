@@ -5,39 +5,14 @@ import { type Session } from "next-auth";
 
 export const pledgeConditionsDB = (pledgeStartDate: string) => [
   {
-    AND: [
-      {
-        startDate: {
-          lte: pledgeStartDate,
-        },
-      },
-      {
-        endDate: {
-          gte: pledgeStartDate,
-        },
-      },
-      {
-        status: "published",
-      },
-    ],
+    AND: [{ startDate: { lte: pledgeStartDate } }, { endDate: { gte: pledgeStartDate } }],
   },
   {
     AND: [
+      { startDate: { gte: pledgeStartDate } },
       {
-        startDate: {
-          gte: pledgeStartDate,
-        },
-      },
-      {
-        startDate: {
-          lte: new Date(),
-        },
-        endDate: {
-          gte: new Date(),
-        },
-      },
-      {
-        status: "published",
+        startDate: { lte: new Date() },
+        endDate: { gte: new Date() },
       },
     ],
   },

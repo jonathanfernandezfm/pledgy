@@ -36,7 +36,6 @@ export function BillingDialog() {
   } = useBilling();
 
   const handleCancelSubscription = () => {
-    console.log("Cancelling subscription...");
     closeDialog();
     router.push("/subscription/cancel");
   };
