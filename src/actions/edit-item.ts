@@ -58,7 +58,7 @@ export default async function editItem(id: string, values: z.infer<typeof Create
     return { errors: validatedFields.error.flatten(), success: false };
   }
 
-  const { title, description, startDate, endDate, month, year, images, files, campaign, rewardTier, tier, isReward } = validatedFields.data;
+  const { title, description, startDate, endDate, month, year, images, files, tags, campaign, rewardTier, tier, isReward } = validatedFields.data;
 
   const keysToKeep = new Set<string>([...images, ...files]);
   const filesToRemove = item.files.filter((file: File) => !keysToKeep.has(file.key));
@@ -69,6 +69,7 @@ export default async function editItem(id: string, values: z.infer<typeof Create
   // Link files
   try {
     const filesToAdd = Array.from(keysToKeep).filter((key) => !item.files.some((file) => file.key === key));
+    console.log(filesToAdd);
     await linkFilesToItem(user, item.id, filesToAdd);
   } catch (error: any) {
     logger.error(`Failed to link files to item ${item.id}: ${error}`);
@@ -94,6 +95,7 @@ export default async function editItem(id: string, values: z.infer<typeof Create
       rewardTier,
       tier,
       isReward,
+      tags,
     },
     include: {
       files: true,

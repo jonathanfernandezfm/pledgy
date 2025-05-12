@@ -41,7 +41,9 @@ export const linkFilesToItem = async (user: User, itemId: string, fileKeys: stri
   const imageCount = files.reduce((acc, item) => acc + (item.type === "image" ? 1 : 0), 0);
   const fileCount = files.reduce((acc, item) => acc + (item.type === "file" ? 1 : 0), 0);
 
-  await addToStorage(user, size, fileCount, imageCount);
+  if (size !== 0) {
+    await addToStorage(user, size, fileCount, imageCount);
+  }
 
   for (const key of fileKeys) {
     try {
@@ -83,30 +85,30 @@ async function addToStorage(user: User, size: number, fileCount: number, imageCo
     },
   });
 
-  if (true) {
+  if (storage && storage.size + size > storageMaxSize) {
     throw new Error("Storage limit exceeded");
   }
 
-  // await db.storage.upsert({
-  //   create: {
-  //     user: {
-  //       connect: {
-  //         id: user.id,
-  //       },
-  //     },
-  //     size: size,
-  //     fileCount: fileCount,
-  //     imageCount: imageCount,
-  //   },
-  //   where: {
-  //     userId: user.id,
-  //   },
-  //   update: {
-  //     size: (storage?.size ?? 0) + size,
-  //     fileCount: (storage?.fileCount ?? 0) + fileCount,
-  //     imageCount: (storage?.imageCount ?? 0) + imageCount,
-  //   },
-  // });
+  await db.storage.upsert({
+    create: {
+      user: {
+        connect: {
+          id: user.id,
+        },
+      },
+      size: size,
+      fileCount: fileCount,
+      imageCount: imageCount,
+    },
+    where: {
+      userId: user.id,
+    },
+    update: {
+      size: (storage?.size ?? 0) + size,
+      fileCount: (storage?.fileCount ?? 0) + fileCount,
+      imageCount: (storage?.imageCount ?? 0) + imageCount,
+    },
+  });
 }
 
 async function removeFromStorage(userId: string, size: number, fileCount: number, imageCount: number) {

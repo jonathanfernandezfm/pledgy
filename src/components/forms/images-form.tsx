@@ -255,7 +255,6 @@ export default function ImageUploader({ images, setImages, form, itemId, maxFile
 
   const itemIds = images.map((item) => (item instanceof File ? getFileId(item) : item.id!));
 
-  console.log(maxFileSize);
   return (
     <div>
       <h3 className="mb-2 text-sm font-medium">Images</h3>

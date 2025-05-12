@@ -107,7 +107,7 @@ export default async function PledgeCampaign({ params }: Readonly<{ params: Prom
           </a>
         </h1>
       </div>
-      <Library id={patreon} items={items} royalties={filteredRoyalties} />;
+      <Library id={patreon} items={items} royalties={filteredRoyalties} />
     </>
   );
 }

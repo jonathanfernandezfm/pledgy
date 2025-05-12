@@ -1,5 +1,6 @@
 "use client";
 
+import { TagInput } from "@/components/tags-input";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -53,6 +54,21 @@ export default function ItemInfoForm({ form }: { form: UseFormReturn<z.infer<typ
           </FormItem>
         )}
       />
+
+      <FormField
+        control={form.control}
+        name="tags"
+        render={({ field }) => (
+          <FormItem>
+            <FormLabel>Tags</FormLabel>
+            <FormControl>
+              <TagInput value={field.value} onChange={field.onChange} maxTags={10} maxLength={20} placeholder="Add tags (press Enter after each tag)" onBlur={field.onBlur} />
+            </FormControl>
+            <FormMessage />
+          </FormItem>
+        )}
+      />
+
       {/* Access Tiers Multi-Select */}
       <FormField
         control={form.control}

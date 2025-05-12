@@ -56,6 +56,7 @@ export default function CreateItemForm({ item }: CreateItemFormProps) {
       isReward: item?.isReward ?? false,
       tier: item?.tier ?? "",
       rewardTier: item?.rewardTier ?? "",
+      tags: item?.tags ?? [],
     },
   });
 
@@ -66,7 +67,6 @@ export default function CreateItemForm({ item }: CreateItemFormProps) {
     }
   }, [item]);
 
-  console.log(product?.name);
   const maxFileSizeFiles = getMaxFileSizeFiles(product?.name);
   const maxFileSizeImages = getMaxFileSizeImages(product?.name);
 
@@ -77,6 +77,14 @@ export default function CreateItemForm({ item }: CreateItemFormProps) {
       if (result.success && !item) {
         if (!item) redirect("/creator/items");
         else form.reset();
+      }
+
+      if (result.success && item) {
+        toast({
+          title: "Success",
+          description: "Item updated successfully.",
+        });
+        redirect("/creator/items");
       }
 
       if (!result.success && result.errors) {

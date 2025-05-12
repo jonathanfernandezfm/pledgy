@@ -121,6 +121,13 @@ export function ItemDetails({ item }: ItemDetailsProps) {
           <Badge variant="outline" className="mt-1 w-fit text-xs capitalize sm:mt-0 sm:text-sm">
             {months[item.month!]} {item.year}
           </Badge>
+          {item.tags &&
+            item.tags.length > 0 &&
+            item.tags.map((tag) => (
+              <Badge key={tag} variant="outline" className="mt-1 w-fit bg-[#26386e] text-xs capitalize sm:mt-0 sm:text-sm">
+                {tag}
+              </Badge>
+            ))}
         </div>
         <div className="flex w-full gap-2 sm:w-auto sm:flex-row sm:gap-2">
           <Button variant="default" size="sm" onClick={handleDownloadAllImages} disabled={!item.files.filter((i) => i.type === "image").length} className="w-full sm:w-auto">
