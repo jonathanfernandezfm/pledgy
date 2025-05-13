@@ -77,7 +77,8 @@ export function getMaxFileSizeImages(planName: string | undefined) {
   return 10_485_760; // Default to Free: 10MB
 }
 
-export function getMaxStorageSize(planName?: string | null) {
+export function getMaxStorageSize(planName?: string | null, perm = false) {
+  if (perm) return 5_497_558_138_880; // Permanent: 5TB
   if (!planName) return 53_687_091_200; // Free: 50GB
   if (planName.includes("Plus")) return 268_435_456_000; // Plus: 250GB
   if (planName.includes("Pro")) return 5_497_558_138_880; // Pro: 5TB

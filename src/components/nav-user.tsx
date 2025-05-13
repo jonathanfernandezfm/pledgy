@@ -1,6 +1,6 @@
 "use client";
 
-import { BadgeCheck, Bell, ChevronsUpDown, CreditCard, Crown, Info, Loader2, LogOut, Sparkles, SquareArrowOutUpRight, SquareUserRound, UserRound } from "lucide-react";
+import { BadgeCheck, Bell, ChevronsUpDown, CreditCard, Crown, Infinity, Info, Loader2, LogOut, Sparkles, SquareArrowOutUpRight, SquareUserRound, UserRound } from "lucide-react";
 
 import { ModeToggle } from "@/components/theme-button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -24,6 +24,7 @@ export function NavUser({ onLogout }: { onLogout: () => void }) {
     subscription,
     product,
     storage,
+    unlimited,
     subscriptionsDialog: { openDialog: openSubscriptionsDialog },
     billingDialog: { openDialog: openBillingDialog },
   } = useBilling();
@@ -62,7 +63,7 @@ export function NavUser({ onLogout }: { onLogout: () => void }) {
                   </Avatar>
                   <div className="grid flex-1 text-left text-sm leading-tight">
                     <span className="flex items-center gap-2 truncate font-semibold">
-                      {user.name} <span>{subscription?.status === "active" && <Crown size={12} className="text-amber-500" />}</span>
+                      {user.name} <span>{(subscription?.status === "active" || unlimited) && <Crown size={12} className="text-amber-500" />}</span>
                     </span>
                     <span className="truncate text-xs text-muted-foreground">{user.email}</span>
                   </div>
@@ -76,23 +77,28 @@ export function NavUser({ onLogout }: { onLogout: () => void }) {
 
             {!loading && (
               <>
-                <div className="px-2 py-2">
-                  <div className="mb-1 flex items-center justify-between text-xs">
-                    <span className="font-medium text-muted-foreground">Storage</span>
+                <div className={cn("px-2 py-2", unlimited && "px-2 py-1.5")}>
+                  <div className={cn("flex items-center justify-between text-xs", !unlimited && "mb-1")}>
+                    <span className={cn("font-medium text-muted-foreground", unlimited && "text-left text-sm text-popover-foreground")}>Storage</span>
                     <span>
-                      {formatFileSize(storage?.size ?? 0)} / <span className={cn(subscription?.status === "active" && "text-amber-500")}>{formatFileSize(getMaxStorageSize(product?.name))}</span>
+                      {formatFileSize(storage?.size ?? 0)} /{" "}
+                      <span className={cn((subscription?.status === "active" || unlimited) && "text-amber-500")}>
+                        {unlimited ? <Infinity className="inline" size={14} /> : formatFileSize(getMaxStorageSize(product?.name))}
+                      </span>
                     </span>
                   </div>
-                  <Progress
-                    value={Math.min((storage?.size ?? 0) / getMaxStorageSize(product?.name), 100)}
-                    className={
-                      (storage?.size ?? 0) / getMaxStorageSize(product?.name) > 0.9
-                        ? "bg-red-200 [&>div]:bg-red-500"
-                        : (storage?.size ?? 0) / getMaxStorageSize(product?.name) > 0.8
-                          ? "bg-orange-200 [&>div]:bg-orange-500"
-                          : undefined
-                    }
-                  />
+                  {!unlimited && (
+                    <Progress
+                      value={Math.min((storage?.size ?? 0) / getMaxStorageSize(product?.name, unlimited), 100)}
+                      className={
+                        (storage?.size ?? 0) / getMaxStorageSize(product?.name, unlimited) > 0.9
+                          ? "bg-red-200 [&>div]:bg-red-500"
+                          : (storage?.size ?? 0) / getMaxStorageSize(product?.name, unlimited) > 0.8
+                            ? "bg-orange-200 [&>div]:bg-orange-500"
+                            : undefined
+                      }
+                    />
+                  )}
                 </div>
                 <DropdownMenuSeparator />
               </>
@@ -129,15 +135,15 @@ export function NavUser({ onLogout }: { onLogout: () => void }) {
               )}
               {!loading && (
                 <>
-                  {subscription?.status === "active" ? (
+                  {subscription?.status === "active" || unlimited ? (
                     <DropdownMenuItem className="pointer-events-none text-amber-500">
                       <Crown />
-                      Subscription: {product?.name}
+                      Subscription: {unlimited ? "Unlimited" : product?.name}
                     </DropdownMenuItem>
                   ) : (
                     <DropdownMenuItem
                       onClick={() => {
-                        if (subscription?.status === "active") return;
+                        if (subscription?.status === "active" || unlimited) return;
                         openSubscriptionsDialog();
                       }}
                       className="cursor-pointer"

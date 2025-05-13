@@ -21,7 +21,7 @@ import { type z } from "zod";
 
 export default function ItemInfoForm({ form }: { form: UseFormReturn<z.infer<typeof CreateItemSchema>> }) {
   const { creator } = usePatreon();
-  const { product } = useBilling();
+  const { product, unlimited } = useBilling();
 
   const planName = product?.name?.toLowerCase() ?? "";
   const loyaltyRewardEnabled = planName.includes("pro") || planName.includes("plus");
@@ -219,12 +219,12 @@ export default function ItemInfoForm({ form }: { form: UseFormReturn<z.infer<typ
         render={({ field }) => (
           <FormItem className="flex flex-row items-start space-x-3 space-y-0 rounded-md border p-4">
             <FormControl>
-              <Checkbox checked={field.value} onCheckedChange={field.onChange} disabled={!loyaltyRewardEnabled} className="mt-0.5" />
+              <Checkbox checked={field.value} onCheckedChange={field.onChange} disabled={!loyaltyRewardEnabled && !unlimited} className="mt-0.5" />
             </FormControl>
             <div className="space-y-1 leading-none">
               <div className="flex items-center gap-2">
                 <FormLabel>Loyalty Reward</FormLabel>
-                {!loyaltyRewardEnabled && (
+                {!loyaltyRewardEnabled && !unlimited && (
                   <Badge className="mt-0 bg-yellow-400 py-0 text-yellow-900">
                     <Crown className="mr-1 h-3 w-3" /> Plus +
                   </Badge>

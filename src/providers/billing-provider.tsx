@@ -11,6 +11,7 @@ type BillingContextType = {
   invoices: Stripe.Invoice[] | null;
   product: Stripe.Product | null;
   storage: { size: number; fileCount: number; imageCount: number } | null;
+  unlimited: boolean;
   subscriptionsDialog: {
     isOpen: boolean;
     openDialog: () => void;
@@ -30,6 +31,7 @@ export function BillingProvider({ children }: { children: React.ReactNode }) {
   const [invoices, setInvoices] = useState<Stripe.Invoice[] | null>(null);
   const [product, setProduct] = useState<Stripe.Product | null>(null);
   const [storage, setStorage] = useState<{ size: number; fileCount: number; imageCount: number } | null>(null);
+  const [unlimited, setUnlimited] = useState(false);
   const [loading, setLoading] = useState(false);
   const [subscriptionsIsOpen, setSubscriptionsIsOpen] = useState(false);
   const [billingIsOpen, setBillingIsOpen] = useState(false);
@@ -52,7 +54,8 @@ export function BillingProvider({ children }: { children: React.ReactNode }) {
       method: "GET",
     });
 
-    const { subscription, invoices, product, storage }: { subscription: Stripe.Subscription; invoices: Stripe.Invoice[]; product: Stripe.Product; storage: any } = await response.json();
+    const { subscription, invoices, product, storage, unlimited }: { subscription: Stripe.Subscription; invoices: Stripe.Invoice[]; product: Stripe.Product; storage: any; unlimited: boolean } =
+      await response.json();
 
     setSubscription(subscription);
     setInvoices(invoices);
@@ -62,6 +65,7 @@ export function BillingProvider({ children }: { children: React.ReactNode }) {
       size: storage?.size,
     });
     setProduct(product);
+    setUnlimited(unlimited);
     setLoading(false);
   }
 
@@ -73,6 +77,7 @@ export function BillingProvider({ children }: { children: React.ReactNode }) {
         invoices,
         product,
         storage,
+        unlimited,
         subscriptionsDialog: {
           isOpen: subscriptionsIsOpen,
           openDialog: openSubscriptionsDialog,

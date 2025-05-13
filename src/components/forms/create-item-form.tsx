@@ -8,6 +8,7 @@ import FileUploader from "@/components/forms/files-form";
 import ImageUploader from "@/components/forms/images-form";
 import ItemInfoForm from "@/components/forms/item-info-form";
 import { StatusBadge } from "@/components/status-badge";
+import { TooltipWrapper } from "@/components/tooltip-wrapper";
 import { Button } from "@/components/ui/button";
 import { Form } from "@/components/ui/form";
 import { useToast } from "@/hooks/use-toast";
@@ -32,7 +33,7 @@ export interface CreateItemFormProps {
 
 export default function CreateItemForm({ item }: CreateItemFormProps) {
   const { data: session } = useSession();
-  const { product } = useBilling();
+  const { product, unlimited } = useBilling();
   const { toast } = useToast();
   const [isPending, startTransition] = useTransition();
   const [isPendingPublish, startTransitionPublish] = useTransition();
@@ -67,8 +68,8 @@ export default function CreateItemForm({ item }: CreateItemFormProps) {
     }
   }, [item]);
 
-  const maxFileSizeFiles = getMaxFileSizeFiles(product?.name);
-  const maxFileSizeImages = getMaxFileSizeImages(product?.name);
+  const maxFileSizeFiles = !unlimited ? getMaxFileSizeFiles(product?.name) : -1;
+  const maxFileSizeImages = !unlimited ? getMaxFileSizeImages(product?.name) : -1;
 
   async function onSubmit(values: z.infer<typeof CreateItemSchema>) {
     startTransition(async () => {
@@ -133,30 +134,33 @@ export default function CreateItemForm({ item }: CreateItemFormProps) {
             ]}
           />
           <StatusBadge status={status} />
-          <Button
-            type="button"
-            variant={status === "published" ? "destructive" : "default"}
-            form="create-item-form"
-            className="ml-4"
-            onClick={() => (status === "draft" ? handlePublish() : handleUnpublish())}
-          >
-            {isPendingPublish ? (
-              <>
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                Publishing...
-              </>
-            ) : status === "draft" ? (
-              <>
-                <Upload className="mr-2 h-4 w-4" />
-                Publish
-              </>
-            ) : (
-              <>
-                <Download className="mr-2 h-4 w-4" />
-                Unpublish
-              </>
-            )}
-          </Button>
+          <TooltipWrapper label="Save draft before publishing">
+            <Button
+              type="button"
+              variant={status === "published" ? "destructive" : "default"}
+              form="create-item-form"
+              className="ml-4"
+              onClick={() => (status === "draft" ? handlePublish() : handleUnpublish())}
+              disabled={form.formState.isDirty}
+            >
+              {isPendingPublish ? (
+                <>
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  Publishing...
+                </>
+              ) : status === "draft" ? (
+                <>
+                  <Upload className="mr-2 h-4 w-4" />
+                  Publish
+                </>
+              ) : (
+                <>
+                  <Download className="mr-2 h-4 w-4" />
+                  Unpublish
+                </>
+              )}
+            </Button>
+          </TooltipWrapper>
         </div>
         <div className="flex items-center gap-2">
           <Button variant="outline" asChild>

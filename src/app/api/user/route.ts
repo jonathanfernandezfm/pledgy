@@ -27,9 +27,9 @@ export async function GET() {
       limit: 5,
     });
     const product = await stripe.products.retrieve(subscription.items.data[0]?.price.product as string);
-    return NextResponse.json({ subscription, invoices: invoices.data, product, storage: user.storage });
+    return NextResponse.json({ subscription, invoices: invoices.data, product, storage: user.storage, unlimited: user.unlimited });
   } catch (error: any) {
     logger.error(error);
-    return NextResponse.json({});
+    return NextResponse.json({ storage: user.storage, unlimited: user.unlimited });
   }
 }

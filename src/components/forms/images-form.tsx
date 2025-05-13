@@ -3,7 +3,7 @@
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { getFileId, type UploadStatus, useUpload } from "@/hooks/use-upload";
-import { cn, getImagesLink } from "@/lib/utils";
+import { cn, formatFileSize, getImagesLink } from "@/lib/utils";
 import { type CreateItemSchema } from "@/schemas/CreateItemSchema";
 import { closestCenter, DndContext, type DragEndEvent, KeyboardSensor, PointerSensor, useSensor, useSensors } from "@dnd-kit/core";
 import { arrayMove, rectSortingStrategy, SortableContext, sortableKeyboardCoordinates, useSortable } from "@dnd-kit/sortable";
@@ -279,7 +279,7 @@ export default function ImageUploader({ images, setImages, form, itemId, maxFile
           <div className="flex flex-col items-center gap-1">
             <Upload className="mb-2 h-8 w-8 text-muted-foreground" />
             <p className="text-sm font-medium">Drag & drop images here, or click to select files</p>
-            <p className="text-xs text-muted-foreground">Supports: JPG, PNG, GIF {maxFileSize !== -1 && <>(Max {maxFileSize && (maxFileSize / (1024 * 1024 * 1024)).toFixed(1)} GB each)</>}</p>
+            <p className="text-xs text-muted-foreground">Supports: JPG, PNG, GIF {maxFileSize !== -1 && <>(Max {formatFileSize(maxFileSize!)} each)</>}</p>
             {error && <span className="mt-1 text-xs text-red-500">{error}</span>}
           </div>
         </div>

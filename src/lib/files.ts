@@ -85,8 +85,10 @@ async function addToStorage(user: User, size: number, fileCount: number, imageCo
     },
   });
 
-  if (storage && storage.size + size > storageMaxSize) {
-    throw new Error("Storage limit exceeded");
+  if (!user.unlimited) {
+    if (storage && storage.size + size > storageMaxSize) {
+      throw new Error("Storage limit exceeded");
+    }
   }
 
   await db.storage.upsert({
