@@ -1,0 +1,2 @@
+-- AlterTable
+ALTER TABLE "Storage" ALTER COLUMN "size" SET DATA TYPE BIGINT;

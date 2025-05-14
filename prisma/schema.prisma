@@ -69,7 +69,7 @@ model VerificationToken {
 
 model Storage {
     id        String  @id @default(cuid())
-    size      Int
+    size      BigInt
     fileCount Int
     imageCount Int
 
