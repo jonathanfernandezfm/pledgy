@@ -86,7 +86,7 @@ export async function addToStorage(user: User, size: number, fileCount: number, 
   });
 
   if (!user.unlimited) {
-    if (storage && storage.size + size > storageMaxSize) {
+    if (storage && Number(storage.size) + size > storageMaxSize) {
       throw new Error("Storage limit exceeded");
     }
   }
@@ -106,7 +106,7 @@ export async function addToStorage(user: User, size: number, fileCount: number, 
       userId: user.id,
     },
     update: {
-      size: (storage?.size ?? 0) + size,
+      size: (Number(storage?.size) ?? 0) + size,
       fileCount: (storage?.fileCount ?? 0) + fileCount,
       imageCount: (storage?.imageCount ?? 0) + imageCount,
     },
