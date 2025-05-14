@@ -59,8 +59,9 @@ function ImageCarousel({ images }: ImageCarouselProps) {
         <Image
           src={getImagesLink(images[currentIndex].url) || "/placeholder.svg"}
           alt={images[currentIndex].name}
-          fill
-          className="object-cover transition-opacity"
+          width={800}
+          height={800}
+          className="w-full object-cover transition-opacity"
           onContextMenu={(e) => e.stopPropagation()}
         />
       )}
@@ -210,7 +211,7 @@ export function Library({ items, royalties }: LibraryProps) {
                       .filter((f) => f.type === "image")
                       .map((image) => (
                         <div key={image.id} className="relative aspect-square flex-1 overflow-hidden rounded-md border">
-                          <Image src={getImagesLink(image.url) || "/placeholder.svg"} alt={image.name} fill className="object-cover" />
+                          <Image src={getImagesLink(image.url) || "/placeholder.svg"} alt={image.name} width={800} height={800} className="object-cover" />
                         </div>
                       ))}
                   </div>
@@ -315,7 +316,7 @@ export function Library({ items, royalties }: LibraryProps) {
                       .filter((f) => f.type === "image")
                       .map((image) => (
                         <div key={image.id} className="relative aspect-square flex-1 overflow-hidden rounded-md border">
-                          <Image src={getImagesLink(image.url) || "/placeholder.svg"} alt={image.name} fill className="object-cover" />
+                          <Image src={getImagesLink(image.url) || "/placeholder.svg"} alt={image.name} width={800} height={800} className="object-cover" />
                         </div>
                       ))}
                   </div>
