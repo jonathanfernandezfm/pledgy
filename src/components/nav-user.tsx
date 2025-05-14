@@ -89,11 +89,11 @@ export function NavUser({ onLogout }: { onLogout: () => void }) {
                   </div>
                   {!unlimited && (
                     <Progress
-                      value={Math.min((storage?.size ?? 0) / getMaxStorageSize(product?.name, unlimited), 100)}
+                      value={Math.min((storage?.size ?? 0) / getMaxStorageSize(product?.name), 100)}
                       className={
-                        (storage?.size ?? 0) / getMaxStorageSize(product?.name, unlimited) > 0.9
+                        (storage?.size ?? 0) / getMaxStorageSize(product?.name) > 0.9
                           ? "bg-red-200 [&>div]:bg-red-500"
-                          : (storage?.size ?? 0) / getMaxStorageSize(product?.name, unlimited) > 0.8
+                          : (storage?.size ?? 0) / getMaxStorageSize(product?.name) > 0.8
                             ? "bg-orange-200 [&>div]:bg-orange-500"
                             : undefined
                       }

@@ -135,7 +135,7 @@ async function removeFromStorage(userId: string, size: number, fileCount: number
       userId: userId,
     },
     update: {
-      size: storage?.size && storage?.size - size > 0 ? (storage?.size ?? 0) - size : 0,
+      size: storage?.size && Number(storage?.size) - size > 0 ? Number(storage?.size ?? 0) - size : 0,
       fileCount: storage?.fileCount && storage.fileCount - fileCount > 0 ? (storage?.fileCount ?? 0) - fileCount : 0,
       imageCount: storage?.imageCount && storage.imageCount - imageCount > 0 ? (storage?.imageCount ?? 0) - imageCount : 0,
     },
