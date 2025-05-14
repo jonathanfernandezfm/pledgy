@@ -225,6 +225,7 @@ export default function FileUploader({ files, setFiles, form, itemId, maxFileSiz
           <div className="flex flex-col items-center gap-1">
             <Upload className="mb-2 h-8 w-8 text-muted-foreground" />
             <p className="text-sm font-medium">Drag & drop files here, or click to select files</p>
+            <p className="text-sm font-medium text-muted-foreground">Files upload automatically before saving</p>
             <p className="text-xs text-muted-foreground">
               Supports: PDF, DOC, DOCX, XLS, XLSX, etc. {maxFileSize !== -1 && <>(Max {maxFileSize ? (maxFileSize / (1024 * 1024 * 1024)).toFixed(1) : 1} GB each)</>}
             </p>

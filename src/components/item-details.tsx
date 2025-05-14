@@ -223,7 +223,7 @@ export function ItemDetails({ item }: ItemDetailsProps) {
                     {currentImageIndex + 1} of {images.length}
                   </span>
                 </div>
-                <div className="flex gap-2 overflow-x-auto pb-2">
+                <div className="flex flex-wrap gap-2 overflow-x-auto pb-2">
                   {images.map((image, index) => (
                     <button
                       key={image.id}

@@ -1,6 +1,6 @@
 "use server";
 
-import { linkFilesToItem, removeFilesFromItem, reorderItemImages } from "@/lib/files";
+import { removeFilesFromItem, reorderItemImages } from "@/lib/files";
 import { CreateItemSchema, months } from "@/schemas/CreateItemSchema";
 import { auth } from "@/server/auth";
 import { db } from "@/server/db";
@@ -66,18 +66,6 @@ export default async function editItem(id: string, values: z.infer<typeof Create
   // REMOVE FILES
   await removeFilesFromItem(filesToRemove);
 
-  // Link files
-  try {
-    const filesToAdd = Array.from(keysToKeep).filter((key) => !item.files.some((file) => file.key === key));
-    await linkFilesToItem(user, item.id, filesToAdd);
-  } catch (error: any) {
-    logger.error(`Failed to link files to item ${item.id}: ${error}`);
-    return {
-      errors: [{ message: "Storage exceeded." }],
-      success: false,
-    };
-  }
-
   // Update the item
   const newItem = await db.item.update({
     where: {
@@ -95,6 +83,7 @@ export default async function editItem(id: string, values: z.infer<typeof Create
       tier,
       isReward,
       tags,
+      status: "draft",
     },
     include: {
       files: true,

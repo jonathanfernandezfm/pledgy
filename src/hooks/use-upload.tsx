@@ -134,7 +134,7 @@ export function useUpload(url: string, { isImage }: { isImage: boolean }) {
       // Step 4: Complete the upload on the backend
       const completeResult = await fetch("/api/files/upload/complete", {
         method: "POST",
-        body: JSON.stringify({ fileName: file.name, fileSize: file.size, uploadId, parts: uploadedParts, key, type: isImage ? "image" : "file" }),
+        body: JSON.stringify({ fileName: file.name, fileSize: file.size, uploadId, parts: uploadedParts, key, type: isImage ? "image" : "file", itemId }),
         headers: { "Content-Type": "application/json" },
       }).then((res) => res.json());
 

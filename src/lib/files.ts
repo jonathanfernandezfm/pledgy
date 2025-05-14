@@ -77,7 +77,7 @@ export async function reorderItemImages(itemId: string, imageKeysInOrder: string
   await db.$transaction(operations);
 }
 
-async function addToStorage(user: User, size: number, fileCount: number, imageCount: number) {
+export async function addToStorage(user: User, size: number, fileCount: number, imageCount: number) {
   const storageMaxSize = getMaxStorageSize(user.stripeSubscriptionName);
   const storage = await db.storage.findFirst({
     where: {

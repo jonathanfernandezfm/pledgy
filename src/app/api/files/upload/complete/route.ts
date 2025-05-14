@@ -1,4 +1,5 @@
 import { env } from "@/env";
+import { addToStorage } from "@/lib/files";
 import { auth } from "@/server/auth";
 import { db } from "@/server/db";
 import { s3 } from "@/server/s3";
@@ -11,7 +12,17 @@ export async function POST(req: Request) {
     return new Response(JSON.stringify({ error: "Unauthorized" }), { status: 401 });
   }
 
-  const { fileName, fileSize, uploadId, parts, key, type } = await req.json();
+  const user = await db.user.findUnique({
+    where: {
+      id: session.user.id,
+    },
+  });
+
+  if (!user) {
+    return new Response(JSON.stringify({ error: "Unauthorized" }), { status: 401 });
+  }
+
+  const { fileName, fileSize, uploadId, parts, key, type, itemId } = await req.json();
 
   const completeParams = {
     Bucket: env.S3_BUCKET,
@@ -42,8 +53,26 @@ export async function POST(req: Request) {
           id: session.user.id,
         },
       },
+      item: {
+        connect: {
+          id: itemId,
+        },
+      },
     },
   });
+
+  await db.item.update({
+    where: {
+      id: itemId,
+    },
+    data: {
+      status: "draft",
+    },
+  });
+
+  if (fileSize !== 0) {
+    await addToStorage(user, fileSize as number, type === "files" ? 1 : 0, type === "images" ? 1 : 0);
+  }
 
   return NextResponse.json({ url: response.Location, key: response.Key });
 }

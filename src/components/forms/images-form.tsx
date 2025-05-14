@@ -279,6 +279,7 @@ export default function ImageUploader({ images, setImages, form, itemId, maxFile
           <div className="flex flex-col items-center gap-1">
             <Upload className="mb-2 h-8 w-8 text-muted-foreground" />
             <p className="text-sm font-medium">Drag & drop images here, or click to select files</p>
+            <p className="text-sm font-medium text-muted-foreground">Files upload automatically before saving</p>
             <p className="text-xs text-muted-foreground">Supports: JPG, PNG, GIF {maxFileSize !== -1 && <>(Max {formatFileSize(maxFileSize!)} each)</>}</p>
             {error && <span className="mt-1 text-xs text-red-500">{error}</span>}
           </div>

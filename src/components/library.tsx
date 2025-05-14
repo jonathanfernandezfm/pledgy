@@ -4,13 +4,22 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuPortal,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
-import { getImagesLink } from "@/lib/utils";
+import { getFilesLink, getImagesLink } from "@/lib/utils";
 import { useDownloadQueue } from "@/providers/download-queue-provider";
 import { months } from "@/schemas/CreateItemSchema";
 import { type File, type Item } from "@prisma/client";
-import { ChevronLeft, ChevronRight, DownloadIcon, Eye, FileText, Gift, ImageIcon, Search } from "lucide-react";
+import { ChevronLeft, ChevronRight, DownloadIcon, Eye, FileText, Gift, ImageIcon, Package, Search } from "lucide-react";
 import { useSession } from "next-auth/react";
 import Image from "next/image";
 import Link from "next/link";
@@ -91,6 +100,7 @@ export function Library({ items, royalties }: LibraryProps) {
 
   const filteredItems = items.filter(
     (item) =>
+      item.tags.some((tag) => tag.toLowerCase().includes(searchQuery.toLowerCase())) ??
       item.title?.toLowerCase().includes(searchQuery.toLowerCase()) ??
       item.description?.toLowerCase().includes(searchQuery.toLowerCase()) ??
       (item.month && (months[item?.month] as string)?.includes(searchQuery.toLowerCase())) ??
@@ -99,6 +109,7 @@ export function Library({ items, royalties }: LibraryProps) {
 
   const filteredRewards = royalties.filter(
     (item) =>
+      item.tags.some((tag) => tag.toLowerCase().includes(searchQuery.toLowerCase())) ??
       item.title?.toLowerCase().includes(searchQuery.toLowerCase()) ??
       item.description?.toLowerCase().includes(searchQuery.toLowerCase()) ??
       (item.month && (months[item?.month] as string)?.includes(searchQuery.toLowerCase())) ??
@@ -136,6 +147,20 @@ export function Library({ items, royalties }: LibraryProps) {
       })),
     );
   };
+
+  const trackClick = (item: Item, file: File) => {
+    posthog.capture("download_file", {
+      distinctId: session?.user.id,
+      fileId: file.id,
+      fileName: file.name,
+      fileKey: file.key,
+      plan: item.id,
+      campaign: item.campaign,
+      timestamp: new Date().toISOString(),
+    });
+  };
+
+  console.log(items);
 
   return (
     <div className="space-y-6">
@@ -311,6 +336,9 @@ export function Library({ items, royalties }: LibraryProps) {
             </div>
 
             <CardContent className="flex-1 p-4">
+              <Link href={`${pathname}/items/${item.id}`}>
+                <h3 className="mb-2 line-clamp-1 text-lg font-semibold">{item.title}</h3>
+              </Link>
               <div className="mb-2 flex flex-wrap items-center justify-between gap-y-2">
                 <div className="flex flex-wrap gap-1">
                   <Badge variant="outline" className="text-xs capitalize">
@@ -323,9 +351,6 @@ export function Library({ items, royalties }: LibraryProps) {
                   ))}
                 </div>
               </div>
-              <Link href={`${pathname}/items/${item.id}`}>
-                <h3 className="mb-1 line-clamp-1 text-lg font-semibold">{item.title}</h3>
-              </Link>
 
               <p className="line-clamp-2 text-sm text-muted-foreground">{item.description}</p>
             </CardContent>
@@ -346,14 +371,56 @@ export function Library({ items, royalties }: LibraryProps) {
                     </Button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end">
-                    <DropdownMenuItem onClick={() => handleDownloadAllImages(item)}>
-                      <ImageIcon className="mr-2 h-4 w-4" />
-                      Download Images
-                    </DropdownMenuItem>
-                    <DropdownMenuItem onClick={() => handleDownloadAllFiles(item)}>
-                      <FileText className="mr-2 h-4 w-4" />
-                      Download Files
-                    </DropdownMenuItem>
+                    <DropdownMenuSub>
+                      <DropdownMenuSubTrigger>
+                        <ImageIcon className="mr-2 h-4 w-4" />
+                        Download Images
+                      </DropdownMenuSubTrigger>
+                      <DropdownMenuPortal>
+                        <DropdownMenuSubContent>
+                          <DropdownMenuItem onClick={() => handleDownloadAllImages(item)} className="cursor-pointer">
+                            <Package />
+                            <span>All (zip)</span>
+                          </DropdownMenuItem>
+                          {item.files
+                            .filter((f) => f.type === "image")
+                            .map((image) => (
+                              <DropdownMenuItem key={image.id} asChild>
+                                <a href={getImagesLink(image.url)} download={image?.name} onClick={() => trackClick(item, image)} className="flex cursor-pointer items-center gap-2">
+                                  <ImageIcon className="h-4 w-4" />
+                                  {image.name}
+                                  <span className="sr-only">Download {image?.name}</span>
+                                </a>
+                              </DropdownMenuItem>
+                            ))}
+                        </DropdownMenuSubContent>
+                      </DropdownMenuPortal>
+                    </DropdownMenuSub>
+                    <DropdownMenuSub>
+                      <DropdownMenuSubTrigger>
+                        <FileText className="mr-2 h-4 w-4" />
+                        Download Files
+                      </DropdownMenuSubTrigger>
+                      <DropdownMenuPortal>
+                        <DropdownMenuSubContent>
+                          <DropdownMenuItem onClick={() => handleDownloadAllFiles(item)} className="cursor-pointer">
+                            <Package />
+                            <span>All</span>
+                          </DropdownMenuItem>
+                          {item.files
+                            .filter((f) => f.type === "file")
+                            .map((file) => (
+                              <DropdownMenuItem key={file.id} asChild>
+                                <a href={getFilesLink(file.url)} download={file.name} onClick={() => trackClick(item, file)} className="flex cursor-pointer items-center gap-2">
+                                  <Package />
+                                  {file.name}
+                                  <span className="sr-only">Download {file.name}</span>
+                                </a>
+                              </DropdownMenuItem>
+                            ))}
+                        </DropdownMenuSubContent>
+                      </DropdownMenuPortal>
+                    </DropdownMenuSub>
                   </DropdownMenuContent>
                 </DropdownMenu>
                 <Button variant="outline" size="sm" asChild>
@@ -371,7 +438,7 @@ export function Library({ items, royalties }: LibraryProps) {
         ))}
       </div>
 
-      {filteredItems.length === 0 && (
+      {filteredItems.length === 0 && filteredRewards.length === 0 && (
         <div className="py-12 text-center">
           <ImageIcon className="mx-auto h-12 w-12 text-muted-foreground" />
           <h3 className="mt-4 text-lg font-medium">No items found</h3>

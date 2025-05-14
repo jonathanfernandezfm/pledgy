@@ -76,10 +76,13 @@ export default async function PledgeCampaign({ params }: Readonly<{ params: Prom
     },
     orderBy: [
       {
-        year: "asc",
+        year: "desc",
       },
       {
-        month: "asc",
+        month: "desc",
+      },
+      {
+        startDate: "desc",
       },
     ],
     include: {
