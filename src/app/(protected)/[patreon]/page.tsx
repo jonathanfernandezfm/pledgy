@@ -78,7 +78,7 @@ export default async function PledgeCampaign({ params }: Readonly<{ params: Prom
   const userData = await loadCurrentUser(session.accessToken);
   const parsedData = parseCurrentUserPledges(userData?.data.relationships.pledges?.data, userData.included);
 
-  const campaign = Object.values(parsedData).find((campaign) => campaign.campaign.name.toLocaleLowerCase() === patreon.replaceAll("-", " "));
+  const campaign = Object.values(parsedData)?.find((campaign) => campaign.campaign.name.toLocaleLowerCase() === patreon.replaceAll("-", " "));
 
   if (!campaign) {
     redirect("/home");

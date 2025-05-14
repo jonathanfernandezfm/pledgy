@@ -30,7 +30,7 @@ export function NavPledges({ onNavigate }: { onNavigate?: () => void }) {
   }, [creator.pledges, user.relations]);
 
   return (
-    <div className="flex w-full items-center gap-4">
+    <div className="flex w-full flex-col items-center gap-2">
       {campaigns?.map(({ campaign }) => (
         <SidebarMenuItem
           key={campaign.id}
