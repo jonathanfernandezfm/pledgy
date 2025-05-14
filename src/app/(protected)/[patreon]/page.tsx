@@ -130,6 +130,7 @@ export default async function PledgeCampaign({ params }: Readonly<{ params: Prom
         has: campaign?.tier.id,
       },
       campaign: campaign.campaign.id,
+      status: "published",
       OR: pledgeConditionsDB(campaign?.pledge.startDate),
     },
     orderBy: [
