@@ -37,7 +37,7 @@ export function CreatorItemsList({ items }: CreatorItemsListProps) {
   const [sortDirection, setSortDirection] = useState<SortDirection>("desc");
   // const [statusFilter, setStatusFilter] = useState<string>("all");
   const [monthFilter, setMonthFilter] = useState<string>("all");
-  const [isPending, startTransition] = useTransition();
+  const [, startTransition] = useTransition();
   const router = useRouter();
 
   // Handle item selection

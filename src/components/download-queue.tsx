@@ -29,7 +29,7 @@ interface DownloadQueueProps {
 
 export function DownloadQueue({ className }: DownloadQueueProps) {
   const [isCollapsed, setIsCollapsed] = useState(false);
-  const { downloads, togglePauseDownload, cancelDownload } = useDownloadQueue();
+  const { downloads, cancelDownload } = useDownloadQueue();
 
   if (!downloads?.length) return null;
 

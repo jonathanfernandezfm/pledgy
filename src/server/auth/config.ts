@@ -27,6 +27,7 @@ declare module "next-auth" {
 }
 
 import { type UserPatreon } from "@/schemas/UserPatreon";
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 import { JWT } from "next-auth/jwt";
 declare module "next-auth/jwt" {
   /** Returned by the `jwt` callback and `auth`, when using JWT sessions */
@@ -85,7 +86,7 @@ export const authConfig = {
       }
       return token;
     },
-    session: ({ session, user, token }) => {
+    session: ({ session, token }) => {
       // console.log("SESSION ->>>>>>", session, user, token);
       return {
         ...session,
