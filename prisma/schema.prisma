@@ -49,6 +49,7 @@ model User {
     stripeSubscriptionName String?
     subscriptionStatus    String?
     unlimited             Boolean? @default(false)
+    allowedCampaigns      String[]
     accounts              Account[]
     sessions              Session[]
     items                 Item[]

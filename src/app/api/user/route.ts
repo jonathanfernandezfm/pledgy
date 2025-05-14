@@ -30,6 +30,6 @@ export async function GET() {
     return NextResponse.json({ subscription, invoices: invoices.data, product, storage: user.storage, unlimited: user.unlimited });
   } catch (error: any) {
     logger.error(error);
-    return NextResponse.json({ storage: user.storage, unlimited: user.unlimited });
+    return NextResponse.json({ storage: { ...user.storage, size: user.storage?.size.toString() }, unlimited: user.unlimited });
   }
 }

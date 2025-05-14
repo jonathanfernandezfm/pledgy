@@ -160,8 +160,6 @@ export function Library({ items, royalties }: LibraryProps) {
     });
   };
 
-  console.log(items);
-
   return (
     <div className="space-y-6">
       <div className="flex flex-col gap-4">

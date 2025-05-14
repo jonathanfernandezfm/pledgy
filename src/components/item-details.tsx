@@ -124,7 +124,7 @@ export function ItemDetails({ item }: ItemDetailsProps) {
           {item.tags &&
             item.tags.length > 0 &&
             item.tags.map((tag) => (
-              <Badge key={tag} variant="outline" className="mt-1 w-fit bg-[#26386e] text-xs capitalize sm:mt-0 sm:text-sm">
+              <Badge key={tag} variant="outline" className="mt-1 w-fit bg-[#26386e] text-xs capitalize text-white sm:mt-0 sm:text-sm">
                 {tag}
               </Badge>
             ))}

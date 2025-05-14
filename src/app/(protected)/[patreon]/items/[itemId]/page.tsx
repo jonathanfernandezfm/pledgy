@@ -1,7 +1,8 @@
 import { ItemDetails } from "@/components/item-details";
 import { pledgeConditionsDB } from "@/data/permissions";
 import { validateSession } from "@/lib/auth";
-import { calculateRewardMonth, loadUser, parseMyUserPledges } from "@/lib/patreon";
+import { calculateRewardMonth, loadCampaignAllowedBySlug, loadCurrentUser, parseCurrentUserPledges } from "@/lib/patreon";
+import { type CampaignParsed } from "@/schemas/Campaign";
 import { months } from "@/schemas/CreateItemSchema";
 import { db } from "@/server/db";
 import { redirect } from "next/navigation";
@@ -11,8 +12,41 @@ export default async function ItemPage({ params }: { params: Promise<{ itemId: s
 
   const session = await validateSession();
 
-  const userData = await loadUser(session.accessToken);
-  const parsedData = parseMyUserPledges(userData?.data.relationships.pledges?.data, userData.included);
+  const user = await db.user.findFirst({
+    where: {
+      id: session.user.id,
+    },
+  });
+
+  // IF USER HAS SPECIAL ACCESS TO CAMPAIGN
+  if (user?.allowedCampaigns.length) {
+    const allowedCampaign = (await loadCampaignAllowedBySlug(session.accessToken, user, patreon)) as CampaignParsed;
+
+    if (allowedCampaign) {
+      const item = await db.item.findUnique({
+        where: {
+          id: itemId,
+          campaign: allowedCampaign.id,
+          status: "published",
+        },
+        include: {
+          files: {
+            orderBy: { order: "asc" },
+          },
+        },
+      });
+
+      if (!item) {
+        redirect(`/${patreon}`);
+      }
+
+      return <div className="mt-2">{<ItemDetails item={item} />}</div>;
+    }
+  }
+
+  // IF USER HAS NO SPECIAL ACCESS TO CAMPAIGN
+  const userData = await loadCurrentUser(session.accessToken);
+  const parsedData = parseCurrentUserPledges(userData?.data.relationships.pledges?.data, userData.included);
 
   const campaign = Object.values(parsedData).find((campaign) => campaign.campaign.name.toLocaleLowerCase() === patreon.replaceAll("-", " "));
 
@@ -36,21 +70,6 @@ export default async function ItemPage({ params }: { params: Promise<{ itemId: s
       },
     ];
   }
-
-  const items = await db.item.findMany({
-    where: {
-      campaign: campaign.campaign.id,
-      status: "published",
-    },
-    orderBy: [
-      {
-        year: "asc",
-      },
-      {
-        month: "asc",
-      },
-    ],
-  });
 
   const item = await db.item.findUnique({
     where: {
@@ -86,5 +105,5 @@ export default async function ItemPage({ params }: { params: Promise<{ itemId: s
     redirect(`/${patreon}`);
   }
 
-  return <div className="mt-2">{item && <ItemDetails item={item} />}</div>;
+  return <div className="mt-2">{<ItemDetails item={item} />}</div>;
 }

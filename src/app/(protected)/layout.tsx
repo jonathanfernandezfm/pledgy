@@ -5,16 +5,30 @@ import { SubscriptionDialog } from "@/components/subscription-dialog";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { Toaster } from "@/components/ui/toaster";
 import { validateSession } from "@/lib/auth";
-import { loadUser } from "@/lib/patreon";
+import { loadCampaignAllowedBySlug, loadCurrentUser } from "@/lib/patreon";
 import { PatreonProvider } from "@/providers/user-provider";
+import { type CampaignParsed } from "@/schemas/Campaign";
+import { db } from "@/server/db";
 import "@/styles/globals.css";
 
 export default async function ProtectedLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   const session = await validateSession();
-  const userData = await loadUser(session.accessToken);
+  const userData = await loadCurrentUser(session.accessToken);
+
+  const user = await db.user.findFirst({
+    where: {
+      id: session.user.id,
+    },
+  });
+
+  if (!user) {
+    return <></>;
+  }
+
+  const allowedCampaigns = (await loadCampaignAllowedBySlug(session.accessToken, user)) as CampaignParsed[];
 
   return (
-    <PatreonProvider data={userData}>
+    <PatreonProvider data={userData} extraCampaignsAllowed={allowedCampaigns}>
       <SidebarProvider>
         <SidebarMain />
         <SidebarInset className="p-6 pt-16 sm:pt-6">{children}</SidebarInset>

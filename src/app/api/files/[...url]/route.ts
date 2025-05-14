@@ -18,7 +18,7 @@ export async function GET(request: NextRequest) {
   const fileKey = decodeURIComponent(request.nextUrl.pathname.replace("/api/files/", ""));
 
   const fileInfo = await db.file.findFirst({
-    select: { item: true },
+    select: { item: true, userId: true },
     where: { key: fileKey },
   });
 
@@ -26,7 +26,20 @@ export async function GET(request: NextRequest) {
     return NextResponse.redirect(new URL("/not-found", request.url));
   }
 
-  const isUserAllowed = await isItemPermittedForUser(fileInfo.item, session);
+  const user = await db.user.findUnique({
+    where: { id: session.user.id },
+  });
+
+  const fileOwner = await db.account.findFirst({
+    where: {
+      userId: fileInfo.userId,
+    },
+    select: {
+      providerAccountId: true,
+    },
+  });
+
+  const isUserAllowed = fileOwner?.providerAccountId && user?.allowedCampaigns.includes(fileOwner?.providerAccountId) ? true : await isItemPermittedForUser(fileInfo.item, session);
 
   if (!isUserAllowed) {
     return NextResponse.redirect(new URL("/forbidden", request.url));

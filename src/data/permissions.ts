@@ -1,4 +1,4 @@
-import { loadUser, parseMyUserPledges } from "@/lib/patreon";
+import { loadCurrentUser, parseCurrentUserPledges } from "@/lib/patreon";
 import { db } from "@/server/db";
 import { type Item } from "@prisma/client";
 import { type Session } from "next-auth";
@@ -25,8 +25,8 @@ export const isItemPermittedForUser = async (item: Item, session: Session) => {
   const campaignId = item?.campaign;
   if (!campaignId) return false;
 
-  const userData = await loadUser(session.accessToken);
-  const pledges = parseMyUserPledges(userData?.data.relationships.pledges?.data, userData.included);
+  const userData = await loadCurrentUser(session.accessToken);
+  const pledges = parseCurrentUserPledges(userData?.data.relationships.pledges?.data, userData.included);
   const pledgeInfo = pledges[campaignId];
 
   if (!pledgeInfo?.pledge?.startDate) return false;

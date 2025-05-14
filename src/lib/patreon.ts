@@ -1,15 +1,47 @@
-import { type Campaign } from "@/schemas/Campaign";
-import { type PatreonResponse } from "@/schemas/PatreonRequest";
+import { type Campaign, type CampaignParsed } from "@/schemas/Campaign";
+import { type PatreonResponse } from "@/schemas/PatreonResponse";
 import { type Pledge, type PledgeData, type PledgeEvent, type PledgeFormatted, type UserPatreon } from "@/schemas/UserPatreon";
-import { type Item } from "@prisma/client";
+import { type Item, type User } from "@prisma/client";
 import { cache } from "react";
 
-export const loadUser = cache(async (auth: string): Promise<PatreonResponse<UserPatreon>> => {
+export const loadCurrentUser = cache(async (auth: string): Promise<PatreonResponse<UserPatreon>> => {
   return fetch(`https://www.patreon.com/api/oauth2/api/current_user`, {
     headers: {
       Authorization: `Bearer ${auth}`,
     },
   }).then((res) => res.json()) as Promise<PatreonResponse<UserPatreon>>;
+});
+
+export const loadUserAndCampaign = cache(async (auth: string, userId: string): Promise<PatreonResponse<UserPatreon>> => {
+  return fetch(`https://www.patreon.com/api/user/${userId}`, {
+    headers: {
+      Authorization: `Bearer ${auth}`,
+    },
+  }).then((res) => res.json()) as Promise<PatreonResponse<UserPatreon>>;
+});
+
+export const loadCampaignAllowedBySlug = cache(async (auth: string, user: User, patreonSlug?: string): Promise<CampaignParsed | CampaignParsed[]> => {
+  const allowedCampaigns = await Promise.all(user?.allowedCampaigns.map(async (c: string) => await loadUserAndCampaign(auth, c)));
+  if (patreonSlug) {
+    const allowedCreator = allowedCampaigns.find((c) => c.included.find((i: any) => i.type === "campaign" && (i.attributes.name as string).toLocaleLowerCase() === patreonSlug.replaceAll("-", " ")));
+    const allowedCampaign = allowedCreator?.included.find((i: any) => i.type === "campaign" && (i.attributes.name as string).toLocaleLowerCase() === patreonSlug.replaceAll("-", " "));
+    return {
+      id: allowedCampaign.id,
+      name: allowedCampaign.attributes.name,
+      creation_name: allowedCampaign.attributes.creation_name,
+      image: allowedCampaign.attributes.avatar_photo_url,
+      url: allowedCampaign.attributes.url,
+    };
+  } else {
+    const allowedCreator = allowedCampaigns.map((c) => ({
+      id: c.included.find((i: any) => i.type === "campaign").id,
+      name: c.included.find((i: any) => i.type === "campaign").attributes.name,
+      creation_name: c.included.find((i: any) => i.type === "campaign").attributes.creation_name,
+      image: c.included.find((i: any) => i.type === "campaign").attributes.avatar_photo_url,
+      url: c.included.find((i: any) => i.type === "campaign").attributes.url,
+    }));
+    return allowedCreator;
+  }
 });
 
 export const loadCampaigns = cache(async (auth: string): Promise<PatreonResponse<Campaign[]>> => {
@@ -75,7 +107,7 @@ export const loadPatronsSubscribers = cache(async (auth: string, oldestItem?: It
   });
 });
 
-export const parseMyUserPledges = (pledges: Pledge[], relations: any[]): Record<string, PledgeData> => {
+export const parseCurrentUserPledges = (pledges: Pledge[], relations: any[]): Record<string, PledgeData> => {
   const pledgeArray = pledges.map((p) => {
     const pledge = relations.find((r: any) => r.type === "pledge" && r.id === p.id) as Pledge;
     const reward = relations.find((r: any) => r.type === "reward" && r.id === pledge.relationships.reward.data.id);
@@ -85,8 +117,7 @@ export const parseMyUserPledges = (pledges: Pledge[], relations: any[]): Record<
     const startDate = new Date(pledge.attributes.created_at);
 
     // Calculate the number of months they’ve been a patron
-    const monthsAsPatron = (currentDate.getFullYear() - startDate.getFullYear()) * 12 + (currentDate.getMonth() - startDate.getMonth()) + 1;
-    // const rewardMonth = calculateRewardMonth(startDate);
+    const monthsAsPatron = (currentDate.getFullYear() - startDate.getFullYear()) * 12 + (currentDate.getMonth() - startDate.getMonth());
 
     return {
       campaign: {

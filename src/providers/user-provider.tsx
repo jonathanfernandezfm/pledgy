@@ -1,13 +1,15 @@
 "use client";
 
-import { parseMyUserPledges } from "@/lib/patreon";
-import { type PatreonResponse } from "@/schemas/PatreonRequest";
+import { parseCurrentUserPledges } from "@/lib/patreon";
+import { type CampaignParsed } from "@/schemas/Campaign";
+import { type PatreonResponse } from "@/schemas/PatreonResponse";
 import { type Pledge, type PledgeData, type UserPatreon } from "@/schemas/UserPatreon";
 import { type FC, createContext, useContext, useEffect, useMemo, useState } from "react";
 
 interface PatreonProviderProps {
   children: React.ReactNode;
   data: PatreonResponse<UserPatreon> | null;
+  extraCampaignsAllowed?: CampaignParsed[];
 }
 
 interface PatreonCampaignTier {
@@ -20,6 +22,7 @@ interface PatreonCampaignTier {
 }
 
 interface PatreonContextState {
+  extraCampaignsAllowed?: CampaignParsed[];
   user: {
     email?: string;
     name?: string;
@@ -41,7 +44,7 @@ export function usePatreon(): PatreonContextState {
   return useContext(PatreonContext);
 }
 
-export const PatreonProvider: FC<PatreonProviderProps> = ({ children, data }) => {
+export const PatreonProvider: FC<PatreonProviderProps> = ({ children, data, extraCampaignsAllowed }) => {
   const [email, setEmail] = useState<string>();
   const [name, setName] = useState<string>();
   const [avatar, setAvatar] = useState<string>();
@@ -58,7 +61,7 @@ export const PatreonProvider: FC<PatreonProviderProps> = ({ children, data }) =>
 
     console.log(data);
 
-    const parsedData = parseMyUserPledges(data?.data.relationships?.pledges?.data ?? [], data.included);
+    const parsedData = parseCurrentUserPledges(data?.data.relationships?.pledges?.data ?? [], data.included);
     setUserPledges(parsedData);
 
     const tiers = data.included
@@ -88,6 +91,7 @@ export const PatreonProvider: FC<PatreonProviderProps> = ({ children, data }) =>
 
   const context = useMemo(
     () => ({
+      extraCampaignsAllowed,
       user: {
         email,
         name,

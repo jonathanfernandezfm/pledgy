@@ -2,7 +2,8 @@ import { Library } from "@/components/library";
 import { Badge } from "@/components/ui/badge";
 import { pledgeConditionsDB } from "@/data/permissions";
 import { validateSession } from "@/lib/auth";
-import { calculateRewardMonth, loadUser, parseMyUserPledges } from "@/lib/patreon";
+import { calculateRewardMonth, loadCampaignAllowedBySlug, loadCurrentUser, parseCurrentUserPledges } from "@/lib/patreon";
+import { type CampaignParsed } from "@/schemas/Campaign";
 import { months } from "@/schemas/CreateItemSchema";
 import { db } from "@/server/db";
 import { type File, type Item } from "@prisma/client";
@@ -17,13 +18,70 @@ export default async function PledgeCampaign({ params }: Readonly<{ params: Prom
 
   if (!session.accessToken) return null;
 
-  const userData = await loadUser(session.accessToken);
-  const parsedData = parseMyUserPledges(userData?.data.relationships.pledges?.data, userData.included);
+  const user = await db.user.findFirst({
+    where: {
+      id: session.user.id,
+    },
+  });
+
+  // IF USER HAS SPECIAL ACCESS TO CAMPAIGN
+  if (user?.allowedCampaigns.length) {
+    const allowedCampaign = (await loadCampaignAllowedBySlug(session.accessToken, user, patreon)) as CampaignParsed;
+
+    if (allowedCampaign) {
+      const items = await db.item.findMany({
+        where: {
+          campaign: allowedCampaign.id,
+          status: "published",
+        },
+        orderBy: [
+          {
+            year: "desc",
+          },
+          {
+            month: "desc",
+          },
+          {
+            startDate: "desc",
+          },
+        ],
+        include: {
+          files: {
+            orderBy: { order: "asc" },
+          },
+        },
+      });
+
+      return (
+        <>
+          <div className="mb-6">
+            <h1 className="flex items-center gap-4 text-2xl font-bold">
+              <a href={allowedCampaign.url} className="flex items-center gap-2" target="_blank" rel="noopener noreferrer">
+                <Image src={allowedCampaign.image} width={64} height={64} alt="Campaign logo" className="rounded-md" />
+                <div>
+                  <div className="flex items-center gap-2">
+                    {allowedCampaign.name}
+                    <SquareArrowOutUpRight size={14} />
+                  </div>
+                  <Badge className="bg-amber-400">Special access</Badge>
+                </div>
+              </a>
+            </h1>
+          </div>
+          <Library id={patreon} items={items} royalties={[]} />
+        </>
+      );
+    }
+  }
+
+  // IF USER HAS NO SPECIAL ACCESS TO CAMPAIGN
+  const userData = await loadCurrentUser(session.accessToken);
+  const parsedData = parseCurrentUserPledges(userData?.data.relationships.pledges?.data, userData.included);
 
   const campaign = Object.values(parsedData).find((campaign) => campaign.campaign.name.toLocaleLowerCase() === patreon.replaceAll("-", " "));
 
   if (!campaign) {
-    redirect("/");
+    redirect("/home");
   }
 
   const rewardDate = calculateRewardMonth(new Date(campaign?.pledge.startDate));
@@ -92,7 +150,7 @@ export default async function PledgeCampaign({ params }: Readonly<{ params: Prom
     },
   });
 
-  const filteredRoyalties = itemsRoyalties.filter((item) => !items.some((i) => i.id === item.id));
+  const nonRepeatedRoyalties = itemsRoyalties.filter((item) => !items.some((i) => i.id === item.id));
 
   return (
     <>
@@ -110,7 +168,7 @@ export default async function PledgeCampaign({ params }: Readonly<{ params: Prom
           </a>
         </h1>
       </div>
-      <Library id={patreon} items={items} royalties={filteredRoyalties} />
+      <Library id={patreon} items={items} royalties={nonRepeatedRoyalties} />
     </>
   );
 }
