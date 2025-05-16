@@ -93,6 +93,7 @@ const SidebarProvider = React.forwardRef<
   // Add auto close on resize
   React.useEffect(() => {
     const handleResize = () => {
+      if (isMobile) return;
       if (window.innerWidth < 1024) {
         if (open) {
           toggleSidebar();
