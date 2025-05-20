@@ -1,5 +1,6 @@
 "use client";
 
+import MonthFilter from "@/components/month-filter";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter } from "@/components/ui/card";
@@ -23,7 +24,7 @@ import { ChevronLeft, ChevronRight, DownloadIcon, Eye, FileText, Gift, ImageIcon
 import { useSession } from "next-auth/react";
 import Image from "next/image";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { usePostHog } from "posthog-js/react";
 import { useState } from "react";
 
@@ -98,15 +99,19 @@ export function Library({ items, royalties }: LibraryProps) {
   const pathname = usePathname();
   const { addDownloads } = useDownloadQueue();
   const posthog = usePostHog();
+  const router = useRouter();
+  const searchParams = useSearchParams();
 
-  const filteredItems = items.filter(
-    (item) =>
-      item.tags.some((tag) => tag.toLowerCase().includes(searchQuery.toLowerCase())) ??
-      item.title?.toLowerCase().includes(searchQuery.toLowerCase()) ??
-      item.description?.toLowerCase().includes(searchQuery.toLowerCase()) ??
-      (item.month && (months[item?.month] as string)?.includes(searchQuery.toLowerCase())) ??
-      item.year?.toString().includes(searchQuery),
-  );
+  const filteredItems = items
+    .filter(
+      (item) =>
+        item.tags.some((tag) => tag.toLowerCase().includes(searchQuery.toLowerCase())) ||
+        item.title?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        item.description?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        (item.month && (months[item?.month] as string)?.toLowerCase().includes(searchQuery.toLowerCase())) ||
+        item.year?.toString().includes(searchQuery),
+    )
+    .filter((item) => !searchParams.get("month") || (item.month && searchParams.get("month")?.split(",").includes(item.month?.toFixed())));
 
   const filteredRewards = royalties.filter(
     (item) =>
@@ -116,6 +121,18 @@ export function Library({ items, royalties }: LibraryProps) {
       (item.month && (months[item?.month] as string)?.includes(searchQuery.toLowerCase())) ??
       item.year?.toString().includes(searchQuery),
   );
+
+  const handleFilterChange = (selectedMonths: string[]) => {
+    const params = new URLSearchParams(searchParams.toString());
+
+    if (selectedMonths.length === 0) {
+      params.delete("month");
+    } else {
+      params.set("month", selectedMonths.join(","));
+    }
+
+    router.push(`?${params.toString()}`, { scroll: false });
+  };
 
   const handleDownloadAllImages = async (item: (typeof items)[0]) => {
     posthog.capture("download_all_images", {
@@ -170,6 +187,7 @@ export function Library({ items, royalties }: LibraryProps) {
             <Input type="search" placeholder="Search items..." className="pl-8" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} />
           </div>
           <div className="flex flex-wrap gap-2">
+            <MonthFilter onFilterChange={handleFilterChange} />
             {/* <Button variant="outline" size="sm">
               <Filter className="mr-2 h-4 w-4" />
               Filter
