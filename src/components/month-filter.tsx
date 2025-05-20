@@ -47,7 +47,7 @@ export default function MonthFilter({ onFilterChange }: MonthFilterProps) {
     <div className="space-y-4">
       <Popover open={open} onOpenChange={setOpen}>
         <PopoverTrigger asChild>
-          <Button variant="outline" role="combobox" aria-expanded={open} className="w-full justify-between md:w-[250px]">
+          <Button variant="outline" role="combobox" aria-expanded={open} className="h-full w-full justify-between md:w-[250px]">
             {selectedMonths.length > 0 ? `${selectedMonths.length} month${selectedMonths.length > 1 ? "s" : ""} selected` : "Filter by month"}
             <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
           </Button>

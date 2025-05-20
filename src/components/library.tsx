@@ -1,6 +1,7 @@
 "use client";
 
 import MonthFilter from "@/components/month-filter";
+import { type Tag, TagSelector } from "@/components/tag-selector";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter } from "@/components/ui/card";
@@ -101,6 +102,7 @@ export function Library({ items, royalties }: LibraryProps) {
   const posthog = usePostHog();
   const router = useRouter();
   const searchParams = useSearchParams();
+  const [selectedTags, setSelectedTags] = useState<Tag[]>([]);
 
   const filteredItems = items
     .filter(
@@ -111,16 +113,36 @@ export function Library({ items, royalties }: LibraryProps) {
         (item.month && (months[item?.month] as string)?.toLowerCase().includes(searchQuery.toLowerCase())) ||
         item.year?.toString().includes(searchQuery),
     )
-    .filter((item) => !searchParams.get("month") || (item.month && searchParams.get("month")?.split(",").includes(item.month?.toFixed())));
+    .filter((item) => !searchParams.get("month") || (item.month && searchParams.get("month")?.split(",").includes(item.month?.toFixed())))
+    .filter(
+      (item) =>
+        !searchParams.get("tags") ||
+        (item.tags &&
+          searchParams
+            .get("tags")
+            ?.split(",")
+            .some((tag) => item.tags.includes(tag))),
+    );
 
-  const filteredRewards = royalties.filter(
-    (item) =>
-      item.tags.some((tag) => tag.toLowerCase().includes(searchQuery.toLowerCase())) ??
-      item.title?.toLowerCase().includes(searchQuery.toLowerCase()) ??
-      item.description?.toLowerCase().includes(searchQuery.toLowerCase()) ??
-      (item.month && (months[item?.month] as string)?.includes(searchQuery.toLowerCase())) ??
-      item.year?.toString().includes(searchQuery),
-  );
+  const filteredRewards = royalties
+    .filter(
+      (item) =>
+        item.tags.some((tag) => tag.toLowerCase().includes(searchQuery.toLowerCase())) ??
+        item.title?.toLowerCase().includes(searchQuery.toLowerCase()) ??
+        item.description?.toLowerCase().includes(searchQuery.toLowerCase()) ??
+        (item.month && (months[item?.month] as string)?.includes(searchQuery.toLowerCase())) ??
+        item.year?.toString().includes(searchQuery),
+    )
+    .filter((item) => !searchParams.get("month") || (item.month && searchParams.get("month")?.split(",").includes(item.month?.toFixed())))
+    .filter(
+      (item) =>
+        !searchParams.get("tags") ||
+        (item.tags &&
+          searchParams
+            .get("tags")
+            ?.split(",")
+            .some((tag) => item.tags.includes(tag))),
+    );
 
   const handleFilterChange = (selectedMonths: string[]) => {
     const params = new URLSearchParams(searchParams.toString());
@@ -129,6 +151,19 @@ export function Library({ items, royalties }: LibraryProps) {
       params.delete("month");
     } else {
       params.set("month", selectedMonths.join(","));
+    }
+
+    router.push(`?${params.toString()}`, { scroll: false });
+  };
+
+  const handleTagChange = (selectedTags: Tag[]) => {
+    const params = new URLSearchParams(searchParams.toString());
+    setSelectedTags(selectedTags);
+
+    if (selectedTags.length === 0) {
+      params.delete("tags");
+    } else {
+      params.set("tags", selectedTags.map((t) => t.id).join(","));
     }
 
     router.push(`?${params.toString()}`, { scroll: false });
@@ -188,6 +223,12 @@ export function Library({ items, royalties }: LibraryProps) {
           </div>
           <div className="flex flex-wrap gap-2">
             <MonthFilter onFilterChange={handleFilterChange} />
+            <TagSelector
+              tags={Array.from(new Set(items.flatMap((item) => item.tags))).map((tag) => ({ id: tag, name: tag }))}
+              selectedTags={selectedTags}
+              onChange={handleTagChange}
+              placeholder="Select tags..."
+            />
             {/* <Button variant="outline" size="sm">
               <Filter className="mr-2 h-4 w-4" />
               Filter
