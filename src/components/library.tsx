@@ -182,7 +182,7 @@ export function Library({ items, royalties }: LibraryProps) {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+      <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-5">
         {filteredRewards.map((item) => (
           <Card key={item.id} className="overflow-hidde relative flex flex-col border-[1px] border-amber-400/30">
             <Dialog open={selectedItem === item.id} onOpenChange={(open) => setSelectedItem(open ? item.id : null)}>
