@@ -11,7 +11,6 @@ export async function GET(req: NextRequest) {
     return new Response(JSON.stringify({ error: "Unauthorized" }), { status: 401 });
   }
 
-  console.log(req.nextUrl.searchParams);
   const uploadId = req.nextUrl.searchParams.get("uploadId") ?? undefined;
   const partNumber = req.nextUrl.searchParams.get("partNumber");
   const key = req.nextUrl.searchParams.get("key") ?? undefined;

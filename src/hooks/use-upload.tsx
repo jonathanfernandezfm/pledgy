@@ -75,7 +75,7 @@ export function useUpload(url: string, { isImage }: { isImage: boolean }) {
       const uploadPromises: Promise<any>[] = [];
 
       // Step 1: Start multipart upload (request upload ID)
-      const { uploadId, key } = await fetch("/api/files/upload/part", {
+      const { uploadId, key } = await fetch(`${url}/part`, {
         method: "POST",
         body: JSON.stringify({ fileName: file.name, contentType: file.type, itemId }),
         headers: { "Content-Type": "application/json" },
@@ -89,7 +89,7 @@ export function useUpload(url: string, { isImage }: { isImage: boolean }) {
         const end = Math.min(start + CHUNK_SIZE, file.size);
         const blob = file.slice(start, end);
 
-        const signedUrl = await fetch(`/api/files/upload/sign?uploadId=${uploadId}&partNumber=${partNumber}&key=${key}`)
+        const signedUrl = await fetch(`${url}/sign?uploadId=${uploadId}&partNumber=${partNumber}&key=${key}`)
           .then((res) => res.json())
           .then((data: { signedUrl: string }) => data.signedUrl);
 
@@ -132,7 +132,7 @@ export function useUpload(url: string, { isImage }: { isImage: boolean }) {
       await Promise.all(uploadPromises);
 
       // Step 4: Complete the upload on the backend
-      const completeResult = await fetch("/api/files/upload/complete", {
+      const completeResult = await fetch(`${url}/complete`, {
         method: "POST",
         body: JSON.stringify({ fileName: file.name, fileSize: file.size, uploadId, parts: uploadedParts, key, type: isImage ? "image" : "file", itemId }),
         headers: { "Content-Type": "application/json" },

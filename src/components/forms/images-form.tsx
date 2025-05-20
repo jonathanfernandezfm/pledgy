@@ -150,7 +150,7 @@ function SortableImageItem({ file, id, uploadStatus, onRemove }: SortableImageIt
 }
 
 export default function ImageUploader({ images, setImages, form, itemId, maxFileSize }: ImageUploaderProps) {
-  const { uploadFileParts, uploadStatuses, clearUploadStatus } = useUpload("/api/files/upload", { isImage: true });
+  const { uploadFileParts, uploadStatuses, clearUploadStatus } = useUpload("/api/images/upload", { isImage: true });
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {

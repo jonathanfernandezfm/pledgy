@@ -19,6 +19,10 @@ const config = {
       },
       {
         protocol: "https",
+        hostname: "pledgy-images.nbg1.your-objectstorage.com",
+      },
+      {
+        protocol: "https",
         hostname: "pledgy.vercel.app",
       },
       {
