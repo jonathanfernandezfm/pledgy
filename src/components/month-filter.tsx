@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, ChevronsUpDown } from "lucide-react";
+import { Calendar, Check, ChevronsUpDown } from "lucide-react";
 import * as React from "react";
 
 import { Button } from "@/components/ui/button";
@@ -24,30 +24,31 @@ const months = [
 ];
 
 type MonthFilterProps = {
+  selectedMonths: string[];
   onFilterChange?: (selectedMonths: string[]) => void;
 };
 
-export default function MonthFilter({ onFilterChange }: MonthFilterProps) {
+export default function MonthFilter({ selectedMonths, onFilterChange }: MonthFilterProps) {
   const [open, setOpen] = React.useState(false);
-  const [selectedMonths, setSelectedMonths] = React.useState<string[]>([]);
 
   const handleSelect = (month: string) => {
-    setSelectedMonths((current) => {
-      const updated = current.includes(month) ? current.filter((item) => item !== month) : [...current, month];
-
-      if (onFilterChange) {
-        onFilterChange(updated);
-      }
-
-      return updated;
-    });
+    let updated: string[];
+    if (selectedMonths.includes(month)) {
+      updated = selectedMonths.filter((item) => item !== month);
+    } else {
+      updated = [...selectedMonths, month];
+    }
+    if (onFilterChange) {
+      onFilterChange(updated);
+    }
   };
 
   return (
-    <div className="space-y-4">
+    <div className="w-full space-y-4 md:w-auto">
       <Popover open={open} onOpenChange={setOpen}>
         <PopoverTrigger asChild>
-          <Button variant="outline" role="combobox" aria-expanded={open} className="h-full w-full justify-between md:w-[200px]">
+          <Button variant="outline" role="combobox" aria-expanded={open} className="relative h-full w-full justify-between pl-9 text-sm text-muted-foreground md:w-[240px]">
+            <Calendar className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
             {selectedMonths.length > 0 ? `${selectedMonths.length} month${selectedMonths.length > 1 ? "s" : ""} selected` : "Filter by month"}
             <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
           </Button>

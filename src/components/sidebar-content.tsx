@@ -9,12 +9,17 @@ import { navItems } from "@/data/nav";
 import { cn } from "@/lib/utils";
 import { Send } from "lucide-react";
 import { usePathname } from "next/navigation";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 export function SidebarMenuContent() {
   const [feedbackOpen, setFeedbackOpen] = useState(false);
   const pathname = usePathname();
   const { isMobile, setOpenMobile } = useSidebar();
+
+  // Close feedback form on route change (optional, for better UX)
+  useEffect(() => {
+    setFeedbackOpen(false);
+  }, [pathname]);
 
   const isCreator = useMemo(() => {
     return pathname.includes("/creator");
@@ -33,21 +38,36 @@ export function SidebarMenuContent() {
         </SidebarMenu>
         <SidebarMenu className={"mt-auto"}>
           <SidebarMenuItem>
-            <Popover open={feedbackOpen} onOpenChange={setFeedbackOpen}>
-              <PopoverTrigger asChild>
-                <SidebarMenuButton className={cn("flex w-full items-center rounded-md px-3 py-2 text-left text-sm", feedbackOpen ? "bg-white/10" : "hover:bg-white/5")}>
-                  <Send className="mr-3 h-4 w-4" />
-                  Feedback
-                </SidebarMenuButton>
-              </PopoverTrigger>
-              <PopoverContent side="right" align="start" alignOffset={-40} className="top-10 w-[500px]">
-                <div className="space-y-2">
-                  <h3 className="text-lg font-medium">Send Feedback</h3>
-                  <p className="text-sm text-muted-foreground">We&apos;d love to hear your thoughts on how we can improve.</p>
-                  <FeedbackForm onClose={() => setFeedbackOpen(false)} />
-                </div>
-              </PopoverContent>
-            </Popover>
+            {/* Desktop: Popover, Mobile: Floating bottom sheet */}
+            {isMobile ? (
+              feedbackOpen && <FeedbackForm onClose={() => setFeedbackOpen(false)} />
+            ) : (
+              <Popover open={feedbackOpen} onOpenChange={setFeedbackOpen}>
+                <PopoverTrigger asChild>
+                  <SidebarMenuButton className={cn("flex w-full items-center rounded-md px-3 py-2 text-left text-sm", feedbackOpen ? "bg-white/10" : "hover:bg-white/5")}>
+                    <Send className="mr-3 h-4 w-4" />
+                    Feedback
+                  </SidebarMenuButton>
+                </PopoverTrigger>
+                <PopoverContent side="right" align="start" alignOffset={-40} className="top-10 w-[500px]">
+                  <div className="space-y-2">
+                    <h3 className="text-lg font-medium">Send Feedback</h3>
+                    <p className="text-sm text-muted-foreground">We&apos;d love to hear your thoughts on how we can improve.</p>
+                    <FeedbackForm onClose={() => setFeedbackOpen(false)} />
+                  </div>
+                </PopoverContent>
+              </Popover>
+            )}
+            {/* Mobile trigger button */}
+            {isMobile && (
+              <SidebarMenuButton
+                className={cn("flex w-full items-center rounded-md px-3 py-2 text-left text-sm", feedbackOpen ? "bg-white/10" : "hover:bg-white/5")}
+                onClick={() => setFeedbackOpen(true)}
+              >
+                <Send className="mr-3 h-4 w-4" />
+                Feedback
+              </SidebarMenuButton>
+            )}
           </SidebarMenuItem>
         </SidebarMenu>
       </SidebarGroup>

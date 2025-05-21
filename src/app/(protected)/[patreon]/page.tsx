@@ -1,5 +1,4 @@
 import { Library } from "@/components/library";
-import { Badge } from "@/components/ui/badge";
 import { pledgeConditionsDB } from "@/data/permissions";
 import { validateSession } from "@/lib/auth";
 import { calculateRewardMonth, loadCampaignAllowedBySlug, loadCurrentUser, parseCurrentUserPledges } from "@/lib/patreon";
@@ -7,8 +6,6 @@ import { type CampaignParsed } from "@/schemas/Campaign";
 import { months } from "@/schemas/CreateItemSchema";
 import { db } from "@/server/db";
 import { type File, type Item } from "@prisma/client";
-import { SquareArrowOutUpRight } from "lucide-react";
-import Image from "next/image";
 import { redirect } from "next/navigation";
 
 export default async function PledgeCampaign({ params }: Readonly<{ params: Promise<{ patreon: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> }>) {
@@ -53,23 +50,21 @@ export default async function PledgeCampaign({ params }: Readonly<{ params: Prom
       });
 
       return (
-        <>
-          <div className="mb-6">
-            <h1 className="flex items-center gap-4 text-2xl font-bold">
-              <a href={allowedCampaign.url} className="flex items-center gap-2" target="_blank" rel="noopener noreferrer">
-                <Image src={allowedCampaign.image} width={64} height={64} alt="Campaign logo" className="rounded-md" />
-                <div>
-                  <div className="flex items-center gap-2">
-                    {allowedCampaign.name}
-                    <SquareArrowOutUpRight size={14} />
-                  </div>
-                  <Badge className="bg-amber-400">Special access</Badge>
-                </div>
-              </a>
-            </h1>
-          </div>
-          <Library id={patreon} items={items} royalties={[]} />
-        </>
+        <Library
+          id={patreon}
+          items={items}
+          royalties={[]}
+          campaign={{
+            campaign: {
+              image: allowedCampaign.image,
+              name: allowedCampaign.name,
+              url: allowedCampaign.url,
+            },
+            tier: {
+              name: "Special Access",
+            },
+          }}
+        />
       );
     }
   }
@@ -153,23 +148,5 @@ export default async function PledgeCampaign({ params }: Readonly<{ params: Prom
 
   const nonRepeatedRoyalties = itemsRoyalties.filter((item) => !items.some((i) => i.id === item.id));
 
-  return (
-    <>
-      <div className="mb-6">
-        <h1 className="flex items-center gap-4 text-2xl font-bold">
-          <a href={campaign.campaign.url} className="flex items-center gap-2" target="_blank" rel="noopener noreferrer">
-            <Image src={campaign.campaign.image} width={64} height={64} alt="Campaign logo" className="rounded-md" />
-            <div>
-              <div className="flex items-center gap-2">
-                {campaign.campaign.name}
-                <SquareArrowOutUpRight size={14} />
-              </div>
-              <Badge>{campaign.tier.name}</Badge>
-            </div>
-          </a>
-        </h1>
-      </div>
-      <Library id={patreon} items={items} royalties={nonRepeatedRoyalties} />
-    </>
-  );
+  return <Library id={patreon} items={items} royalties={nonRepeatedRoyalties} campaign={campaign} />;
 }

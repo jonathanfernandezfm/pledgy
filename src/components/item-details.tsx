@@ -149,7 +149,14 @@ export function ItemDetails({ item }: ItemDetailsProps) {
             <CardContent className="relative p-0">
               {/* Main carousel image */}
               <div className="relative aspect-square overflow-hidden rounded-t-lg">
-                <Image src={getImagesLink(currentImage?.url) ?? "/placeholder.svg"} alt={currentImage?.name ?? "Item image"} fill className="object-cover" onContextMenu={(e) => e.stopPropagation()} />
+                <Image
+                  src={getImagesLink(currentImage?.url) ?? "/placeholder.svg"}
+                  alt={currentImage?.name ?? "Item image"}
+                  width={1024}
+                  height={1024}
+                  className="object-cover"
+                  onContextMenu={(e) => e.stopPropagation()}
+                />
 
                 <div className="absolute inset-y-0 left-0 flex items-center">
                   <Button

@@ -1,6 +1,6 @@
 "use client";
 
-import { X } from "lucide-react";
+import { Tag, X } from "lucide-react";
 import * as React from "react";
 
 import { Badge } from "@/components/ui/badge";
@@ -41,7 +41,13 @@ export function TagSelector({ tags, selectedTags, onChange, placeholder = "Selec
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
-        <div className={cn("flex w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background md:w-[250px]", disabled && "cursor-not-allowed opacity-50", className)}>
+        <div
+          className={cn(
+            "relative flex w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background md:w-[250px]",
+            disabled && "cursor-not-allowed opacity-50",
+            className,
+          )}
+        >
           <div className="flex flex-wrap gap-1">
             {selectedTags.length > 0 ? (
               selectedTags.map((tag) => (
@@ -63,7 +69,10 @@ export function TagSelector({ tags, selectedTags, onChange, placeholder = "Selec
                 </Badge>
               ))
             ) : (
-              <span className="text-sm text-muted-foreground">{placeholder}</span>
+              <span className="pl-6 text-sm text-muted-foreground">
+                <Tag className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+                {placeholder}
+              </span>
             )}
           </div>
         </div>
