@@ -85,6 +85,7 @@ model Item {
     campaign    String?
     title       String?
     description String?
+    permanent   Boolean  @default(false)
     startDate   DateTime?
     endDate     DateTime?
     month       Int?
@@ -133,4 +134,15 @@ model Feedback {
     userId      String?
 
     @@index([id])
+}
+
+model Notification {
+  id        String  @id @default(cuid())
+  message   String
+  campaign  String?
+  link      String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([id])
 }

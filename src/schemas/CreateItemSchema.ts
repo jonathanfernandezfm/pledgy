@@ -7,6 +7,7 @@ export const CreateItemSchema = z.object({
   campaign: z.string().optional(),
   title: z.string().optional(),
   description: z.string().optional(),
+  permanent: z.boolean().optional(),
   startDate: z.date().optional(),
   endDate: z.date().optional(),
   month: z.enum(months).optional(),

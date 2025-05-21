@@ -9,7 +9,7 @@ import { type File } from "@prisma/client";
 import { revalidatePath } from "next/cache";
 import { type z } from "zod";
 
-export default async function editItem(id: string, values: z.infer<typeof CreateItemSchema>) {
+export default async function editItem(id: string, values: z.infer<typeof CreateItemSchema>, publishOnSave: boolean) {
   const session = await auth();
 
   logger.info(`Edit item ${JSON.stringify({ userId: session?.user.id, itemId: id })}`);
@@ -83,7 +83,7 @@ export default async function editItem(id: string, values: z.infer<typeof Create
       tier,
       isReward,
       tags,
-      status: "draft",
+      status: publishOnSave ? "published" : "draft",
     },
     include: {
       files: true,

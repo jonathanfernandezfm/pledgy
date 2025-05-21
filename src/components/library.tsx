@@ -291,9 +291,11 @@ export function Library({ items, royalties }: LibraryProps) {
             <CardContent className="flex-1 p-4">
               <div className="mb-2 flex flex-wrap items-center justify-between">
                 <div className="flex flex-wrap gap-1">
-                  <Badge variant="outline" className="text-xs capitalize">
-                    {months[item.month!]} {item.year}
-                  </Badge>
+                  {item.month && (
+                    <Badge variant="outline" className="text-xs capitalize">
+                      {months[item.month]} {item.year}
+                    </Badge>
+                  )}
                   <Badge variant="outline" className="gap-1 bg-amber-400 text-xs capitalize text-orange-950">
                     <Gift className="h-3 w-3" />
                     Reward
@@ -399,9 +401,11 @@ export function Library({ items, royalties }: LibraryProps) {
               </Link>
               <div className="mb-2 flex flex-wrap items-center justify-between gap-y-2">
                 <div className="flex flex-wrap gap-1">
-                  <Badge variant="outline" className="text-xs capitalize">
-                    {months[item.month!]} {item.year}
-                  </Badge>
+                  {item.month && (
+                    <Badge variant="outline" className="text-xs capitalize">
+                      {months[item.month]} {item.year}
+                    </Badge>
+                  )}
                   {item.tags.map((tag) => (
                     <Badge key={tag} variant="outline" className="text-xs capitalize">
                       {tag}

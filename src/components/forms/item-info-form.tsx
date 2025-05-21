@@ -62,7 +62,7 @@ export default function ItemInfoForm({ form }: { form: UseFormReturn<z.infer<typ
           <FormItem>
             <FormLabel>Tags</FormLabel>
             <FormControl>
-              <TagInput value={field.value} onChange={field.onChange} maxTags={10} maxLength={20} placeholder="Add tags (press Enter after each tag)" onBlur={field.onBlur} />
+              <TagInput value={field.value} onChange={field.onChange} maxTags={10} maxLength={40} placeholder="Add tags (press Enter after each tag)" onBlur={field.onBlur} />
             </FormControl>
             <FormMessage />
           </FormItem>
@@ -142,77 +142,104 @@ export default function ItemInfoForm({ form }: { form: UseFormReturn<z.infer<typ
           </FormItem>
         )}
       />
-      <div className="grid grid-cols-2 gap-4">
-        <FormField
-          control={form.control}
-          name="startDate"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Start date</FormLabel>
-              <FormControl>
-                <div>
-                  <DatePicker {...field} />
-                </div>
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-        <FormField
-          control={form.control}
-          name="endDate"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>End date</FormLabel>
-              <FormControl>
-                <div>
-                  <DatePicker {...field} />
-                </div>
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-      </div>
-      <div className="grid grid-cols-2 gap-4">
-        <FormField
-          control={form.control}
-          name="month"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Month</FormLabel>
-              <Select onValueChange={field.onChange} defaultValue={field.value ?? undefined}>
-                <FormControl>
-                  <SelectTrigger>
-                    <SelectValue placeholder="Select a month" />
-                  </SelectTrigger>
-                </FormControl>
-                <SelectContent>
-                  {months.map((month) => (
-                    <SelectItem key={month} value={month}>
-                      {capitalize(month)}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-        <FormField
-          control={form.control}
-          name="year"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Year</FormLabel>
-              <FormControl>
-                <Input placeholder="2025" type="number" {...field} />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-      </div>
+      <FormField
+        control={form.control}
+        name="permanent"
+        render={({ field }) => (
+          <FormItem className="flex flex-row items-start space-x-3 space-y-0 rounded-md border p-4">
+            <FormControl>
+              <Checkbox checked={field.value} onCheckedChange={field.onChange} disabled={!loyaltyRewardEnabled && !unlimited} className="mt-0.5" />
+            </FormControl>
+            <div className="space-y-1 leading-none">
+              <div className="flex items-center gap-2">
+                <FormLabel>Permanent</FormLabel>
+                {!loyaltyRewardEnabled && !unlimited && (
+                  <Badge className="mt-0 bg-yellow-400 py-0 text-yellow-900">
+                    <Crown className="mr-1 h-3 w-3" /> Plus +
+                  </Badge>
+                )}
+              </div>
+              <FormDescription>Mark this item as permanent. This will make it available to all subscribers.</FormDescription>
+            </div>
+          </FormItem>
+        )}
+      />
+
+      {!form.watch("permanent") && (
+        <>
+          <div className="grid grid-cols-2 gap-4">
+            <FormField
+              control={form.control}
+              name="startDate"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Start date</FormLabel>
+                  <FormControl>
+                    <div>
+                      <DatePicker {...field} />
+                    </div>
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="endDate"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>End date</FormLabel>
+                  <FormControl>
+                    <div>
+                      <DatePicker {...field} />
+                    </div>
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+          </div>
+          <div className="grid grid-cols-2 gap-4">
+            <FormField
+              control={form.control}
+              name="month"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Month</FormLabel>
+                  <Select onValueChange={field.onChange} defaultValue={field.value ?? undefined}>
+                    <FormControl>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Select a month" />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      {months.map((month) => (
+                        <SelectItem key={month} value={month}>
+                          {capitalize(month)}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="year"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Year</FormLabel>
+                  <FormControl>
+                    <Input placeholder="2025" type="number" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+          </div>
+        </>
+      )}
       <FormField
         control={form.control}
         name="isReward"

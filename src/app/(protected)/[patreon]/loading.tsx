@@ -24,8 +24,8 @@ export default function ItemsLoading() {
           </div>
 
           {/* Grid of item cards skeleton */}
-          <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-            {Array.from({ length: 6 }).map((_, index) => (
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-5">
+            {Array.from({ length: 10 }).map((_, index) => (
               <Card key={index} className="overflow-hidden">
                 {/* Image skeleton */}
                 <Skeleton className="aspect-video w-full" />

@@ -16,6 +16,9 @@ export const pledgeConditionsDB = (pledgeStartDate: string) => [
       },
     ],
   },
+  {
+    AND: [{ permanent: true }],
+  },
 ];
 
 export const isItemPermittedForUser = async (item: Item, session: Session) => {

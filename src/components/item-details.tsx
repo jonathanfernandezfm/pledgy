@@ -253,34 +253,46 @@ export function ItemDetails({ item }: ItemDetailsProps) {
               <h3 className="mb-2 font-medium sm:mb-4">Details</h3>
               <div className="space-y-2 sm:space-y-4">
                 <div className="grid grid-cols-[1fr_auto] gap-2">
-                  <div className="text-xs font-medium sm:text-sm">Start Date</div>
-                  <div className="flex items-center gap-1 text-right text-xs sm:text-sm">
-                    <Calendar className="h-3.5 w-3.5 text-muted-foreground" />
-                    {item.startDate && format(item.startDate, "PPP")}
-                  </div>
+                  {item.permanent && (
+                    <>
+                      <div className="text-xs font-medium sm:text-sm">Start Date</div>
+                      <div className="flex items-center gap-1 text-right text-xs sm:text-sm">
+                        <Calendar className="h-3.5 w-3.5 text-muted-foreground" />
+                        {item.startDate && format(item.startDate, "PPP")}
+                      </div>
+                    </>
+                  )}
 
-                  <div className="text-xs font-medium sm:text-sm">End Date</div>
-                  <div className="flex items-center gap-1 text-right text-xs sm:text-sm">
-                    <Calendar className="h-3.5 w-3.5 text-muted-foreground" />
-                    {item.endDate && format(item.endDate, "PPP")}
-                  </div>
+                  {item.permanent && (
+                    <>
+                      <div className="text-xs font-medium sm:text-sm">End Date</div>
+                      <div className="flex items-center gap-1 text-right text-xs sm:text-sm">
+                        <Calendar className="h-3.5 w-3.5 text-muted-foreground" />
+                        {item.endDate && format(item.endDate, "PPP")}
+                      </div>
+                    </>
+                  )}
 
                   <div className="text-xs font-medium sm:text-sm">Duration</div>
                   <div className="flex items-center gap-1 text-right text-xs sm:text-sm">
                     <Clock className="h-3.5 w-3.5 text-muted-foreground" />
-                    {item.endDate && item.startDate && Math.ceil((item.endDate.getTime() - item.startDate.getTime()) / (1000 * 60 * 60 * 24))} days
+                    {item.endDate && item.startDate && <>{Math.ceil((item.endDate.getTime() - item.startDate.getTime()) / (1000 * 60 * 60 * 24))} days</>}
+                    {item.permanent && <span className="text-xs text-muted-foreground sm:text-sm">Forever</span>}
                   </div>
                 </div>
 
-                <Separator />
+                {item.month && item.year && (
+                  <>
+                    <Separator />
+                    <div className="grid grid-cols-[1fr_auto] gap-2">
+                      <div className="text-xs font-medium sm:text-sm">Month</div>
+                      <div className="text-right text-xs capitalize sm:text-sm">{months[item.month]}</div>
 
-                <div className="grid grid-cols-[1fr_auto] gap-2">
-                  <div className="text-xs font-medium sm:text-sm">Month</div>
-                  <div className="text-right text-xs capitalize sm:text-sm">{months[item.month!]}</div>
-
-                  <div className="text-xs font-medium sm:text-sm">Year</div>
-                  <div className="text-right text-xs sm:text-sm">{item.year}</div>
-                </div>
+                      <div className="text-xs font-medium sm:text-sm">Year</div>
+                      <div className="text-right text-xs sm:text-sm">{item.year}</div>
+                    </div>
+                  </>
+                )}
 
                 {user.pledges && Object.keys(user.pledges).length > 0 && (
                   <>

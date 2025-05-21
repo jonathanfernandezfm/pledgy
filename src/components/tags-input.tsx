@@ -18,7 +18,7 @@ interface TagInputProps {
   onBlur?: () => void;
 }
 
-export function TagInput({ value = [], onChange, maxTags = 10, maxLength = 20, placeholder = "Add tag...", disabled = false, className, onBlur }: TagInputProps) {
+export function TagInput({ value = [], onChange, maxTags = 10, maxLength = 40, placeholder = "Add tag...", disabled = false, className, onBlur }: TagInputProps) {
   const [inputValue, setInputValue] = useState("");
   const [error, setError] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);

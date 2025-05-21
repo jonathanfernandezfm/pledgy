@@ -10,6 +10,7 @@ import ItemInfoForm from "@/components/forms/item-info-form";
 import { StatusBadge } from "@/components/status-badge";
 import { TooltipWrapper } from "@/components/tooltip-wrapper";
 import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Form } from "@/components/ui/form";
 import { useToast } from "@/hooks/use-toast";
 import { getMaxFileSizeFiles, getMaxFileSizeImages } from "@/lib/utils";
@@ -40,12 +41,16 @@ export default function CreateItemForm({ item }: CreateItemFormProps) {
   const [images, setImages] = useState<(File | Partial<FilePrisma>)[]>([]);
   const [files, setFiles] = useState<(File | Partial<FilePrisma>)[]>([]);
   const [status, setStatus] = useState<string>(item?.status ?? "draft");
+  const [publishOnSave, setPublishOnSave] = useState<boolean>(false);
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [pendingValues, setPendingValues] = useState<z.infer<typeof CreateItemSchema> | null>(null);
 
   const form = useForm<z.infer<typeof CreateItemSchema>>({
     resolver: zodResolver(CreateItemSchema),
     defaultValues: {
       title: item?.title ?? "",
       description: item?.description ?? "",
+      permanent: item?.permanent ?? false,
       startDate: item?.startDate ?? new Date(),
       endDate: item?.endDate ?? new Date(),
       month: months[Number(item.month)] ?? undefined,
@@ -71,9 +76,25 @@ export default function CreateItemForm({ item }: CreateItemFormProps) {
   const maxFileSizeFiles = !unlimited ? getMaxFileSizeFiles(product?.name) : -1;
   const maxFileSizeImages = !unlimited ? getMaxFileSizeImages(product?.name) : -1;
 
-  async function onSubmit(values: z.infer<typeof CreateItemSchema>) {
+  const handleSubmit = (values: z.infer<typeof CreateItemSchema>) => {
+    setPendingValues(values);
+
+    if (publishOnSave) {
+      setIsDialogOpen(true);
+    } else if (status === "published") {
+      setIsDialogOpen(true);
+    } else {
+      void handleConfirm();
+    }
+  };
+
+  const handleConfirm = async () => {
+    if (!pendingValues) return;
+
+    setIsDialogOpen(false);
+
     startTransition(async () => {
-      const result = await editItem(item.id, values);
+      const result = await editItem(item.id, pendingValues, publishOnSave);
 
       if (result.success && !item) {
         if (!item) redirect("/creator/items");
@@ -83,9 +104,10 @@ export default function CreateItemForm({ item }: CreateItemFormProps) {
       if (result.success && item) {
         toast({
           title: "Success",
-          description: "Item updated successfully.",
+          description: publishOnSave ? "Item published successfully." : "Item updated successfully.",
         });
-        redirect("/creator/items");
+        if (publishOnSave) redirect("/creator/items");
+        else setStatus("draft");
       }
 
       if (!result.success && result.errors) {
@@ -96,7 +118,7 @@ export default function CreateItemForm({ item }: CreateItemFormProps) {
         });
       }
     });
-  }
+  };
 
   async function handlePublish() {
     startTransitionPublish(async () => {
@@ -121,6 +143,11 @@ export default function CreateItemForm({ item }: CreateItemFormProps) {
       }
     });
   }
+
+  const handleCancel = () => {
+    setIsDialogOpen(false);
+    setPendingValues(null);
+  };
 
   return (
     <>
@@ -169,8 +196,20 @@ export default function CreateItemForm({ item }: CreateItemFormProps) {
               Cancel
             </Link>
           </Button>
+          {status === "draft" && (
+            <Button type="submit" form="create-item-form" disabled={!form.formState.isDirty || isPending} onClick={() => setPublishOnSave(true)}>
+              {isPending && publishOnSave ? (
+                <>
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  Saving...
+                </>
+              ) : (
+                "Save & Publish"
+              )}
+            </Button>
+          )}
           <Button type="submit" form="create-item-form" disabled={!form.formState.isDirty || isPending}>
-            {isPending ? (
+            {isPending && !publishOnSave ? (
               <>
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                 Saving...
@@ -184,7 +223,7 @@ export default function CreateItemForm({ item }: CreateItemFormProps) {
         </div>
       </div>
       <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4" id="create-item-form">
+        <form onSubmit={form.handleSubmit(handleSubmit)} className="space-y-4" id="create-item-form">
           <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
             <div className="space-y-6">
               <ImageUploader images={images} setImages={setImages} form={form} itemId={item?.id} maxFileSize={maxFileSizeImages} />
@@ -194,6 +233,21 @@ export default function CreateItemForm({ item }: CreateItemFormProps) {
           </div>
         </form>
       </Form>
+
+      <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>{publishOnSave ? "Confirm Save and Publish" : "This action will unpublish your item"}</DialogTitle>
+            <DialogDescription>Are you sure you want to save the item?</DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button variant="outline" onClick={handleCancel}>
+              Cancel
+            </Button>
+            <Button onClick={handleConfirm}>{publishOnSave ? "Save & Publish" : "Save"}</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </>
   );
 }
