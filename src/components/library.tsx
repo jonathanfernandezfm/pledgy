@@ -282,12 +282,6 @@ export function Library({ items, royalties, campaign }: LibraryProps) {
                   {item.files.filter((f) => f.type === "file").length}
                 </div>
                 <div className="flex flex-wrap gap-2">
-                  <Button variant="outline" size="sm" asChild>
-                    <Link href={`${pathname}/items/${item.id}`}>
-                      <Eye className="mr-1 h-4 w-4" />
-                      Open
-                    </Link>
-                  </Button>
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
                       <Button variant="outline" size="sm">
@@ -296,16 +290,64 @@ export function Library({ items, royalties, campaign }: LibraryProps) {
                       </Button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end">
-                      <DropdownMenuItem onClick={() => handleDownloadAllImages(item)}>
-                        <ImageIcon className="mr-2 h-4 w-4" />
-                        Download Images
-                      </DropdownMenuItem>
-                      <DropdownMenuItem onClick={() => handleDownloadAllFiles(item)}>
-                        <FileText className="mr-2 h-4 w-4" />
-                        Download Files
-                      </DropdownMenuItem>
+                      <DropdownMenuSub>
+                        <DropdownMenuSubTrigger>
+                          <ImageIcon className="mr-2 h-4 w-4" />
+                          Download Images
+                        </DropdownMenuSubTrigger>
+                        <DropdownMenuPortal>
+                          <DropdownMenuSubContent>
+                            <DropdownMenuItem onClick={() => handleDownloadAllImages(item)} className="cursor-pointer">
+                              <Package />
+                              <span>All (zip)</span>
+                            </DropdownMenuItem>
+                            {item.files
+                              .filter((f) => f.type === "image")
+                              .map((image) => (
+                                <DropdownMenuItem key={image.id} asChild>
+                                  <a href={getImagesLink(image.url)} download={image?.name} onClick={() => trackClick(item, image)} className="flex cursor-pointer items-center gap-2">
+                                    <ImageIcon className="h-4 w-4" />
+                                    {image.name}
+                                    <span className="sr-only">Download {image?.name}</span>
+                                  </a>
+                                </DropdownMenuItem>
+                              ))}
+                          </DropdownMenuSubContent>
+                        </DropdownMenuPortal>
+                      </DropdownMenuSub>
+                      <DropdownMenuSub>
+                        <DropdownMenuSubTrigger>
+                          <FileText className="mr-2 h-4 w-4" />
+                          Download Files
+                        </DropdownMenuSubTrigger>
+                        <DropdownMenuPortal>
+                          <DropdownMenuSubContent>
+                            <DropdownMenuItem onClick={() => handleDownloadAllFiles(item)} className="cursor-pointer">
+                              <Package />
+                              <span>All</span>
+                            </DropdownMenuItem>
+                            {item.files
+                              .filter((f) => f.type === "file")
+                              .map((file) => (
+                                <DropdownMenuItem key={file.id} asChild>
+                                  <a href={getFilesLink(file.url)} download={file.name} onClick={() => trackClick(item, file)} className="flex cursor-pointer items-center gap-2">
+                                    <Package />
+                                    {file.name}
+                                    <span className="sr-only">Download {file.name}</span>
+                                  </a>
+                                </DropdownMenuItem>
+                              ))}
+                          </DropdownMenuSubContent>
+                        </DropdownMenuPortal>
+                      </DropdownMenuSub>
                     </DropdownMenuContent>
                   </DropdownMenu>
+                  <Button variant="outline" size="sm" asChild>
+                    <Link href={`${pathname}/items/${item.id}`}>
+                      <Eye className="mr-1 h-4 w-4" />
+                      Open
+                    </Link>
+                  </Button>
                 </div>
               </CardFooter>
             </Card>

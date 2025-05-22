@@ -19,7 +19,13 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     <html lang="en" className={`${GeistSans.variable}`}>
       <body>
         <PostHogProvider>
-          <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
+          <ThemeProvider
+            attribute="class"
+            defaultTheme="system"
+            themes={["light", "dark", "clean-slate", "clean-slate-light", "caffeine-light", "caffeine", "solar-dusk", "solar-dusk-light"]}
+            enableSystem
+            disableTransitionOnChange
+          >
             <SessionProvider>
               <BillingProvider>
                 <DownloadQueueProvider>{children}</DownloadQueueProvider>

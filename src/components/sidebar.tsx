@@ -2,10 +2,8 @@ import { Logo } from "@/components/logo";
 import { NavUser } from "@/components/nav-user";
 import { SidebarMenuContent } from "@/components/sidebar-content";
 import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader, SidebarRail, SidebarTrigger } from "@/components/ui/sidebar";
-import LogoIcon from "@/public/favicon.png";
 import { signOut } from "@/server/auth";
 import { AuthError } from "next-auth";
-import Image from "next/image";
 import Link from "next/link";
 
 export function SidebarMain() {
@@ -29,8 +27,7 @@ export function SidebarMain() {
       <SidebarHeader>
         <div className="flex items-center justify-center p-4 group-data-[collapsible=icon]:mt-16 group-data-[collapsible=icon]:p-0">
           <Link href="/home" className="flex items-center">
-            <Logo width={180} height={40} className="h-10 w-auto group-data-[collapsible=icon]:hidden" />
-            <Image src={LogoIcon} alt="Logo" width={30} height={30} className="hidden group-data-[collapsible=icon]:block" />
+            <Logo width={180} height={40} className="h-10 w-auto group-data-[collapsible=icon]:ml-14 group-data-[collapsible=icon]:h-6" />
           </Link>
         </div>
       </SidebarHeader>
