@@ -8,7 +8,7 @@ import { type Campaign } from "@/schemas/Campaign";
 import { useSession } from "next-auth/react";
 import Image from "next/image";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { redirect, usePathname } from "next/navigation";
 import { useMemo } from "react";
 
 export function NavPledges({ onNavigate }: { onNavigate?: () => void }) {
@@ -28,6 +28,10 @@ export function NavPledges({ onNavigate }: { onNavigate?: () => void }) {
 
     return all;
   }, [creator.pledges, user.relations]);
+
+  if (pathname === "/home" && campaigns?.length && campaigns[0]) {
+    redirect(`/${campaigns[0].campaign.attributes.name.toLocaleLowerCase().replaceAll(" ", "-")}`);
+  }
 
   return (
     <div className="flex w-full flex-col items-center gap-2">

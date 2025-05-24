@@ -31,7 +31,7 @@ export default async function ProtectedLayout({ children }: Readonly<{ children:
     <PatreonProvider data={userData} extraCampaignsAllowed={allowedCampaigns}>
       <SidebarProvider>
         <SidebarMain />
-        <SidebarInset className="relative p-6 pt-16 sm:pt-6">{children}</SidebarInset>
+        <SidebarInset className="bg-workspace relative p-6 pt-16 sm:pt-6">{children}</SidebarInset>
       </SidebarProvider>
       <Toaster />
       <DownloadQueue />
