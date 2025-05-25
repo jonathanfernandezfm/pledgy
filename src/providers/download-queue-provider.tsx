@@ -108,7 +108,6 @@ export function DownloadQueueProvider({ children }: { children: React.ReactNode 
   const cancelDownload = useCallback(
     (id: string) => {
       const download = downloads.find((d) => d.id === id);
-      console.log(id, downloads);
       if (download?.controller) download.controller.abort();
 
       setDownloads((prev) => prev.filter((d) => d.id !== id));

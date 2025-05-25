@@ -59,8 +59,6 @@ export const PatreonProvider: FC<PatreonProviderProps> = ({ children, data, extr
   useEffect(() => {
     if (!data) return;
 
-    console.log(data);
-
     const parsedData = parseCurrentUserPledges(data?.data.relationships?.pledges?.data ?? [], data.included);
     setUserPledges(parsedData);
 
