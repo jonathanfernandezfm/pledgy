@@ -16,7 +16,7 @@ import {
   DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { getFilesLink, getImagesLink } from "@/lib/utils";
+import { cn, getFilesLink, getImagesLink } from "@/lib/utils";
 import { useDownloadQueue } from "@/providers/download-queue-provider";
 import { months } from "@/schemas/CreateItemSchema";
 import { type File, type Item } from "@prisma/client";
@@ -203,157 +203,8 @@ export function Library({ items, royalties, campaign }: LibraryProps) {
       />
       <div className="space-y-6 pt-10 md:pt-[180px]">
         <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-5">
-          {filteredRewards.map((item) => (
-            <Card key={item.id} className="overflow-hidde relative flex flex-col border-[1px] border-amber-400/30">
-              <Dialog open={selectedItem === item.id} onOpenChange={(open) => setSelectedItem(open ? item.id : null)}>
-                <DialogTrigger asChild>
-                  <Button
-                    variant="ghost"
-                    className="absolute right-2 top-2 z-10 h-8 w-8 rounded-full bg-background/80 p-0"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      setSelectedItem(item.id);
-                    }}
-                  >
-                    <Eye className="h-4 w-4" />
-                    <span className="sr-only">View images</span>
-                  </Button>
-                </DialogTrigger>
-                <DialogTitle hidden>View images</DialogTitle>
-                <DialogContent className="max-w-4xl">
-                  <div className="space-y-4">
-                    <h2 className="text-xl font-bold hover:underline">{item.title}</h2>
-                    <div className="relative aspect-video">
-                      <ImageCarousel images={item.files.filter((f) => f.type === "image")} />
-                    </div>
-                    <div className="mt-2 flex gap-2">
-                      {item.files
-                        .filter((f) => f.type === "image")
-                        .map((image) => (
-                          <div key={image.id} className="relative aspect-square flex-1 overflow-hidden rounded-md border">
-                            <Image src={getImagesLink(image.url) || "/placeholder.svg"} alt={image.name} width={800} height={800} className="object-cover" />
-                          </div>
-                        ))}
-                    </div>
-                  </div>
-                </DialogContent>
-              </Dialog>
-
-              <div className="relative">
-                {item.files.filter((f) => f.type === "image").length > 0 ? (
-                  <ImageCarousel images={item.files.filter((f) => f.type === "image")} />
-                ) : (
-                  <div className="flex aspect-video items-center justify-center bg-muted">
-                    <ImageIcon className="h-10 w-10 text-muted-foreground" />
-                  </div>
-                )}
-              </div>
-
-              <CardContent className="flex-1 p-4">
-                <div className="mb-2 flex flex-wrap items-center justify-between">
-                  <div className="flex flex-wrap gap-1">
-                    {item.month && (
-                      <Badge variant="outline" className="text-xs capitalize">
-                        {months[item.month]} {item.year}
-                      </Badge>
-                    )}
-                    <Badge variant="outline" className="gap-1 bg-amber-400 text-xs capitalize text-orange-950">
-                      <Gift className="h-3 w-3" />
-                      Reward
-                    </Badge>
-                    {item.tags.map((tag) => (
-                      <Badge key={tag} variant="outline" className="text-xs capitalize">
-                        {tag}
-                      </Badge>
-                    ))}
-                  </div>
-                </div>
-                <Link href={`${pathname}/items/${item.id}`}>
-                  <h3 className="mb-1 line-clamp-1 text-lg font-semibold hover:underline">{item.title}</h3>
-                </Link>
-                <p className="line-clamp-2 text-sm text-muted-foreground">{item.description}</p>
-              </CardContent>
-
-              <CardFooter className="flex flex-wrap items-center justify-between gap-y-1 p-4 pt-0">
-                <div className="flex items-center gap-1 text-xs text-muted-foreground">
-                  <ImageIcon className="h-3 w-3" />
-                  {item.files.filter((f) => f.type === "image").length}
-                  <FileText className="ml-2 h-3 w-3" />
-                  {item.files.filter((f) => f.type === "file").length}
-                </div>
-                <div className="flex flex-wrap gap-2">
-                  <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                      <Button variant="outline" size="sm">
-                        <DownloadIcon className="mr-1 h-4 w-4" />
-                        Download
-                      </Button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end">
-                      <DropdownMenuSub>
-                        <DropdownMenuSubTrigger>
-                          <ImageIcon className="mr-2 h-4 w-4" />
-                          Download Images
-                        </DropdownMenuSubTrigger>
-                        <DropdownMenuPortal>
-                          <DropdownMenuSubContent>
-                            <DropdownMenuItem onClick={() => handleDownloadAllImages(item)} className="cursor-pointer">
-                              <Package />
-                              <span>All (zip)</span>
-                            </DropdownMenuItem>
-                            {item.files
-                              .filter((f) => f.type === "image")
-                              .map((image) => (
-                                <DropdownMenuItem key={image.id} asChild>
-                                  <a href={getImagesLink(image.url)} download={image?.name} onClick={() => trackClick(item, image)} className="flex cursor-pointer items-center gap-2">
-                                    <ImageIcon className="h-4 w-4" />
-                                    {image.name}
-                                    <span className="sr-only">Download {image?.name}</span>
-                                  </a>
-                                </DropdownMenuItem>
-                              ))}
-                          </DropdownMenuSubContent>
-                        </DropdownMenuPortal>
-                      </DropdownMenuSub>
-                      <DropdownMenuSub>
-                        <DropdownMenuSubTrigger>
-                          <FileText className="mr-2 h-4 w-4" />
-                          Download Files
-                        </DropdownMenuSubTrigger>
-                        <DropdownMenuPortal>
-                          <DropdownMenuSubContent>
-                            <DropdownMenuItem onClick={() => handleDownloadAllFiles(item)} className="cursor-pointer">
-                              <Package />
-                              <span>All</span>
-                            </DropdownMenuItem>
-                            {item.files
-                              .filter((f) => f.type === "file")
-                              .map((file) => (
-                                <DropdownMenuItem key={file.id} asChild>
-                                  <a href={getFilesLink(file.url)} download={file.name} onClick={() => trackClick(item, file)} className="flex cursor-pointer items-center gap-2">
-                                    <Package />
-                                    {file.name}
-                                    <span className="sr-only">Download {file.name}</span>
-                                  </a>
-                                </DropdownMenuItem>
-                              ))}
-                          </DropdownMenuSubContent>
-                        </DropdownMenuPortal>
-                      </DropdownMenuSub>
-                    </DropdownMenuContent>
-                  </DropdownMenu>
-                  <Button variant="outline" size="sm" asChild>
-                    <Link href={`${pathname}/items/${item.id}`}>
-                      <Eye className="mr-1 h-4 w-4" />
-                      Open
-                    </Link>
-                  </Button>
-                </div>
-              </CardFooter>
-            </Card>
-          ))}
-          {filteredItems.map((item) => (
-            <Card key={item.id} className="relative flex flex-col overflow-hidden">
+          {[...filteredRewards.map((f) => ({ ...f, reward: true })), ...filteredItems.map((f) => ({ ...f, reward: false }))].map((item) => (
+            <Card key={item.id} className={cn("relative flex flex-col overflow-hidden", item.reward && "border-[1px] border-amber-400/30")}>
               <Dialog open={selectedItem === item.id} onOpenChange={(open) => setSelectedItem(open ? item.id : null)}>
                 <DialogTrigger asChild>
                   <Button
@@ -409,6 +260,12 @@ export function Library({ items, royalties, campaign }: LibraryProps) {
                         {months[item.month]} {item.year}
                       </Badge>
                     )}
+                    {item.reward && (
+                      <Badge variant="outline" className="gap-1 bg-amber-400 text-xs capitalize text-orange-950">
+                        <Gift className="h-3 w-3" />
+                        Reward
+                      </Badge>
+                    )}
                     {item.tags.map((tag) => (
                       <Badge key={tag} variant="outline" className="text-xs capitalize">
                         {tag}
@@ -495,9 +352,6 @@ export function Library({ items, royalties, campaign }: LibraryProps) {
                     </Link>
                   </Button>
                 </div>
-                {/* <Button variant="ghost" size="icon" className="h-8 w-8">
-                <MoreHorizontal className="h-4 w-4" />
-              </Button> */}
               </CardFooter>
             </Card>
           ))}
