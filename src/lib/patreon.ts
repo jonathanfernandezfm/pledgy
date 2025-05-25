@@ -33,9 +33,13 @@ export const loadUserAndCampaign = cache(async (auth: string, userId: string): P
     .catch((err) => console.log(err)) as Promise<PatreonResponse<UserPatreon>>;
 });
 
-export const loadCampaignAllowedBySlug = cache(async (auth: string, user: User, patreonSlug?: string): Promise<CampaignParsed | CampaignParsed[]> => {
-  const allowedCampaigns = await Promise.all(user?.allowedCampaigns.map(async (c: string) => await loadUserAndCampaign(auth, c)));
-  const campaigns = allowedCampaigns.filter((c) => !!c.included);
+export const loadCampaignAllowedBySlug = cache(async (auth: string, user: User, patreonSlug?: string): Promise<CampaignParsed | CampaignParsed[] | undefined> => {
+  if (!user?.allowedCampaigns || user.allowedCampaigns.length === 0) {
+    return undefined;
+  }
+
+  const allowedCampaigns = await Promise.all(user.allowedCampaigns.map(async (c: string) => await loadUserAndCampaign(auth, c)));
+  const campaigns = allowedCampaigns.filter((c) => !!c && !!c.included);
 
   console.log("loading campaign", auth, user);
   if (patreonSlug && campaigns?.length > 0) {
