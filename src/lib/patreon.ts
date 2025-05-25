@@ -21,11 +21,11 @@ export const loadUserAndCampaign = cache(async (auth: string, userId: string): P
 });
 
 export const loadCampaignAllowedBySlug = cache(async (auth: string, user: User, patreonSlug?: string): Promise<CampaignParsed | CampaignParsed[]> => {
-  console.log("loading campaign");
   const allowedCampaigns = await Promise.all(user?.allowedCampaigns.map(async (c: string) => await loadUserAndCampaign(auth, c)));
+  console.log("loading campaign", allowedCampaigns, patreonSlug);
   if (patreonSlug) {
-    const allowedCreator = allowedCampaigns.find((c) => c.included.find((i: any) => i.type === "campaign" && (i.attributes.name as string).toLocaleLowerCase() === patreonSlug.replaceAll("-", " ")));
-    const allowedCampaign = allowedCreator?.included.find((i: any) => i.type === "campaign" && (i.attributes.name as string).toLocaleLowerCase() === patreonSlug.replaceAll("-", " "));
+    const allowedCreator = allowedCampaigns?.find((c) => c.included.find((i: any) => i.type === "campaign" && (i.attributes.name as string).toLocaleLowerCase() === patreonSlug.replaceAll("-", " ")));
+    const allowedCampaign = allowedCreator?.included?.find((i: any) => i.type === "campaign" && (i.attributes.name as string).toLocaleLowerCase() === patreonSlug.replaceAll("-", " "));
     return {
       id: allowedCampaign.id,
       name: allowedCampaign.attributes.name,
@@ -34,14 +34,14 @@ export const loadCampaignAllowedBySlug = cache(async (auth: string, user: User, 
       url: allowedCampaign.attributes.url,
     };
   } else {
-    console.log("crasging");
+    console.log("crasging", allowedCampaigns);
 
     const allowedCreator = allowedCampaigns.map((c) => ({
-      id: c.included.find((i: any) => i.type === "campaign").id,
-      name: c.included.find((i: any) => i.type === "campaign").attributes.name,
-      creation_name: c.included.find((i: any) => i.type === "campaign").attributes.creation_name,
-      image: c.included.find((i: any) => i.type === "campaign").attributes.avatar_photo_url,
-      url: c.included.find((i: any) => i.type === "campaign").attributes.url,
+      id: c.included?.find((i: any) => i.type === "campaign").id,
+      name: c.included?.find((i: any) => i.type === "campaign").attributes.name,
+      creation_name: c.included?.find((i: any) => i.type === "campaign").attributes.creation_name,
+      image: c.included?.find((i: any) => i.type === "campaign").attributes.avatar_photo_url,
+      url: c.included?.find((i: any) => i.type === "campaign").attributes.url,
     }));
     return allowedCreator;
   }
