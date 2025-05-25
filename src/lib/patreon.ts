@@ -15,17 +15,17 @@ export const loadCurrentUser = cache(async (auth: string): Promise<PatreonRespon
 export const loadUserAndCampaign = cache(async (auth: string, userId: string): Promise<PatreonResponse<UserPatreon>> => {
   console.log(`https://www.patreon.com/api/user/${userId}`);
   return fetch(`https://www.patreon.com/api/user/${userId}`)
+    .then((res) => res.json())
     .then((res) => {
       console.log(res);
-      return res;
+      return res as PatreonResponse<UserPatreon>;
     })
-    .then((res) => res.json())
     .catch((err) => console.log(err)) as Promise<PatreonResponse<UserPatreon>>;
 });
 
 export const loadCampaignAllowedBySlug = cache(async (auth: string, user: User, patreonSlug?: string): Promise<CampaignParsed | CampaignParsed[]> => {
   const allowedCampaigns = await Promise.all(user?.allowedCampaigns.map(async (c: string) => await loadUserAndCampaign(auth, c)));
-  console.log("loading campaign", user, allowedCampaigns, patreonSlug, await loadUserAndCampaign(auth, user.allowedCampaigns[0]!));
+  console.log("loading campaign", auth, user, allowedCampaigns, patreonSlug, await loadUserAndCampaign(auth, user.allowedCampaigns[0]!));
   if (patreonSlug) {
     const allowedCreator = allowedCampaigns?.find((c) => c.included.find((i: any) => i.type === "campaign" && (i.attributes.name as string).toLocaleLowerCase() === patreonSlug.replaceAll("-", " ")));
     const allowedCampaign = allowedCreator?.included?.find((i: any) => i.type === "campaign" && (i.attributes.name as string).toLocaleLowerCase() === patreonSlug.replaceAll("-", " "));
