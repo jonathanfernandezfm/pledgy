@@ -35,9 +35,11 @@ export const loadUserAndCampaign = cache(async (auth: string, userId: string): P
 
 export const loadCampaignAllowedBySlug = cache(async (auth: string, user: User, patreonSlug?: string): Promise<CampaignParsed | CampaignParsed[]> => {
   const allowedCampaigns = await Promise.all(user?.allowedCampaigns.map(async (c: string) => await loadUserAndCampaign(auth, c)));
+  const campaigns = allowedCampaigns.filter((c) => !!c.included);
+
   console.log("loading campaign", auth, user);
-  if (patreonSlug) {
-    const allowedCreator = allowedCampaigns?.find((c) => c.included.find((i: any) => i.type === "campaign" && (i.attributes.name as string).toLocaleLowerCase() === patreonSlug.replaceAll("-", " ")));
+  if (patreonSlug && campaigns?.length > 0) {
+    const allowedCreator = campaigns?.find((c) => c.included.find((i: any) => i.type === "campaign" && (i.attributes.name as string).toLocaleLowerCase() === patreonSlug.replaceAll("-", " ")));
     const allowedCampaign = allowedCreator?.included?.find((i: any) => i.type === "campaign" && (i.attributes.name as string).toLocaleLowerCase() === patreonSlug.replaceAll("-", " "));
     return {
       id: allowedCampaign.id,
@@ -46,10 +48,8 @@ export const loadCampaignAllowedBySlug = cache(async (auth: string, user: User, 
       image: allowedCampaign.attributes.avatar_photo_url,
       url: allowedCampaign.attributes.url,
     };
-  } else {
-    console.log("crasging", allowedCampaigns);
-
-    const allowedCreator = allowedCampaigns.map((c) => ({
+  } else if (campaigns.length > 0) {
+    const allowedCreator = campaigns.map((c) => ({
       id: c.included?.find((i: any) => i.type === "campaign").id,
       name: c.included?.find((i: any) => i.type === "campaign").attributes.name,
       creation_name: c.included?.find((i: any) => i.type === "campaign").attributes.creation_name,
