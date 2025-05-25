@@ -22,7 +22,7 @@ export const loadUserAndCampaign = cache(async (auth: string, userId: string): P
 
 export const loadCampaignAllowedBySlug = cache(async (auth: string, user: User, patreonSlug?: string): Promise<CampaignParsed | CampaignParsed[]> => {
   const allowedCampaigns = await Promise.all(user?.allowedCampaigns.map(async (c: string) => await loadUserAndCampaign(auth, c)));
-  console.log("loading campaign", allowedCampaigns, patreonSlug);
+  console.log("loading campaign", user, allowedCampaigns, patreonSlug, await loadUserAndCampaign(auth, user.allowedCampaigns[0]!));
   if (patreonSlug) {
     const allowedCreator = allowedCampaigns?.find((c) => c.included.find((i: any) => i.type === "campaign" && (i.attributes.name as string).toLocaleLowerCase() === patreonSlug.replaceAll("-", " ")));
     const allowedCampaign = allowedCreator?.included?.find((i: any) => i.type === "campaign" && (i.attributes.name as string).toLocaleLowerCase() === patreonSlug.replaceAll("-", " "));
