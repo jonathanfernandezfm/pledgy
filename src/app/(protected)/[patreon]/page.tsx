@@ -2,8 +2,8 @@ import { Library } from "@/components/library";
 import { LibraryCarrousel } from "@/components/library-carrousel";
 import { pledgeConditionsDB } from "@/data/permissions";
 import { validateSession } from "@/lib/auth";
-import { calculateRewardMonth, loadCampaignAllowedBySlug, loadCurrentUser, parseCurrentUserPledges } from "@/lib/patreon";
-import { type CampaignParsed } from "@/schemas/Campaign";
+import { calculateRewardMonth, loadCurrentUser, parseCurrentUserPledges } from "@/lib/patreon";
+import { extractAllowedCampaigns } from "@/lib/utils";
 import { months } from "@/schemas/CreateItemSchema";
 import { type PledgeData } from "@/schemas/UserPatreon";
 import { db } from "@/server/db";
@@ -104,13 +104,11 @@ export default async function PledgeCampaign({ params }: Readonly<{ params: Prom
     },
   });
 
-  console.log(user);
-
   // IF USER HAS SPECIAL ACCESS TO CAMPAIGN
-  if (user?.allowedCampaigns.length) {
-    const allowedCampaign = (await loadCampaignAllowedBySlug(session.accessToken, user, patreon)) as CampaignParsed;
+  if (user?.allowedCampaigns) {
+    const campaigns = extractAllowedCampaigns(user);
+    const allowedCampaign = campaigns.find((c) => c.name.toLocaleLowerCase() === patreon.replaceAll("-", " ") || c.creation_name.toLocaleLowerCase() === patreon.replaceAll("-", " "));
 
-    console.log(allowedCampaign);
     if (allowedCampaign) {
       const items = await db.item.findMany({
         where: {
@@ -156,12 +154,8 @@ export default async function PledgeCampaign({ params }: Readonly<{ params: Prom
 
   // IF USER HAS NO SPECIAL ACCESS TO CAMPAIGN
   const userData = await loadCurrentUser(session.accessToken);
-  console.log(userData);
   const parsedData = parseCurrentUserPledges(userData?.data.relationships.pledges?.data, userData.included);
-
-  console.log(parsedData);
   const campaign = Object.values(parsedData)?.find((campaign) => campaign.campaign.name.toLocaleLowerCase() === patreon.replaceAll("-", " "));
-  console.log(campaign);
 
   if (!campaign) {
     redirect("/home");

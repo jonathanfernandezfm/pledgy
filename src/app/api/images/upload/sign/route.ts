@@ -22,8 +22,6 @@ export async function GET(req: NextRequest) {
     UploadId: uploadId,
   };
 
-  console.log("partParams", partParams);
-
   const command = new UploadPartCommand(partParams);
   const signedUrl = await getSignedUrl(s3, command, { expiresIn: 3600 }); // 1 hour expiry
 

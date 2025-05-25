@@ -1,4 +1,6 @@
 import { env } from "@/env";
+import { type CampaignParsed } from "@/schemas/Campaign";
+import { type User } from "@prisma/client";
 import { clsx, type ClassValue } from "clsx";
 import crypto from "crypto";
 import { twMerge } from "tailwind-merge";
@@ -91,4 +93,17 @@ export const formatFileSize = (bytes: number) => {
   else if (bytes < 1073741824) return (bytes / 1048576).toFixed(1) + " MB";
   else if (bytes < 1099511627776) return (bytes / 1073741824).toFixed(1) + " GB";
   else return (bytes / 1099511627776).toFixed(1) + " TB";
+};
+
+export const extractAllowedCampaigns = (user: User) => {
+  const allowedCampaigns: CampaignParsed[] = [];
+  if (user.allowedCampaigns) {
+    if (Array.isArray(user.allowedCampaigns)) {
+      user.allowedCampaigns.forEach((item) => {
+        allowedCampaigns.push(item as unknown as CampaignParsed);
+      });
+    }
+  }
+
+  return allowedCampaigns;
 };

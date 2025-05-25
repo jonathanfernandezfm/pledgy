@@ -1,8 +1,8 @@
 import { CampaignLibrary } from "@/app/(protected)/[patreon]/page";
 import { LibraryCarrousel } from "@/components/library-carrousel";
 import { validateSession } from "@/lib/auth";
-import { loadCampaignAllowedBySlug, loadCurrentUser, parseCurrentUserPledges } from "@/lib/patreon";
-import { type CampaignParsed } from "@/schemas/Campaign";
+import { loadCurrentUser, parseCurrentUserPledges } from "@/lib/patreon";
+import { extractAllowedCampaigns } from "@/lib/utils";
 import { type PledgeData } from "@/schemas/UserPatreon";
 import { db } from "@/server/db";
 import { type File, type Item } from "@prisma/client";
@@ -21,9 +21,8 @@ export default async function Home() {
   const campaignSpecialAccess = [] as PledgeData[];
   const campaignItems: Record<string, (Item & { files: File[] })[]> = {};
   // IF USER HAS SPECIAL ACCESS TO CAMPAIGN
-  if (user?.allowedCampaigns.length) {
-    const allowedCampaigns = (await loadCampaignAllowedBySlug(session.accessToken, user)) as CampaignParsed[];
-    console.log("allowed CAMPAIGNS", allowedCampaigns);
+  if (user?.allowedCampaigns) {
+    const allowedCampaigns = extractAllowedCampaigns(user);
 
     if (allowedCampaigns) {
       for (const campaign of allowedCampaigns) {
@@ -70,7 +69,6 @@ export default async function Home() {
   const userData = await loadCurrentUser(session.accessToken);
   const campaigns = parseCurrentUserPledges(userData?.data.relationships.pledges?.data, userData.included);
 
-  console.log(campaignSpecialAccess);
   return (
     <>
       {Object.values(campaignSpecialAccess).map((campaign: PledgeData) => (

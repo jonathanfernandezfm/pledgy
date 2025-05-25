@@ -18,4 +18,5 @@ export interface CampaignParsed {
   creation_name: string;
   image: string;
   url: string;
+  providerAccoundId: string;
 }

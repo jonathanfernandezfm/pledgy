@@ -1,8 +1,8 @@
 import { ItemDetails } from "@/components/item-details";
 import { pledgeConditionsDB } from "@/data/permissions";
 import { validateSession } from "@/lib/auth";
-import { calculateRewardMonth, loadCampaignAllowedBySlug, loadCurrentUser, parseCurrentUserPledges } from "@/lib/patreon";
-import { type CampaignParsed } from "@/schemas/Campaign";
+import { calculateRewardMonth, loadCurrentUser, parseCurrentUserPledges } from "@/lib/patreon";
+import { extractAllowedCampaigns } from "@/lib/utils";
 import { months } from "@/schemas/CreateItemSchema";
 import { db } from "@/server/db";
 import { redirect } from "next/navigation";
@@ -19,8 +19,9 @@ export default async function ItemPage({ params }: { params: Promise<{ itemId: s
   });
 
   // IF USER HAS SPECIAL ACCESS TO CAMPAIGN
-  if (user?.allowedCampaigns.length) {
-    const allowedCampaign = (await loadCampaignAllowedBySlug(session.accessToken, user, patreon)) as CampaignParsed;
+  if (user?.allowedCampaigns) {
+    const campaigns = extractAllowedCampaigns(user);
+    const allowedCampaign = campaigns.find((c) => c.name.toLocaleLowerCase() === patreon.replaceAll("-", " ") || c.creation_name.toLocaleLowerCase() === patreon.replaceAll("-", " "));
 
     if (allowedCampaign) {
       const item = await db.item.findUnique({

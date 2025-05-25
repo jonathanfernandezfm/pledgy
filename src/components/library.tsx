@@ -111,7 +111,6 @@ export function Library({ items, royalties, campaign }: LibraryProps) {
   const [selectedTags, setSelectedTags] = useState<Tag[]>([]);
   const [selectedMonths, setSelectedMonths] = useState<string[]>([]);
 
-  console.log("here");
   const filteredItems = items
     .filter(
       (item) =>
@@ -139,8 +138,6 @@ export function Library({ items, royalties, campaign }: LibraryProps) {
   const handleFilterChange = (months: string[]) => {
     setSelectedMonths(months);
   };
-
-  console.log("here1");
 
   const handleTagChange = (tags: Tag[]) => {
     setSelectedTags(tags);
@@ -189,8 +186,6 @@ export function Library({ items, royalties, campaign }: LibraryProps) {
       timestamp: new Date().toISOString(),
     });
   };
-
-  console.log("here2");
 
   return (
     <div>

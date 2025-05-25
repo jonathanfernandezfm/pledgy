@@ -1,7 +1,7 @@
-import { type Campaign, type CampaignParsed } from "@/schemas/Campaign";
+import { type Campaign } from "@/schemas/Campaign";
 import { type PatreonResponse } from "@/schemas/PatreonResponse";
 import { type Pledge, type PledgeData, type PledgeEvent, type PledgeFormatted, type UserPatreon } from "@/schemas/UserPatreon";
-import { type Item, type User } from "@prisma/client";
+import { type Item } from "@prisma/client";
 import { cache } from "react";
 
 export const loadCurrentUser = cache(async (auth: string): Promise<PatreonResponse<UserPatreon>> => {
@@ -11,57 +11,6 @@ export const loadCurrentUser = cache(async (auth: string): Promise<PatreonRespon
       "User-Agent": "node",
     },
   }).then((res) => res.json()) as Promise<PatreonResponse<UserPatreon>>;
-});
-
-export const loadUserAndCampaign = cache(async (auth: string, userId: string): Promise<PatreonResponse<UserPatreon>> => {
-  return fetch(`https://www.patreon.com/api/user/${userId}`, {
-    headers: {
-      Authorization: `Bearer ${auth}`,
-      "User-Agent": "node",
-    },
-    next: { revalidate: 180, tags: ["patreon-user"] },
-  })
-    .then((res) => {
-      console.log(res);
-      return res;
-    })
-    .then((res) => res.json())
-    .then((res) => {
-      console.log(res);
-      return res as PatreonResponse<UserPatreon>;
-    })
-    .catch((err) => console.log(err)) as Promise<PatreonResponse<UserPatreon>>;
-});
-
-export const loadCampaignAllowedBySlug = cache(async (auth: string, user: User, patreonSlug?: string): Promise<CampaignParsed | CampaignParsed[] | undefined> => {
-  if (!user?.allowedCampaigns || user.allowedCampaigns.length === 0) {
-    return undefined;
-  }
-
-  const allowedCampaigns = await Promise.all(user.allowedCampaigns.map(async (c: string) => await loadUserAndCampaign(auth, c)));
-  const campaigns = allowedCampaigns.filter((c) => !!c && !!c.included);
-
-  console.log("loading campaign", auth, user);
-  if (patreonSlug && campaigns?.length > 0) {
-    const allowedCreator = campaigns?.find((c) => c.included.find((i: any) => i.type === "campaign" && (i.attributes.name as string).toLocaleLowerCase() === patreonSlug.replaceAll("-", " ")));
-    const allowedCampaign = allowedCreator?.included?.find((i: any) => i.type === "campaign" && (i.attributes.name as string).toLocaleLowerCase() === patreonSlug.replaceAll("-", " "));
-    return {
-      id: allowedCampaign.id,
-      name: allowedCampaign.attributes.name,
-      creation_name: allowedCampaign.attributes.creation_name,
-      image: allowedCampaign.attributes.avatar_photo_url,
-      url: allowedCampaign.attributes.url,
-    };
-  } else if (campaigns.length > 0) {
-    const allowedCreator = campaigns.map((c) => ({
-      id: c.included?.find((i: any) => i.type === "campaign").id,
-      name: c.included?.find((i: any) => i.type === "campaign").attributes.name,
-      creation_name: c.included?.find((i: any) => i.type === "campaign").attributes.creation_name,
-      image: c.included?.find((i: any) => i.type === "campaign").attributes.avatar_photo_url,
-      url: c.included?.find((i: any) => i.type === "campaign").attributes.url,
-    }));
-    return allowedCreator;
-  }
 });
 
 export const loadCampaigns = cache(async (auth: string): Promise<PatreonResponse<Campaign[]>> => {
@@ -95,7 +44,6 @@ export const loadPatronsSubscribers = cache(async (auth: string, oldestItem?: It
     },
   ).then((res) => res.json())) as PatreonResponse<Pledge[]>;
 
-  console.log(pledges.data.filter((m) => m.attributes.full_name.includes("leonn")));
   const members = pledges.data.filter((member: { attributes: { patron_status: string } }) => member.attributes.patron_status === "active_patron");
 
   const currentDate = new Date();
@@ -104,7 +52,6 @@ export const loadPatronsSubscribers = cache(async (auth: string, oldestItem?: It
     const { full_name, email, patron_status, pledge_relationship_start } = pledge.attributes;
 
     const lastPledgeId = pledge.relationships.pledge_history.data.find((i) => i.type === "pledge-event" && i.id.includes("pledge_start"))?.id;
-    // console.log(JSON.stringify(pledges.data));
     const pledgeStartDate = (pledges.included.find((data: { id?: string }) => data.id === lastPledgeId) as PledgeEvent)?.attributes.date;
 
     // Convert pledge start date to Date object

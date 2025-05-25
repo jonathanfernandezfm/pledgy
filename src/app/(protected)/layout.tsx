@@ -5,9 +5,9 @@ import { SubscriptionDialog } from "@/components/subscription-dialog";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { Toaster } from "@/components/ui/toaster";
 import { validateSession } from "@/lib/auth";
-import { loadCampaignAllowedBySlug, loadCurrentUser } from "@/lib/patreon";
+import { loadCurrentUser } from "@/lib/patreon";
+import { extractAllowedCampaigns } from "@/lib/utils";
 import { PatreonProvider } from "@/providers/user-provider";
-import { type CampaignParsed } from "@/schemas/Campaign";
 import { db } from "@/server/db";
 import "@/styles/globals.css";
 
@@ -25,13 +25,11 @@ export default async function ProtectedLayout({ children }: Readonly<{ children:
     return <></>;
   }
 
-  const allowedCampaigns = (await loadCampaignAllowedBySlug(session.accessToken, user)) as CampaignParsed[];
-
   return (
-    <PatreonProvider data={userData} extraCampaignsAllowed={allowedCampaigns}>
+    <PatreonProvider data={userData} extraCampaignsAllowed={extractAllowedCampaigns(user)}>
       <SidebarProvider>
         <SidebarMain />
-        <SidebarInset className="bg-workspace relative p-6 pt-16 sm:pt-6">{children}</SidebarInset>
+        <SidebarInset className="relative bg-workspace p-6 pt-16 sm:pt-6">{children}</SidebarInset>
       </SidebarProvider>
       <Toaster />
       <DownloadQueue />

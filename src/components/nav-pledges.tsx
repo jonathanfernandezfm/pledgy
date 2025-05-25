@@ -5,6 +5,7 @@ import { SidebarMenuButton, SidebarMenuItem } from "@/components/ui/sidebar";
 import { cn } from "@/lib/utils";
 import { usePatreon } from "@/providers/user-provider";
 import { type Campaign } from "@/schemas/Campaign";
+import { Gem } from "lucide-react";
 import { useSession } from "next-auth/react";
 import Image from "next/image";
 import Link from "next/link";
@@ -58,7 +59,10 @@ export function NavPledges({ onNavigate }: { onNavigate?: () => void }) {
                 <Image src={c.image} alt="Campaign image" width={50} height={50} className="group-data-[collapsible=icon]:w-fit" />
                 <div>
                   <p className="text-sm font-medium">{c.name}</p>
-                  <p className="break-words text-xs text-muted-foreground">{c.creation_name}</p>
+                  <p className="flex items-center gap-2 break-words text-xs text-muted-foreground">
+                    <Gem size={10} />
+                    Special access
+                  </p>
                 </div>
               </div>
             </Link>
