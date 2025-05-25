@@ -8,13 +8,20 @@ export const loadCurrentUser = cache(async (auth: string): Promise<PatreonRespon
   return fetch(`https://www.patreon.com/api/oauth2/api/current_user`, {
     headers: {
       Authorization: `Bearer ${auth}`,
+      "User-Agent": "node",
     },
   }).then((res) => res.json()) as Promise<PatreonResponse<UserPatreon>>;
 });
 
 export const loadUserAndCampaign = cache(async (auth: string, userId: string): Promise<PatreonResponse<UserPatreon>> => {
   console.log(`https://www.patreon.com/api/user/${userId}`);
-  return fetch(`https://www.patreon.com/api/user/${userId}`)
+  return fetch(`https://www.patreon.com/api/user/${userId}`, {
+    headers: {
+      Authorization: `Bearer ${auth}`,
+      "User-Agent": "node",
+    },
+    next: { revalidate: 180, tags: ["patreon-user"] },
+  })
     .then((res) => res.json())
     .then((res) => {
       console.log(res);
@@ -54,6 +61,7 @@ export const loadCampaigns = cache(async (auth: string): Promise<PatreonResponse
   return fetch(`https://www.patreon.com/api/oauth2/v2/campaigns`, {
     headers: {
       Authorization: `Bearer ${auth}`,
+      "User-Agent": "node",
     },
   }).then((res) => res.json()) as Promise<PatreonResponse<Campaign[]>>;
 });
