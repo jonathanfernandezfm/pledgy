@@ -108,6 +108,7 @@ export default async function PledgeCampaign({ params }: Readonly<{ params: Prom
   if (user?.allowedCampaigns.length) {
     const allowedCampaign = (await loadCampaignAllowedBySlug(session.accessToken, user, patreon)) as CampaignParsed;
 
+    console.log(allowedCampaign);
     if (allowedCampaign) {
       const items = await db.item.findMany({
         where: {
