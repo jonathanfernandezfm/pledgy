@@ -129,7 +129,6 @@ export const loadPatronsSubscribers = cache(async (auth: string, oldestItem?: It
 });
 
 export const parseCurrentUserPledges = (pledges: Pledge[], relations: any[]): Record<string, PledgeData> => {
-  console.log("breaking all");
   const pledgeArray = pledges.map((p) => {
     const pledge = relations.find((r: any) => r.type === "pledge" && r.id === p.id) as Pledge;
     const reward = relations.find((r: any) => r.type === "reward" && r.id === pledge.relationships.reward.data.id);

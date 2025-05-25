@@ -38,7 +38,6 @@ interface ImageCarouselProps {
 }
 
 interface LibraryProps {
-  id: string;
   items: (Item & { files: File[] })[];
   royalties: (Item & { files: File[] })[];
   campaign: {
@@ -202,8 +201,8 @@ export function LibraryCarrousel({ items, royalties, campaign }: LibraryProps) {
         tags={Array.from(new Set(items.flatMap((item) => item.tags)))}
         setSearchQuery={setSearchQuery}
       />
-      <div className="space-y-6 pt-10 md:pt-[180px]">
-        <div className="max-w-[calc(100vw-400px)] overflow-x-auto pb-4">
+      <div className="space-y-6">
+        <div className="max-w-[calc(100vw-400px)] overflow-x-auto pb-2">
           <div className="flex gap-6">
             {/* Carrousel: single row, horizontal scroll */}
             {[...filteredRewards.map((f) => ({ ...f, reward: true })), ...filteredItems.map((f) => ({ ...f, reward: false }))].map((item) => (

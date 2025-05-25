@@ -10,7 +10,7 @@ import { db } from "@/server/db";
 import { type File, type Item } from "@prisma/client";
 import { redirect } from "next/navigation";
 
-export async function CampaignLibrary({ campaign, patreon, type }: { campaign: PledgeData; patreon: string; type: "library" | "carrousel" }) {
+export async function CampaignLibrary({ campaign, patreon, type, limit }: { campaign: PledgeData; patreon: string; type: "library" | "carrousel"; limit?: number }) {
   const rewardDate = calculateRewardMonth(new Date(campaign?.pledge.startDate));
 
   let itemsRoyalties: (Item & { files: File[] })[] = [];
@@ -48,6 +48,7 @@ export async function CampaignLibrary({ campaign, patreon, type }: { campaign: P
       include: {
         files: true,
       },
+      take: limit,
     });
   }
 
@@ -76,16 +77,17 @@ export async function CampaignLibrary({ campaign, patreon, type }: { campaign: P
         orderBy: { order: "asc" },
       },
     },
+    take: limit,
   });
 
   const nonRepeatedRoyalties = itemsRoyalties.filter((item) => !items.some((i) => i.id === item.id));
 
   if (type === "library") {
-    return <Library id={patreon} items={items} royalties={nonRepeatedRoyalties} campaign={campaign} />;
+    return <Library items={items} royalties={nonRepeatedRoyalties} campaign={campaign} />;
   }
 
   if (type === "carrousel") {
-    return <LibraryCarrousel id={patreon} items={items} royalties={nonRepeatedRoyalties} campaign={campaign} />;
+    return <LibraryCarrousel items={items} royalties={nonRepeatedRoyalties} campaign={campaign} />;
   }
 }
 
@@ -135,7 +137,6 @@ export default async function PledgeCampaign({ params }: Readonly<{ params: Prom
 
       return (
         <Library
-          id={patreon}
           items={items}
           royalties={[]}
           campaign={{

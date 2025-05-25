@@ -38,7 +38,6 @@ interface ImageCarouselProps {
 }
 
 interface LibraryProps {
-  id: string;
   items: (Item & { files: File[] })[];
   royalties: (Item & { files: File[] })[];
   campaign: {
