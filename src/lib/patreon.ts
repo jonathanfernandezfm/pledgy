@@ -13,11 +13,18 @@ export const loadCurrentUser = cache(async (auth: string): Promise<PatreonRespon
 });
 
 export const loadUserAndCampaign = cache(async (auth: string, userId: string): Promise<PatreonResponse<UserPatreon>> => {
+  console.log(`https://www.patreon.com/api/user/${userId}`);
   return fetch(`https://www.patreon.com/api/user/${userId}`, {
     headers: {
       Authorization: `Bearer ${auth}`,
     },
-  }).then((res) => res.json()) as Promise<PatreonResponse<UserPatreon>>;
+  })
+    .then((res) => {
+      console.log(res);
+      return res;
+    })
+    .then((res) => res.json())
+    .catch((err) => console.log(err)) as Promise<PatreonResponse<UserPatreon>>;
 });
 
 export const loadCampaignAllowedBySlug = cache(async (auth: string, user: User, patreonSlug?: string): Promise<CampaignParsed | CampaignParsed[]> => {
