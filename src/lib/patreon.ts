@@ -14,11 +14,7 @@ export const loadCurrentUser = cache(async (auth: string): Promise<PatreonRespon
 
 export const loadUserAndCampaign = cache(async (auth: string, userId: string): Promise<PatreonResponse<UserPatreon>> => {
   console.log(`https://www.patreon.com/api/user/${userId}`);
-  return fetch(`https://www.patreon.com/api/user/${userId}`, {
-    headers: {
-      Authorization: `Bearer ${auth}`,
-    },
-  })
+  return fetch(`https://www.patreon.com/api/user/${userId}`)
     .then((res) => {
       console.log(res);
       return res;
