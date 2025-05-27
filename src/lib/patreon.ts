@@ -90,7 +90,7 @@ export const parseCurrentUserPledges = (pledges: Pledge[], relations: any[]): Re
     return {
       campaign: {
         id: campaign.id,
-        description: campaign.attributes.description,
+        description: campaign.attributes.creation_name,
         name: campaign.attributes.name,
         image: campaign.attributes.avatar_photo_url,
         url: campaign.attributes.url,

@@ -47,6 +47,7 @@ export default async function Home() {
               orderBy: { order: "asc" },
             },
           },
+          take: 10,
         });
 
         campaignSpecialAccess.push({
@@ -75,7 +76,7 @@ export default async function Home() {
         <LibraryCarrousel key={campaign.campaign.name} items={campaignItems[campaign.campaign.name]!} royalties={[]} campaign={campaign} />
       ))}
       {Object.values(campaigns).map((campaign: PledgeData) => (
-        <CampaignLibrary key={campaign.campaign.id} campaign={campaign} patreon={campaign.campaign.name} type="carrousel" limit={6} />
+        <CampaignLibrary key={campaign.campaign.id} campaign={campaign} type="carrousel" limit={10} />
       ))}
     </>
   );

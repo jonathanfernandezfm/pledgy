@@ -83,7 +83,7 @@ export default async function editItem(id: string, values: z.infer<typeof Create
       tier,
       isReward,
       tags,
-      status: publishOnSave ? "published" : "draft",
+      status: publishOnSave ? "published" : item.status === "draft" ? "draft" : "published",
     },
     include: {
       files: true,

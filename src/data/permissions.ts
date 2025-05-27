@@ -12,7 +12,6 @@ export const pledgeConditionsDB = (pledgeStartDate: string) => [
       { startDate: { gte: pledgeStartDate } },
       {
         startDate: { lte: new Date() },
-        endDate: { gte: new Date() },
       },
     ],
   },

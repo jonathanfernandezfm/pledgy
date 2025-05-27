@@ -10,7 +10,7 @@ import { db } from "@/server/db";
 import { type File, type Item } from "@prisma/client";
 import { redirect } from "next/navigation";
 
-export async function CampaignLibrary({ campaign, patreon, type, limit }: { campaign: PledgeData; patreon: string; type: "library" | "carrousel"; limit?: number }) {
+export async function CampaignLibrary({ campaign, type, limit }: { campaign: PledgeData; type: "library" | "carrousel"; limit?: number }) {
   const rewardDate = calculateRewardMonth(new Date(campaign?.pledge.startDate));
 
   let itemsRoyalties: (Item & { files: File[] })[] = [];
@@ -51,6 +51,16 @@ export async function CampaignLibrary({ campaign, patreon, type, limit }: { camp
       take: limit,
     });
   }
+
+  console.log(
+    await db.item.findFirst({
+      where: {
+        title: {
+          contains: "Elektra | Bust",
+        },
+      },
+    }),
+  );
 
   const items = await db.item.findMany({
     where: {
@@ -161,5 +171,5 @@ export default async function PledgeCampaign({ params }: Readonly<{ params: Prom
     redirect("/home");
   }
 
-  return <CampaignLibrary campaign={campaign} patreon={patreon} type="library" />;
+  return <CampaignLibrary campaign={campaign} type="library" />;
 }

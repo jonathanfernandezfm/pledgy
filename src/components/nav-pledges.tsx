@@ -4,46 +4,31 @@ import { Button } from "@/components/ui/button";
 import { SidebarMenuButton, SidebarMenuItem } from "@/components/ui/sidebar";
 import { cn } from "@/lib/utils";
 import { usePatreon } from "@/providers/user-provider";
-import { type Campaign } from "@/schemas/Campaign";
 import { Gem } from "lucide-react";
 import { useSession } from "next-auth/react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useMemo } from "react";
 
 export function NavPledges({ onNavigate }: { onNavigate?: () => void }) {
-  const { user, creator, extraCampaignsAllowed } = usePatreon();
+  const { user, extraCampaignsAllowed } = usePatreon();
   const { data: session } = useSession();
   const pathname = usePathname();
 
-  const campaigns = useMemo(() => {
-    if (!user.relations) return;
-
-    const all = creator.pledges?.map((p) => {
-      const pledge = (user.relations as any[]).find((r: any) => r.id === p.id);
-      const reward = (user.relations as any[]).find((r: any) => r.id === pledge.relationships.reward.data.id);
-      const campaign = (user.relations as any[]).find((r: any) => r.id === reward.relationships.campaign.data.id);
-      return { pledge, reward, campaign: campaign as Campaign };
-    });
-
-    return all;
-  }, [creator.pledges, user.relations]);
-
   return (
     <div className="flex w-full flex-col items-center gap-2">
-      {campaigns?.map(({ campaign }) => (
+      {Object.values(user.pledges ?? {})?.map((pledge) => (
         <SidebarMenuItem
-          key={campaign.id}
-          className={cn("w-full", pathname.replaceAll("/", "") === campaign.attributes.name.toLocaleLowerCase().replaceAll(" ", "-") && "rounded-md bg-sidebar-accent")}
+          key={pledge.campaign.id}
+          className={cn("w-full", pathname.replaceAll("/", "") === pledge.campaign.name.toLocaleLowerCase().replaceAll(" ", "-") && "rounded-md bg-sidebar-accent")}
         >
           <SidebarMenuButton className="h-auto w-full group-data-[collapsible=icon]:p-0" asChild>
-            <Link href={`/${campaign.attributes.name.toLocaleLowerCase().replaceAll(" ", "-")}`} onClick={onNavigate}>
+            <Link href={`/${pledge.campaign.name.toLocaleLowerCase().replaceAll(" ", "-")}`} onClick={onNavigate}>
               <div className="flex w-full items-center gap-4">
-                <Image src={campaign.attributes.avatar_photo_image_urls.thumbnail} alt="Campaign image" width={50} height={50} className="group-data-[collapsible=icon]:w-fit" />
+                <Image src={pledge.campaign.image} alt="Campaign image" width={50} height={50} className="group-data-[collapsible=icon]:w-fit" />
                 <div>
-                  <p className="text-sm font-medium">{campaign.attributes.name}</p>
-                  <p className="break-words text-xs text-muted-foreground">{campaign.attributes.creation_name}</p>
+                  <p className="text-sm font-medium">{pledge.campaign.name}</p>
+                  <p className="break-words text-xs text-muted-foreground">{pledge.campaign.description}</p>
                 </div>
               </div>
             </Link>
@@ -70,7 +55,7 @@ export function NavPledges({ onNavigate }: { onNavigate?: () => void }) {
         </SidebarMenuItem>
       ))}
 
-      {!campaigns?.length && !extraCampaignsAllowed?.length && (
+      {!Object.keys(user.pledges ?? {})?.length && !extraCampaignsAllowed?.length && (
         <div>
           <p className="mx-auto mt-10 px-10 text-center text-sm text-muted-foreground">You do not have access to any campaign</p>
           <p className="mx-auto mt-10 px-10 text-center text-sm text-muted-foreground">

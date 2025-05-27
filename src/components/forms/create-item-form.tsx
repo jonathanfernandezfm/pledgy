@@ -81,20 +81,22 @@ export default function CreateItemForm({ item }: CreateItemFormProps) {
 
     if (publishOnSave) {
       setIsDialogOpen(true);
-    } else if (status === "published") {
-      setIsDialogOpen(true);
     } else {
-      void handleConfirm();
+      void handleConfirm(values);
     }
   };
 
-  const handleConfirm = async () => {
-    if (!pendingValues) return;
-
+  const handleConfirm = async (values?: z.infer<typeof CreateItemSchema>) => {
     setIsDialogOpen(false);
 
+    const itemValues = values ?? pendingValues;
+
+    if (!itemValues) {
+      return;
+    }
+
     startTransition(async () => {
-      const result = await editItem(item.id, pendingValues, publishOnSave);
+      const result = await editItem(item.id, itemValues, publishOnSave);
 
       if (result.success && !item) {
         if (!item) redirect("/creator/items");
@@ -107,7 +109,12 @@ export default function CreateItemForm({ item }: CreateItemFormProps) {
           description: publishOnSave ? "Item published successfully." : "Item updated successfully.",
         });
         if (publishOnSave) redirect("/creator/items");
-        else setStatus("draft");
+
+        form.reset({
+          ...itemValues,
+          images: itemValues.images ?? [],
+          files: itemValues.files ?? [],
+        });
       }
 
       if (!result.success && result.errors) {
@@ -237,14 +244,14 @@ export default function CreateItemForm({ item }: CreateItemFormProps) {
       <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>{publishOnSave ? "Confirm Save and Publish" : "This action will unpublish your item"}</DialogTitle>
+            <DialogTitle>Confirm Save and Publish</DialogTitle>
             <DialogDescription>Are you sure you want to save the item?</DialogDescription>
           </DialogHeader>
           <DialogFooter>
             <Button variant="outline" onClick={handleCancel}>
               Cancel
             </Button>
-            <Button onClick={handleConfirm}>{publishOnSave ? "Save & Publish" : "Save"}</Button>
+            <Button onClick={() => handleConfirm(form.getValues())}>{publishOnSave ? "Save & Publish" : "Save"}</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
