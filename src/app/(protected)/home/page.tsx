@@ -1,7 +1,7 @@
 import { CampaignLibrary } from "@/app/(protected)/[patreon]/page";
 import { LibraryCarrousel } from "@/components/library-carrousel";
 import { validateSession } from "@/lib/auth";
-import { loadCurrentUser, parseCurrentUserPledges } from "@/lib/patreon";
+import { getPatreonUser } from "@/lib/patreon";
 import { extractAllowedCampaigns } from "@/lib/utils";
 import { type PledgeData } from "@/schemas/UserPatreon";
 import { db } from "@/server/db";
@@ -67,15 +67,14 @@ export default async function Home() {
   }
 
   // IF USER HAS NO SPECIAL ACCESS TO CAMPAIGN
-  const userData = await loadCurrentUser(session.accessToken);
-  const campaigns = parseCurrentUserPledges(userData?.data.relationships.pledges?.data, userData.included);
+  const patreonUser = await getPatreonUser(session.accessToken);
 
   return (
     <>
       {Object.values(campaignSpecialAccess).map((campaign: PledgeData) => (
-        <LibraryCarrousel key={campaign.campaign.name} items={campaignItems[campaign.campaign.name]!} royalties={[]} campaign={campaign} />
+        <LibraryCarrousel key={campaign.campaign.name} items={campaignItems[campaign.campaign.name!] ?? []} royalties={[]} campaign={campaign} />
       ))}
-      {Object.values(campaigns).map((campaign: PledgeData) => (
+      {Object.values(patreonUser).map((campaign: PledgeData) => (
         <CampaignLibrary key={campaign.campaign.id} campaign={campaign} type="carrousel" limit={10} />
       ))}
     </>
