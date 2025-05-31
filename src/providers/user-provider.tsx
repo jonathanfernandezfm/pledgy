@@ -1,6 +1,5 @@
 "use client";
 
-import { parseCurrentUserPledges } from "@/lib/patreon";
 import { type CampaignParsed } from "@/schemas/Campaign";
 import { type MemberAttributes, type MemberResource, type PatreonResponse, type PatreonUserData, type TierAttributes } from "@/schemas/PatreonResponse";
 import { type Pledge, type PledgeData, type UserPatreon } from "@/schemas/UserPatreon";
@@ -58,8 +57,6 @@ export const PatreonProvider: FC<PatreonProviderProps> = ({ children, data, extr
   const [relations, setRelations] = useState<any>();
   const [tiers, setTiers] = useState<any>();
   const [memberships, setMemberships] = useState<PledgeData[]>([]);
-
-  const [userPledges, setUserPledges] = useState<Record<string, PledgeData>>();
 
   useEffect(() => {
     if (!data) return;
@@ -119,9 +116,6 @@ export const PatreonProvider: FC<PatreonProviderProps> = ({ children, data, extr
 
     setMemberships(membershipsPopulated);
 
-    const parsedData = parseCurrentUserPledges(data?.data.relationships?.pledges?.data ?? [], data.included);
-    setUserPledges(parsedData);
-
     const tiers = data.included
       ?.filter((i) => i.type === "reward" && i.relationships?.campaign?.data.id === data.data.relationships?.campaign?.data.id)
       .filter((i) => !i.attributes.is_free_tier)
@@ -156,7 +150,6 @@ export const PatreonProvider: FC<PatreonProviderProps> = ({ children, data, extr
         name,
         avatar,
         url,
-        pledges: userPledges,
         relations,
       },
       creator: {
@@ -165,7 +158,7 @@ export const PatreonProvider: FC<PatreonProviderProps> = ({ children, data, extr
         tiers,
       },
     }),
-    [email, name, avatar, url, avatarCreator, pledges, relations, tiers, userPledges],
+    [email, name, avatar, url, avatarCreator, pledges, relations, tiers],
   );
 
   return <PatreonContext.Provider value={context}>{children}</PatreonContext.Provider>;

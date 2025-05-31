@@ -25,6 +25,45 @@ export interface UserPatreon {
   type: string;
 }
 
+export interface PledgeOld {
+  type: "pledge";
+  id: string;
+  attributes: {
+    amount_cents: number;
+    created_at: string;
+    currency: string;
+    declined_since: string;
+    patron_pays_fees: boolean;
+    pledge_cap_cents: number;
+    total_historical_amount_cents: number;
+    is_paused: boolean;
+    status: string;
+    has_shipping_address: boolean;
+    is_lifetime: boolean;
+    full_name: string;
+    email: string;
+    patron_status: string;
+    pledge_relationship_start: string;
+  };
+  relationships: {
+    patron: string;
+    reward: string;
+    creator: string;
+    address: string;
+    currently_entitled_tiers: {
+      data: {
+        id: string;
+      }[];
+    };
+    pledge_history: {
+      data: {
+        id: string;
+        type: string;
+      }[];
+    };
+  };
+}
+
 export interface PledgeEvent {
   id: string;
   type: string;

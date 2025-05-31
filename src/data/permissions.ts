@@ -1,4 +1,4 @@
-import { loadCurrentUser, parseCurrentUserPledges } from "@/lib/patreon";
+import { getPatreonUser } from "@/lib/patreon";
 import { type History } from "@/schemas/UserPatreon";
 import { db } from "@/server/db";
 import { type Item, type Prisma } from "@prisma/client";
@@ -40,9 +40,8 @@ export const isItemPermittedForUser = async (item: Item, session: Session) => {
   const campaignId = item?.campaign;
   if (!campaignId) return false;
 
-  const userData = await loadCurrentUser(session.accessToken);
-  const pledges = parseCurrentUserPledges(userData?.data.relationships.pledges?.data, userData.included);
-  const pledgeInfo = pledges[campaignId];
+  const patreonUser = await getPatreonUser(session.accessToken);
+  const pledgeInfo = patreonUser.find((c) => c.campaign.id === campaignId);
 
   if (!pledgeInfo?.pledge?.startDate) return false;
   if (!pledgeInfo.campaign.creatorId) return false;
