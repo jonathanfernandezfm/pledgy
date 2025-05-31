@@ -1,7 +1,7 @@
 import { ItemDetails } from "@/components/item-details";
 import { pledgeConditionsDB } from "@/data/permissions";
 import { validateSession } from "@/lib/auth";
-import { calculateRewardMonth, loadCurrentUser, parseCurrentUserPledges } from "@/lib/patreon";
+import { calculateRewardMonth, getPatreonUser } from "@/lib/patreon";
 import { extractAllowedCampaigns } from "@/lib/utils";
 import { months } from "@/schemas/CreateItemSchema";
 import { db } from "@/server/db";
@@ -46,16 +46,14 @@ export default async function ItemPage({ params }: { params: Promise<{ itemId: s
   }
 
   // IF USER HAS NO SPECIAL ACCESS TO CAMPAIGN
-  const userData = await loadCurrentUser(session.accessToken);
-  const parsedData = parseCurrentUserPledges(userData?.data.relationships.pledges?.data, userData.included);
-
-  const campaign = Object.values(parsedData).find((campaign) => campaign.campaign.name.toLocaleLowerCase() === patreon.replaceAll("-", " "));
+  const patreonUser = await getPatreonUser(session.accessToken);
+  const campaign = Object.values(patreonUser)?.find((d) => d.campaign.name?.toLocaleLowerCase() === patreon.replaceAll("-", " "));
 
   if (!campaign) {
     redirect("/");
   }
 
-  const rewardDate = calculateRewardMonth(new Date(campaign?.pledge.startDate));
+  const rewardDate = calculateRewardMonth(new Date(campaign.pledge.startDate!));
 
   let extraConditionsOR: any = [];
   if (rewardDate) {
@@ -75,19 +73,16 @@ export default async function ItemPage({ params }: { params: Promise<{ itemId: s
   const item = await db.item.findUnique({
     where: {
       id: itemId,
-      tier: {
-        has: campaign?.tier.id,
-      },
       status: "published",
       campaign: campaign.campaign.id,
       OR: [
         {
-          OR: pledgeConditionsDB(campaign?.pledge.startDate),
+          OR: pledgeConditionsDB(campaign?.history),
         },
         {
           OR: extraConditionsOR,
           startDate: {
-            lt: campaign?.pledge.startDate,
+            lt: campaign.pledge.startDate!,
           },
           rewardTier: {
             has: campaign?.tier.id,

@@ -4,22 +4,14 @@ import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { useSidebar } from "@/components/ui/sidebar";
 import { cn } from "@/lib/utils";
+import { type PledgeData } from "@/schemas/UserPatreon";
 import { Search, SquareArrowOutUpRight } from "lucide-react";
 import Image from "next/image";
 import React from "react";
 
 interface LibraryHeaderProps {
   size?: "small" | "large";
-  campaign: {
-    campaign: {
-      image: string;
-      name: string;
-      url: string;
-    };
-    tier: {
-      name: string;
-    };
-  };
+  campaign: PledgeData;
   items: Array<{
     tags: string[];
     month?: number;
@@ -46,8 +38,8 @@ export const LibraryHeader: React.FC<LibraryHeaderProps> = ({ size, campaign, se
     >
       {size === "small" ? (
         <div className="flex items-center justify-between gap-4">
-          <a href={campaign.campaign.url} className="flex items-center gap-2" target="_blank" rel="noopener noreferrer">
-            <Image src={campaign.campaign.image} width={48} height={48} alt="Campaign logo" className="rounded-md" />
+          <a href={campaign.campaign.url!} className="flex items-center gap-2" target="_blank" rel="noopener noreferrer">
+            <Image src={campaign.campaign.image!} width={48} height={48} alt="Campaign logo" className="rounded-md" />
             <div>
               <div className="flex items-center gap-2 text-lg font-bold">
                 {campaign.campaign.name}
@@ -64,8 +56,8 @@ export const LibraryHeader: React.FC<LibraryHeaderProps> = ({ size, campaign, se
       ) : (
         <>
           <h1 className="flex items-center gap-4 text-2xl font-bold">
-            <a href={campaign.campaign.url} className="flex items-center gap-2" target="_blank" rel="noopener noreferrer">
-              <Image src={campaign.campaign.image} width={64} height={64} alt="Campaign logo" className="rounded-md" />
+            <a href={campaign.campaign.url!} className="flex items-center gap-2" target="_blank" rel="noopener noreferrer">
+              <Image src={campaign.campaign.image!} width={64} height={64} alt="Campaign logo" className="rounded-md" />
               <div>
                 <div className="flex items-center gap-2">
                   {campaign.campaign.name}

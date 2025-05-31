@@ -4,6 +4,7 @@ export interface UserPatreon {
   attributes: {
     discord_id: string;
     email: string;
+    name: string;
     first_name: string;
     full_name: string;
     image_url: string;
@@ -22,50 +23,6 @@ export interface UserPatreon {
     };
   };
   type: string;
-}
-
-export interface Pledge {
-  type: "pledge";
-  id: string;
-  attributes: {
-    amount_cents: number;
-    created_at: string;
-    currency: string;
-    declined_since: string;
-    patron_pays_fees: boolean;
-    pledge_cap_cents: number;
-    total_historical_amount_cents: number;
-    is_paused: boolean;
-    status: string;
-    has_shipping_address: boolean;
-    is_lifetime: boolean;
-    full_name: string;
-    email: string;
-    patron_status: string;
-    pledge_relationship_start: string;
-  };
-  relationships: {
-    patron: string;
-    reward: any;
-    creator: string;
-    address: string;
-    user: {
-      data: {
-        id: string;
-      };
-    };
-    currently_entitled_tiers: {
-      data: {
-        id: string;
-      }[];
-    };
-    pledge_history: {
-      data: {
-        id: string;
-        type: "pledge-event";
-      }[];
-    };
-  };
 }
 
 export interface PledgeEvent {
@@ -98,28 +55,43 @@ export interface PledgeFormatted {
   thumbnail: string;
 }
 
+export interface Campaign {
+  id?: string | null;
+  name?: string | null;
+  description?: string | null;
+  image?: string | null;
+  url?: string | null;
+  creatorId?: string | null;
+}
+export interface History {
+  type: "start" | "end";
+  date: string;
+  amount: number;
+  currency: string;
+  tierId?: string | null;
+  tierName?: string | null;
+}
+export interface Tier {
+  id?: string | null;
+  name?: string | null;
+  price?: number | null;
+  image?: string | null;
+  description?: string | null;
+}
+
+export interface Pledge {
+  id?: string | null;
+  startDate?: string | null;
+  endDate?: string | null;
+  monthsAsPatron?: number | null;
+  startMonth?: (typeof months)[number] | null;
+  price?: number | null;
+  status: string | null;
+}
+
 export interface PledgeData {
-  campaign: {
-    id: string;
-    name: string;
-    description: string;
-    image: string;
-    url: string;
-    creatorId: string;
-  };
-  tier: {
-    id: string;
-    name: string;
-    price: number;
-    image: string;
-    description: string;
-  };
-  pledge: {
-    id: string;
-    startDate: string;
-    monthsAsPatron: number;
-    startMonth: (typeof months)[number] | null;
-    currency: string;
-    price: number;
-  };
+  campaign: Campaign;
+  tier: Tier;
+  pledge: Pledge;
+  history: History[];
 }

@@ -1,6 +1,7 @@
 import { type Campaign } from "@/schemas/Campaign";
-import { type PatreonResponse } from "@/schemas/PatreonResponse";
+import { type MemberAttributes, type MemberResource, type PatreonResponse, type PatreonUserData, type TierAttributes } from "@/schemas/PatreonResponse";
 import { type Pledge, type PledgeData, type PledgeEvent, type PledgeFormatted, type UserPatreon } from "@/schemas/UserPatreon";
+import { db } from "@/server/db";
 import { type Item } from "@prisma/client";
 import { cache } from "react";
 
@@ -11,6 +12,18 @@ export const loadCurrentUser = cache(async (auth: string): Promise<PatreonRespon
       "User-Agent": "node",
     },
   }).then((res) => res.json()) as Promise<PatreonResponse<UserPatreon>>;
+});
+
+export const loadCurrentUserExtra = cache(async (auth: string): Promise<PatreonUserData> => {
+  return fetch(
+    `https://www.patreon.com/api/oauth2/v2/identity?include=memberships,memberships.campaign,memberships.currently_entitled_tiers,memberships.pledge_history&fields[member]=next_charge_date,patron_status,last_charge_date,last_charge_status,pledge_relationship_start,lifetime_support_cents,currently_entitled_amount_cents&fields[user]=full_name,url&fields[campaign]=creation_name,url&fields[tier]=title,amount_cents`,
+    {
+      headers: {
+        Authorization: `Bearer ${auth}`,
+        "User-Agent": "node",
+      },
+    },
+  ).then((res) => res.json()) as unknown as PatreonUserData;
 });
 
 export const loadCampaigns = cache(async (auth: string): Promise<PatreonResponse<Campaign[]>> => {
@@ -167,4 +180,82 @@ export function getRewardMonthConsideringOldestItem(startDate: Date, oldestItem?
 const monthNameToNumber = (month: string) => {
   const months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
   return months.indexOf(month);
+};
+
+export const parseUserData = async (data: PatreonUserData): Promise<PledgeData[]> => {
+  const membershipIds = data.data?.relationships?.memberships?.data.map((m: any) => {
+    const included = data.included.find((i) => i.id === m.id && i.type === "member");
+
+    return (included as MemberResource)?.relationships?.campaign?.data?.id ?? "";
+  });
+
+  const campaigns = await db.campaign.findMany({
+    where: {
+      patreonId: {
+        in: membershipIds,
+      },
+    },
+  });
+
+  const memberships = data.data?.relationships?.memberships?.data;
+  const membershipsPopulated = memberships
+    .map((m) => {
+      const included = data.included.find((i) => i.id === m.id && i.type === "member");
+      const campaign = campaigns.find((c) => c.patreonId === (included as MemberResource)?.relationships?.campaign?.data.id);
+      const tiers = (included as MemberResource).relationships?.currently_entitled_tiers?.data;
+      const includedTiers = data.included.filter((i) => i.type === "tier" && tiers.some((t) => t.id === i.id));
+
+      if (!campaign) {
+        return null;
+      }
+
+      return {
+        campaign: {
+          id: campaign.patreonId,
+          name: campaign.name,
+          description: campaign.description,
+          image: campaign.image,
+          url: campaign.url,
+          creatorId: "",
+        },
+        tier: {
+          id: includedTiers.at(0)?.id,
+          name: (includedTiers.at(0)?.attributes as TierAttributes).title,
+          price: (includedTiers.at(0)?.attributes as TierAttributes).amount_cents,
+        },
+        pledge: {
+          id: included?.id,
+          status: (included?.attributes as MemberAttributes).patron_status,
+          startDate: (included?.attributes as MemberAttributes).pledge_relationship_start,
+          monthsAsPatron: 0,
+          startMonth: "january" as "january" | "february" | "march" | "april" | "may" | "june" | "july" | "august" | "september" | "october" | "november" | "december",
+          currency: "USD",
+          price: (included?.attributes as MemberAttributes).currently_entitled_amount_cents,
+        },
+        history: (included as MemberResource).relationships?.pledge_history?.data
+          .map((p) => {
+            const event = data.included.find((i) => i.id === p.id && i.type === "pledge-event")?.attributes as any;
+            if (event.type !== "pledge_start" && event.type !== "pledge_delete") return null;
+            return {
+              type: event.type === "pledge_start" ? "start" : ("end" as "start" | "end"),
+              date: event.date as string,
+              amount: event.amount_cents / 100,
+              currency: event.currency_code as string,
+              tierId: event.tier_id as string,
+              tierName: event.tier_title as string,
+            };
+          })
+          .filter((h) => h !== null),
+      };
+    })
+    .filter((m) => m !== null);
+
+  return membershipsPopulated;
+};
+
+export const getPatreonUser = async (auth: string): Promise<PledgeData[]> => {
+  const userData = await loadCurrentUserExtra(auth);
+  const parsedData = await parseUserData(userData);
+
+  return parsedData;
 };

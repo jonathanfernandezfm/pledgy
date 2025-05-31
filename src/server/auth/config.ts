@@ -28,6 +28,7 @@ declare module "next-auth" {
 
 import { type UserPatreon } from "@/schemas/UserPatreon";
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
+import { env } from "@/env";
 import { JWT } from "next-auth/jwt";
 declare module "next-auth/jwt" {
   /** Returned by the `jwt` callback and `auth`, when using JWT sessions */
@@ -58,8 +59,8 @@ export const authConfig = {
           scope: "campaigns identity.memberships identity[email] campaigns.members identity campaigns.members[email] campaigns.members.address",
         },
       },
-      clientId: process.env.PATREON_ID,
-      clientSecret: process.env.PATREON_SECRET,
+      clientId: env.AUTH_PATREON_ID,
+      clientSecret: env.AUTH_PATREON_SECRET,
     }),
     /**
      * ...add more providers here.

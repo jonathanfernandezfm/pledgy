@@ -50,6 +50,7 @@ model User {
     subscriptionStatus    String?
     unlimited             Boolean? @default(false)
     allowedCampaigns      Json[] @default([])
+    campaigns             Campaign[]
     accounts              Account[]
     sessions              Session[]
     items                 Item[]
@@ -145,4 +146,20 @@ model Notification {
   updatedAt DateTime @updatedAt
 
   @@index([id])
+}
+
+model Campaign {
+    id          String   @id @default(cuid())
+    patreonId   String?   @unique
+    name        String
+    description String?
+    image       String?
+    url         String?
+    createdAt   DateTime @default(now())
+    updatedAt   DateTime @updatedAt
+
+    user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+    userId      String
+
+    @@index([patreonId])
 }

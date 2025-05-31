@@ -2,7 +2,7 @@ import { Library } from "@/components/library";
 import { LibraryCarrousel } from "@/components/library-carrousel";
 import { pledgeConditionsDB } from "@/data/permissions";
 import { validateSession } from "@/lib/auth";
-import { calculateRewardMonth, loadCurrentUser, parseCurrentUserPledges } from "@/lib/patreon";
+import { calculateRewardMonth, getPatreonUser } from "@/lib/patreon";
 import { extractAllowedCampaigns } from "@/lib/utils";
 import { months } from "@/schemas/CreateItemSchema";
 import { type PledgeData } from "@/schemas/UserPatreon";
@@ -10,8 +10,11 @@ import { db } from "@/server/db";
 import { type File, type Item } from "@prisma/client";
 import { redirect } from "next/navigation";
 
-export async function CampaignLibrary({ campaign, type, limit }: { campaign: PledgeData; type: "library" | "carrousel"; limit?: number }) {
-  const rewardDate = calculateRewardMonth(new Date(campaign?.pledge.startDate));
+export async function CampaignLibrary({ campaign, type, limit }: { campaign?: PledgeData; type: "library" | "carrousel"; limit?: number }) {
+  if (!campaign) return null;
+  if (!campaign.pledge.startDate) return null;
+
+  const rewardDate = calculateRewardMonth(new Date(campaign.pledge.startDate));
 
   let itemsRoyalties: (Item & { files: File[] })[] = [];
   if (rewardDate) {
@@ -52,24 +55,11 @@ export async function CampaignLibrary({ campaign, type, limit }: { campaign: Ple
     });
   }
 
-  console.log(
-    await db.item.findFirst({
-      where: {
-        title: {
-          contains: "Elektra | Bust",
-        },
-      },
-    }),
-  );
-
   const items = await db.item.findMany({
     where: {
-      tier: {
-        has: campaign?.tier.id,
-      },
       campaign: campaign.campaign.id,
       status: "published",
-      OR: pledgeConditionsDB(campaign?.pledge.startDate),
+      OR: pledgeConditionsDB(campaign.history),
     },
     orderBy: [
       {
@@ -147,27 +137,28 @@ export default async function PledgeCampaign({ params }: Readonly<{ params: Prom
         <Library
           items={items}
           royalties={[]}
-          campaign={{
-            campaign: {
-              image: allowedCampaign.image,
-              name: allowedCampaign.name,
-              url: allowedCampaign.url,
-            },
-            tier: {
-              name: "Special Access",
-            },
-          }}
+          campaign={
+            {
+              campaign: {
+                image: allowedCampaign.image,
+                name: allowedCampaign.name,
+                url: allowedCampaign.url,
+              },
+              tier: {
+                name: "Special Access",
+              },
+            } as PledgeData
+          }
         />
       );
     }
   }
 
   // IF USER HAS NO SPECIAL ACCESS TO CAMPAIGN
-  const userData = await loadCurrentUser(session.accessToken);
-  const parsedData = parseCurrentUserPledges(userData?.data.relationships.pledges?.data, userData.included);
-  const campaign = Object.values(parsedData)?.find((campaign) => campaign.campaign.name.toLocaleLowerCase() === patreon.replaceAll("-", " "));
+  const patreonUser = await getPatreonUser(session.accessToken);
+  const campaign = Object.values(patreonUser)?.find((d) => d.campaign.name?.toLocaleLowerCase() === patreon.replaceAll("-", " "));
 
-  if (!campaign) {
+  if (!patreonUser) {
     redirect("/home");
   }
 

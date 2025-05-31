@@ -1,7 +1,8 @@
+import { env } from "@/env";
 import { createLogger, format, transports } from "winston";
 
 const logger = createLogger({
-  level: process.env.NODE_ENV === "production" ? "info" : "debug",
+  level: env.NODE_ENV === "production" ? "info" : "debug",
   format: format.combine(
     format.timestamp(),
     format.printf(({ level, message, timestamp }) => {

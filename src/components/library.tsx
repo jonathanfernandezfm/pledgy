@@ -19,6 +19,7 @@ import {
 import { cn, getFilesLink, getImagesLink } from "@/lib/utils";
 import { useDownloadQueue } from "@/providers/download-queue-provider";
 import { months } from "@/schemas/CreateItemSchema";
+import { type PledgeData } from "@/schemas/UserPatreon";
 import { type File, type Item } from "@prisma/client";
 import { ChevronLeft, ChevronRight, DownloadIcon, Eye, FileText, Gift, ImageIcon, Package } from "lucide-react";
 import { useSession } from "next-auth/react";
@@ -40,16 +41,7 @@ interface ImageCarouselProps {
 interface LibraryProps {
   items: (Item & { files: File[] })[];
   royalties: (Item & { files: File[] })[];
-  campaign: {
-    campaign: {
-      name: string;
-      url: string;
-      image: string;
-    };
-    tier: {
-      name: string;
-    };
-  };
+  campaign: PledgeData;
 }
 
 function ImageCarousel({ images }: ImageCarouselProps) {
