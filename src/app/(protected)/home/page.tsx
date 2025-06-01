@@ -72,7 +72,7 @@ export default async function Home() {
   return (
     <>
       {Object.values(campaignSpecialAccess).map((campaign: PledgeData) => (
-        <LibraryCarrousel key={campaign.campaign.name} items={campaignItems[campaign.campaign.name!] ?? []} royalties={[]} campaign={campaign} />
+        <LibraryCarrousel key={campaign.campaign.name} items={campaignItems[campaign.campaign.name!] ?? []} campaign={campaign} />
       ))}
       {Object.values(patreonUser).map((campaign: PledgeData) => (
         <CampaignLibrary key={campaign.campaign.id} campaign={campaign} type="carrousel" limit={10} />
