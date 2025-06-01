@@ -39,8 +39,7 @@ interface ImageCarouselProps {
 }
 
 interface LibraryProps {
-  items: (Item & { files: File[] })[];
-  royalties: (Item & { files: File[] })[];
+  items: (Item & { files: File[] } & { reward?: boolean })[];
   campaign: PledgeData;
 }
 
@@ -93,7 +92,7 @@ function ImageCarousel({ images }: ImageCarouselProps) {
   );
 }
 
-export function LibraryCarrousel({ items, royalties, campaign }: LibraryProps) {
+export function LibraryCarrousel({ items, campaign }: LibraryProps) {
   const { data: session } = useSession();
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedItem, setSelectedItem] = useState<string | null>(null);
@@ -104,18 +103,6 @@ export function LibraryCarrousel({ items, royalties, campaign }: LibraryProps) {
   const [selectedMonths, setSelectedMonths] = useState<string[]>([]);
 
   const filteredItems = items
-    .filter(
-      (item) =>
-        item.tags.some((tag) => tag.toLowerCase().includes(searchQuery.toLowerCase())) ||
-        item.title?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        item.description?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        (item.month && (months[item?.month] as string)?.toLowerCase().includes(searchQuery.toLowerCase())) ||
-        item.year?.toString().includes(searchQuery),
-    )
-    .filter((item) => selectedMonths.length === 0 || (item.month && selectedMonths.includes(item.month?.toString())))
-    .filter((item) => selectedTags.length === 0 || (item.tags && selectedTags.some((tag) => item.tags.includes(tag.id))));
-
-  const filteredRewards = royalties
     .filter(
       (item) =>
         item.tags.some((tag) => tag.toLowerCase().includes(searchQuery.toLowerCase())) ||
@@ -197,7 +184,7 @@ export function LibraryCarrousel({ items, royalties, campaign }: LibraryProps) {
         <div className="max-w-[calc(100vw-400px)] overflow-x-auto pb-2">
           <div className="flex gap-6">
             {/* Carrousel: single row, horizontal scroll */}
-            {[...filteredRewards.map((f) => ({ ...f, reward: true })), ...filteredItems.map((f) => ({ ...f, reward: false }))].map((item) => (
+            {filteredItems.map((item) => (
               <Card key={item.id} className={cn("relative flex w-[320px] min-w-[320px] max-w-[90vw] flex-col overflow-hidden", item.reward && "border-[1px] border-amber-400/30")}>
                 <Dialog open={selectedItem === item.id} onOpenChange={(open) => setSelectedItem(open ? item.id : null)}>
                   <DialogTrigger asChild>
@@ -352,7 +339,7 @@ export function LibraryCarrousel({ items, royalties, campaign }: LibraryProps) {
           </div>
         </div>
 
-        {filteredItems.length === 0 && filteredRewards.length === 0 && (
+        {filteredItems.length === 0 && (
           <div className="py-12 text-center">
             <ImageIcon className="mx-auto h-12 w-12 text-muted-foreground" />
             <h3 className="mt-4 text-lg font-medium">No items found</h3>

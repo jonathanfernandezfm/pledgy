@@ -1,93 +1,27 @@
 import { Library } from "@/components/library";
 import { LibraryCarrousel } from "@/components/library-carrousel";
-import { pledgeConditionsDB } from "@/data/permissions";
 import { validateSession } from "@/lib/auth";
-import { calculateRewardMonth, getPatreonUser } from "@/lib/patreon";
+import { fetchAll, fetchItems, fetchRoyalties } from "@/lib/items";
+import { getPatreonUser } from "@/lib/patreon";
 import { extractAllowedCampaigns } from "@/lib/utils";
-import { months } from "@/schemas/CreateItemSchema";
 import { type PledgeData } from "@/schemas/UserPatreon";
 import { db } from "@/server/db";
-import { type File, type Item } from "@prisma/client";
 import { redirect } from "next/navigation";
 
 export async function CampaignLibrary({ campaign, type, limit }: { campaign?: PledgeData; type: "library" | "carrousel"; limit?: number }) {
   if (!campaign) return null;
   if (!campaign.pledge.startDate) return null;
 
-  const rewardDate = calculateRewardMonth(new Date(campaign.pledge.startDate));
-
-  let itemsRoyalties: (Item & { files: File[] })[] = [];
-  if (rewardDate) {
-    const rewardMonthIndex = months.indexOf(rewardDate.month.toLowerCase() as (typeof months)[number]);
-
-    itemsRoyalties = await db.item.findMany({
-      where: {
-        campaign: campaign.campaign.id,
-        status: "published",
-        OR: [
-          {
-            year: { gt: rewardDate.year },
-          },
-          {
-            year: rewardDate.year,
-            month: { gte: rewardMonthIndex },
-          },
-        ],
-        startDate: {
-          lt: campaign?.pledge.startDate,
-        },
-        rewardTier: {
-          has: campaign?.tier.id,
-        },
-      },
-      orderBy: [
-        {
-          year: "asc",
-        },
-        {
-          month: "asc",
-        },
-      ],
-      include: {
-        files: true,
-      },
-      take: limit,
-    });
-  }
-
-  const items = await db.item.findMany({
-    where: {
-      campaign: campaign.campaign.id,
-      status: "published",
-      OR: pledgeConditionsDB(campaign.history),
-    },
-    orderBy: [
-      {
-        year: "desc",
-      },
-      {
-        month: "desc",
-      },
-      {
-        startDate: "desc",
-      },
-    ],
-    include: {
-      files: {
-        orderBy: { order: "asc" },
-      },
-    },
-    take: limit,
-  });
-
-  const nonRepeatedRoyalties = itemsRoyalties.filter((item) => !items.some((i) => i.id === item.id));
+  const itemsRoyalties = await fetchRoyalties(campaign, undefined, limit);
+  const items = await fetchItems(campaign, limit);
+  const uniqueRoyalties = itemsRoyalties.filter((item) => !items.some((i) => i.id === item.id)).map((f) => ({ ...f, reward: true }));
 
   if (type === "library") {
-    return <Library items={items} royalties={nonRepeatedRoyalties} campaign={campaign} />;
+    return <Library items={[...uniqueRoyalties, ...items]} campaign={campaign} />;
   }
 
   if (type === "carrousel") {
-    return <LibraryCarrousel items={items} royalties={nonRepeatedRoyalties} campaign={campaign} />;
+    return <LibraryCarrousel items={[...uniqueRoyalties, ...items]} campaign={campaign} />;
   }
 }
 
@@ -110,33 +44,11 @@ export default async function PledgeCampaign({ params }: Readonly<{ params: Prom
     const allowedCampaign = campaigns.find((c) => c.name.toLocaleLowerCase() === patreon.replaceAll("-", " ") || c.creation_name.toLocaleLowerCase() === patreon.replaceAll("-", " "));
 
     if (allowedCampaign) {
-      const items = await db.item.findMany({
-        where: {
-          campaign: allowedCampaign.id,
-          status: "published",
-        },
-        orderBy: [
-          {
-            year: "desc",
-          },
-          {
-            month: "desc",
-          },
-          {
-            startDate: "desc",
-          },
-        ],
-        include: {
-          files: {
-            orderBy: { order: "asc" },
-          },
-        },
-      });
+      const items = await fetchAll(allowedCampaign.id);
 
       return (
         <Library
           items={items}
-          royalties={[]}
           campaign={
             {
               campaign: {
@@ -158,6 +70,7 @@ export default async function PledgeCampaign({ params }: Readonly<{ params: Prom
   const patreonUser = await getPatreonUser(session.accessToken);
   const campaign = Object.values(patreonUser)?.find((d) => d.campaign.name?.toLocaleLowerCase() === patreon.replaceAll("-", " "));
 
+  console.log(campaign);
   if (!patreonUser) {
     redirect("/home");
   }

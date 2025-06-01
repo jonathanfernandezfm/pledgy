@@ -260,7 +260,7 @@ export function ItemDetails({ item }: ItemDetailsProps) {
               <h3 className="mb-2 font-medium sm:mb-4">Details</h3>
               <div className="space-y-2 sm:space-y-4">
                 <div className="grid grid-cols-[1fr_auto] gap-2">
-                  {item.permanent && (
+                  {!item.permanent && (
                     <>
                       <div className="text-xs font-medium sm:text-sm">Start Date</div>
                       <div className="flex items-center gap-1 text-right text-xs sm:text-sm">
@@ -270,7 +270,7 @@ export function ItemDetails({ item }: ItemDetailsProps) {
                     </>
                   )}
 
-                  {item.permanent && (
+                  {!item.permanent && (
                     <>
                       <div className="text-xs font-medium sm:text-sm">End Date</div>
                       <div className="flex items-center gap-1 text-right text-xs sm:text-sm">
@@ -283,7 +283,7 @@ export function ItemDetails({ item }: ItemDetailsProps) {
                   <div className="text-xs font-medium sm:text-sm">Duration</div>
                   <div className="flex items-center gap-1 text-right text-xs sm:text-sm">
                     <Clock className="h-3.5 w-3.5 text-muted-foreground" />
-                    {item.endDate && item.startDate && <>{Math.ceil((item.endDate.getTime() - item.startDate.getTime()) / (1000 * 60 * 60 * 24))} days</>}
+                    {item.endDate && item.startDate && !item.permanent && <>{Math.ceil((item.endDate.getTime() - item.startDate.getTime()) / (1000 * 60 * 60 * 24))} days</>}
                     {item.permanent && <span className="text-xs text-muted-foreground sm:text-sm">Forever</span>}
                   </div>
                 </div>

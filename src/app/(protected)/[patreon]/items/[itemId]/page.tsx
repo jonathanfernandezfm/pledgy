@@ -1,9 +1,8 @@
 import { ItemDetails } from "@/components/item-details";
-import { pledgeConditionsDB } from "@/data/permissions";
 import { validateSession } from "@/lib/auth";
-import { calculateRewardMonth, getPatreonUser } from "@/lib/patreon";
+import { fetchItem } from "@/lib/items";
+import { getPatreonUser } from "@/lib/patreon";
 import { extractAllowedCampaigns } from "@/lib/utils";
-import { months } from "@/schemas/CreateItemSchema";
 import { db } from "@/server/db";
 import { redirect } from "next/navigation";
 
@@ -53,49 +52,7 @@ export default async function ItemPage({ params }: { params: Promise<{ itemId: s
     redirect("/");
   }
 
-  const rewardDate = calculateRewardMonth(new Date(campaign.pledge.startDate!));
-
-  let extraConditionsOR: any = [];
-  if (rewardDate) {
-    const rewardMonthIndex = months.indexOf(rewardDate.month.toLowerCase() as (typeof months)[number]) + 1;
-
-    extraConditionsOR = [
-      {
-        year: { gt: rewardDate.year },
-      },
-      {
-        year: rewardDate.year,
-        month: { gte: rewardMonthIndex },
-      },
-    ];
-  }
-
-  const item = await db.item.findUnique({
-    where: {
-      id: itemId,
-      status: "published",
-      campaign: campaign.campaign.id,
-      OR: [
-        {
-          OR: pledgeConditionsDB(campaign?.history),
-        },
-        {
-          OR: extraConditionsOR,
-          startDate: {
-            lt: campaign.pledge.startDate!,
-          },
-          rewardTier: {
-            has: campaign?.tier.id,
-          },
-        },
-      ],
-    },
-    include: {
-      files: {
-        orderBy: { order: "asc" },
-      },
-    },
-  });
+  const item = await fetchItem(campaign, itemId);
 
   if (!item) {
     redirect(`/${patreon}`);

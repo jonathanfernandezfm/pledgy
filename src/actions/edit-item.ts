@@ -58,7 +58,7 @@ export default async function editItem(id: string, values: z.infer<typeof Create
     return { errors: validatedFields.error.flatten(), success: false };
   }
 
-  const { title, description, startDate, endDate, month, year, images, files, tags, campaign, rewardTier, tier, isReward } = validatedFields.data;
+  const { title, description, startDate, endDate, month, year, images, files, tags, permanent, campaign, rewardTier, tier, isReward } = validatedFields.data;
 
   const keysToKeep = new Set<string>([...images, ...files]);
   const filesToRemove = item.files.filter((file: File) => !keysToKeep.has(file.key));
@@ -82,6 +82,7 @@ export default async function editItem(id: string, values: z.infer<typeof Create
       rewardTier,
       tier,
       isReward,
+      permanent,
       tags,
       status: publishOnSave ? "published" : item.status === "draft" ? "draft" : "published",
     },

@@ -5,6 +5,7 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { auth, signIn } from "@/server/auth";
 import { authConfig } from "@/server/auth/config";
 import { AuthError } from "next-auth";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 
 export default async function LoginPage(props: { searchParams: Promise<{ callbackUrl: string | undefined; error: string | undefined }> }) {
@@ -66,11 +67,14 @@ export default async function LoginPage(props: { searchParams: Promise<{ callbac
                 <p className="text-sm text-muted-foreground">We use Patreon for authentication. No additional credentials required.</p>
               </div>
             </CardContent>
-            <CardFooter className="mb-[200px] flex flex-col items-center justify-center text-center sm:mb-[35px]">
+            <CardFooter className="mb-[200px] flex flex-col items-center justify-center text-center sm:mb-[15px]">
               <Button className="w-full max-w-xs bg-gradient-to-r" variant="outline" onClick={handleSignIn}>
                 <PatreonIcon className="mr-2 h-4 w-4" />
                 Login with Patreon
               </Button>
+              <Link href={`https://www.patreon.com`} className="mt-4 text-xs text-muted-foreground hover:text-primary hover:underline">
+                Go back to Patreon
+              </Link>
               {searchParams.error && (
                 <p className="mt-4 text-sm text-red-500">
                   We encountered an error while trying to sign you in. <br />

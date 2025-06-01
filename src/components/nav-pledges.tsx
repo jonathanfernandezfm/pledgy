@@ -15,8 +15,6 @@ export function NavPledges({ onNavigate }: { onNavigate?: () => void }) {
   const { data: session } = useSession();
   const pathname = usePathname();
 
-  console.log("members", memberships);
-
   return (
     <div className="flex w-full flex-col items-center gap-2">
       {memberships

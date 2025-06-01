@@ -151,7 +151,7 @@ export const parseUserData = async (data: PatreonUserData): Promise<PledgeData[]
 
   const memberships = data.data?.relationships?.memberships?.data;
   const membershipsPopulated = memberships
-    .map((m) => {
+    .map((m): PledgeData | null => {
       const included = data.included.find((i) => i.id === m.id && i.type === "member");
       const campaign = campaigns.find((c) => c.patreonId === (included as MemberResource)?.relationships?.campaign?.data.id);
       const tiers = (included as MemberResource).relationships?.currently_entitled_tiers?.data;
@@ -179,9 +179,8 @@ export const parseUserData = async (data: PatreonUserData): Promise<PledgeData[]
           id: included?.id,
           status: (included?.attributes as MemberAttributes).patron_status,
           startDate: (included?.attributes as MemberAttributes).pledge_relationship_start,
+          endDate: (included?.attributes as MemberAttributes).next_charge_date,
           monthsAsPatron: 0,
-          startMonth: "january" as "january" | "february" | "march" | "april" | "may" | "june" | "july" | "august" | "september" | "october" | "november" | "december",
-          currency: "USD",
           price: (included?.attributes as MemberAttributes).currently_entitled_amount_cents,
         },
         history: (included as MemberResource).relationships?.pledge_history?.data
@@ -202,7 +201,7 @@ export const parseUserData = async (data: PatreonUserData): Promise<PledgeData[]
     })
     .filter((m) => m !== null);
 
-  return membershipsPopulated as PledgeData[];
+  return membershipsPopulated;
 };
 
 export const getPatreonUser = async (auth: string): Promise<PledgeData[]> => {

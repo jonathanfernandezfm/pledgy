@@ -90,7 +90,7 @@ export const PatreonProvider: FC<PatreonProviderProps> = ({ children, data, extr
             id: included?.id,
             status: (included?.attributes as MemberAttributes).patron_status,
             startDate: (included?.attributes as MemberAttributes).pledge_relationship_start,
-            endDate: (included?.attributes as MemberAttributes).patron_status === "active_patron" ? undefined : (included?.attributes as MemberAttributes).next_charge_date,
+            endDate: (included?.attributes as MemberAttributes).next_charge_date,
             monthsAsPatron: 0,
             price: (included?.attributes as MemberAttributes).currently_entitled_amount_cents,
           },

@@ -1,15 +1,16 @@
 import { getPatreonUser } from "@/lib/patreon";
-import { type History } from "@/schemas/UserPatreon";
+import { type PledgeData } from "@/schemas/UserPatreon";
 import { db } from "@/server/db";
 import { type Item, type Prisma } from "@prisma/client";
 import { type Session } from "next-auth";
 
-export const pledgeConditionsDB = (history: History[]) => {
+export const pledgeConditionsDB = (campaign: PledgeData) => {
   const OR: Prisma.ItemWhereInput[] = [];
 
-  const sortedHistory = [...history].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+  const sortedHistory = [...campaign.history].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+  const currentSubEndDate = campaign.pledge.endDate ?? new Date();
 
-  history.reverse().forEach((pledge) => {
+  sortedHistory.reverse().forEach((pledge) => {
     if (pledge.type === "start") {
       const nextPledgeEnd = sortedHistory.find((h) => h.type === "end" && new Date(h.date).getTime() > new Date(pledge.date).getTime());
       if (nextPledgeEnd) {
@@ -21,13 +22,18 @@ export const pledgeConditionsDB = (history: History[]) => {
         });
       } else {
         OR.push({
-          AND: [{ startDate: { gte: pledge.date } }, { startDate: { lte: new Date() } }, { tier: { has: pledge.tierId } }],
+          AND: [{ startDate: { gte: pledge.date } }, { startDate: { lte: currentSubEndDate } }, { tier: { has: pledge.tierId } }],
         });
         OR.push({
-          AND: [{ endDate: { gte: pledge.date } }, { endDate: { lte: new Date() } }, { tier: { has: pledge.tierId } }],
+          AND: [{ endDate: { gte: pledge.date } }, { endDate: { lte: currentSubEndDate } }, { tier: { has: pledge.tierId } }],
         });
       }
     }
+  });
+
+  console.log(sortedHistory.find((h) => h.type === "start"));
+  OR.push({
+    permanent: sortedHistory.find((h) => h.type === "start") ? true : undefined,
   });
 
   return OR;

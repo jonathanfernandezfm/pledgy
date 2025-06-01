@@ -39,8 +39,7 @@ interface ImageCarouselProps {
 }
 
 interface LibraryProps {
-  items: (Item & { files: File[] })[];
-  royalties: (Item & { files: File[] })[];
+  items: (Item & { files: File[] } & { reward?: boolean })[];
   campaign: PledgeData;
 }
 
@@ -93,7 +92,7 @@ function ImageCarousel({ images }: ImageCarouselProps) {
   );
 }
 
-export function Library({ items, royalties, campaign }: LibraryProps) {
+export function Library({ items, campaign }: LibraryProps) {
   const { data: session } = useSession();
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedItem, setSelectedItem] = useState<string | null>(null);
@@ -104,18 +103,6 @@ export function Library({ items, royalties, campaign }: LibraryProps) {
   const [selectedMonths, setSelectedMonths] = useState<string[]>([]);
 
   const filteredItems = items
-    .filter(
-      (item) =>
-        item.tags.some((tag) => tag.toLowerCase().includes(searchQuery.toLowerCase())) ||
-        item.title?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        item.description?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        (item.month && (months[item?.month] as string)?.toLowerCase().includes(searchQuery.toLowerCase())) ||
-        item.year?.toString().includes(searchQuery),
-    )
-    .filter((item) => selectedMonths.length === 0 || (item.month && selectedMonths.includes(item.month?.toString())))
-    .filter((item) => selectedTags.length === 0 || (item.tags && selectedTags.some((tag) => item.tags.includes(tag.id))));
-
-  const filteredRewards = royalties
     .filter(
       (item) =>
         item.tags.some((tag) => tag.toLowerCase().includes(searchQuery.toLowerCase())) ||
@@ -194,7 +181,7 @@ export function Library({ items, royalties, campaign }: LibraryProps) {
       />
       <div className="space-y-6 pt-10 md:pt-[180px]">
         <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-5">
-          {[...filteredRewards.map((f) => ({ ...f, reward: true })), ...filteredItems.map((f) => ({ ...f, reward: false }))].map((item) => (
+          {filteredItems.map((item) => (
             <Card key={item.id} className={cn("relative flex flex-col overflow-hidden", item.reward && "border-[1px] border-amber-400/30")}>
               <Dialog open={selectedItem === item.id} onOpenChange={(open) => setSelectedItem(open ? item.id : null)}>
                 <DialogTrigger asChild>
@@ -348,7 +335,7 @@ export function Library({ items, royalties, campaign }: LibraryProps) {
           ))}
         </div>
 
-        {filteredItems.length === 0 && filteredRewards.length === 0 && (
+        {filteredItems.length === 0 && (
           <div className="py-12 text-center">
             <ImageIcon className="mx-auto h-12 w-12 text-muted-foreground" />
             <h3 className="mt-4 text-lg font-medium">No items found</h3>
