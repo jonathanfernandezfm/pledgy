@@ -28,13 +28,14 @@ export async function getOldestItem(campaignId?: string) {
   return oldestItem;
 }
 
-export const fetchRoyalties = async (data: PledgeData, itemId?: string, limit = 20) => {
+export const fetchRoyalties = async (data: PledgeData, limit?: number) => {
   if (!data.pledge.startDate) return [];
   const rewardDate = calculateRewardMonth(new Date(data.pledge.startDate));
 
   if (!rewardDate) return [];
 
   const rewardMonthIndex = months.indexOf(rewardDate.month.toLowerCase() as (typeof months)[number]);
+
   const itemsRoyalties = await db.item.findMany({
     where: {
       campaign: data.campaign.id,
@@ -64,7 +65,9 @@ export const fetchRoyalties = async (data: PledgeData, itemId?: string, limit = 
       },
     ],
     include: {
-      files: true,
+      files: {
+        orderBy: { order: "asc" },
+      },
     },
     take: limit,
   });
@@ -98,7 +101,6 @@ export const fetchItems = async (data: PledgeData, limit?: number) => {
     take: limit,
   });
 
-  console.log(JSON.stringify(pledgeConditionsDB(data), null, 2));
   return items;
 };
 

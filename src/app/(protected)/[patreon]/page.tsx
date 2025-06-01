@@ -12,7 +12,7 @@ export async function CampaignLibrary({ campaign, type, limit }: { campaign?: Pl
   if (!campaign) return null;
   if (!campaign.pledge.startDate) return null;
 
-  const itemsRoyalties = await fetchRoyalties(campaign, undefined, limit);
+  const itemsRoyalties = await fetchRoyalties(campaign, limit);
   const items = await fetchItems(campaign, limit);
   const uniqueRoyalties = itemsRoyalties.filter((item) => !items.some((i) => i.id === item.id)).map((f) => ({ ...f, reward: true }));
 
