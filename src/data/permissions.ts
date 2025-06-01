@@ -31,7 +31,6 @@ export const pledgeConditionsDB = (campaign: PledgeData) => {
     }
   });
 
-  console.log(sortedHistory.find((h) => h.type === "start"));
   OR.push({
     permanent: sortedHistory.find((h) => h.type === "start") ? true : undefined,
   });

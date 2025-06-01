@@ -70,7 +70,6 @@ export default async function PledgeCampaign({ params }: Readonly<{ params: Prom
   const patreonUser = await getPatreonUser(session.accessToken);
   const campaign = Object.values(patreonUser)?.find((d) => d.campaign.name?.toLocaleLowerCase() === patreon.replaceAll("-", " "));
 
-  console.log(campaign);
   if (!patreonUser) {
     redirect("/home");
   }

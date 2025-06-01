@@ -45,8 +45,6 @@ export default function SubscriptionSuccessPage() {
       return;
     }
 
-    console.log(session);
-
     setStatus(session.status!);
     setProduct(product);
   }
