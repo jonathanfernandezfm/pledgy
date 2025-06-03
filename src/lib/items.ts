@@ -29,6 +29,7 @@ export async function getOldestItem(campaignId?: string) {
 }
 
 export const fetchRoyalties = async (data: PledgeData, limit?: number) => {
+  if (!data?.tier.id) return [];
   if (!data.pledge.startDate) return [];
   const rewardDate = calculateRewardMonth(new Date(data.pledge.startDate));
 

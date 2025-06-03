@@ -171,9 +171,9 @@ export const parseUserData = async (data: PatreonUserData): Promise<PledgeData[]
           creatorId: "",
         },
         tier: {
-          id: includedTiers.at(0)?.id,
-          name: (includedTiers.at(0)?.attributes as TierAttributes).title,
-          price: (includedTiers.at(0)?.attributes as TierAttributes).amount_cents,
+          id: includedTiers.at(0)?.id ?? null,
+          name: (includedTiers.at(0)?.attributes as TierAttributes)?.title ?? "Free",
+          price: (includedTiers.at(0)?.attributes as TierAttributes)?.amount_cents,
         },
         pledge: {
           id: included?.id,
