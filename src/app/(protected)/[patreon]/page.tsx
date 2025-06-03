@@ -70,9 +70,11 @@ export default async function PledgeCampaign({ params }: Readonly<{ params: Prom
   const patreonUser = await getPatreonUser(session.accessToken);
   const campaign = Object.values(patreonUser)?.find((d) => d.campaign.name?.toLocaleLowerCase() === patreon.replaceAll("-", " "));
 
+  console.log("TEST CAMPAIGN", campaign);
   if (!patreonUser) {
     redirect("/home");
   }
+  console.log("TEST CAMPAIGN", patreonUser);
 
   return <CampaignLibrary campaign={campaign} type="library" />;
 }
