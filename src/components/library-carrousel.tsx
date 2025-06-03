@@ -231,7 +231,7 @@ export function LibraryCarrousel({ items, campaign }: LibraryProps) {
                 </div>
 
                 <CardContent className="flex-1 p-4">
-                  <Link href={`${pathname}/items/${item.id}`}>
+                  <Link href={`${campaign.campaign.name?.toLocaleLowerCase().replaceAll(' ', '-')}/items/${item.id}`}>
                     <h3 className="mb-2 line-clamp-1 text-lg font-semibold hover:underline">{item.title}</h3>
                   </Link>
                   <div className="mb-2 flex flex-wrap items-center justify-between gap-y-2">
@@ -327,7 +327,7 @@ export function LibraryCarrousel({ items, campaign }: LibraryProps) {
                       </DropdownMenuContent>
                     </DropdownMenu>
                     <Button variant="outline" size="sm" asChild>
-                      <Link href={`${pathname}/items/${item.id}`}>
+                      <Link href={`${campaign.campaign.name?.toLocaleLowerCase().replaceAll(' ', '-')}/items/${item.id}`}>
                         <Eye className="mr-1 h-4 w-4" />
                         Open
                       </Link>
