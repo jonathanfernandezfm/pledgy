@@ -47,12 +47,16 @@ export default async function ItemPage({ params }: { params: Promise<{ itemId: s
   // IF USER HAS NO SPECIAL ACCESS TO CAMPAIGN
   const patreonUser = await getPatreonUser(session.accessToken);
   const campaign = Object.values(patreonUser)?.find((d) => d.campaign.name?.toLocaleLowerCase() === patreon.replaceAll("-", " "));
+  
+  console.log("Test patreon User loading", patreonUser, campaign);
 
   if (!campaign) {
     redirect("/");
   }
 
   const item = await fetchItem(campaign, itemId);
+
+  console.log("Loading item ", item);
 
   if (!item) {
     redirect(`/${patreon}`);
