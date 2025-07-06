@@ -25,7 +25,6 @@ import { ChevronLeft, ChevronRight, DownloadIcon, Eye, FileText, Gift, ImageIcon
 import { useSession } from "next-auth/react";
 import Image from "next/image";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 import { usePostHog } from "posthog-js/react";
 import { useState } from "react";
 
@@ -96,7 +95,6 @@ export function Library({ items, campaign }: LibraryProps) {
   const { data: session } = useSession();
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedItem, setSelectedItem] = useState<string | null>(null);
-  const pathname = usePathname();
   const { addDownloads } = useDownloadQueue();
   const posthog = usePostHog();
   const [selectedTags, setSelectedTags] = useState<Tag[]>([]);
@@ -111,7 +109,7 @@ export function Library({ items, campaign }: LibraryProps) {
         (item.month && (months[item?.month] as string)?.toLowerCase().includes(searchQuery.toLowerCase())) ||
         item.year?.toString().includes(searchQuery),
     )
-    .filter((item) => selectedMonths.length === 0 || (item.month && selectedMonths.includes(item.month?.toString())))
+    .filter((item) => selectedMonths.length === 0 || (item.month !== undefined && selectedMonths.includes(item.month!.toString())))
     .filter((item) => selectedTags.length === 0 || (item.tags && selectedTags.some((tag) => item.tags.includes(tag.id))));
 
   const handleFilterChange = (months: string[]) => {
@@ -228,12 +226,12 @@ export function Library({ items, campaign }: LibraryProps) {
               </div>
 
               <CardContent className="flex-1 p-4">
-                <Link href={`${campaign.campaign.name?.toLocaleLowerCase().replaceAll(' ', '-')}/items/${item.id}`}>
+                <Link href={`${campaign.campaign.name?.toLocaleLowerCase().replaceAll(" ", "-")}/items/${item.id}`}>
                   <h3 className="mb-2 line-clamp-1 text-lg font-semibold hover:underline">{item.title}</h3>
                 </Link>
                 <div className="mb-2 flex flex-wrap items-center justify-between gap-y-2">
                   <div className="flex flex-wrap gap-1">
-                    {item.month && (
+                    {item.month !== null && (
                       <Badge variant="outline" className="text-xs capitalize">
                         {months[item.month]} {item.year}
                       </Badge>
@@ -324,7 +322,7 @@ export function Library({ items, campaign }: LibraryProps) {
                     </DropdownMenuContent>
                   </DropdownMenu>
                   <Button variant="outline" size="sm" asChild>
-                    <Link href={`${campaign.campaign.name?.toLocaleLowerCase().replaceAll(' ', '-')}/items/${item.id}`}>
+                    <Link href={`${campaign.campaign.name?.toLocaleLowerCase().replaceAll(" ", "-")}/items/${item.id}`}>
                       <Eye className="mr-1 h-4 w-4" />
                       Open
                     </Link>

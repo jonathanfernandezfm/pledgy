@@ -31,9 +31,9 @@ export const LibraryHeader: React.FC<LibraryHeaderProps> = ({ size, campaign, se
   return (
     <div
       className={cn(
-        "transition-all duration-200 ease-linear md:left-80 md:top-0 md:z-50 md:mb-6 md:w-[calc(100%-20rem)] md:bg-background md:pb-4 md:pr-10",
+        "transition-all duration-200 ease-linear md:left-80 md:top-0 md:z-50 md:mb-6 md:w-[calc(100%-20rem)] md:bg-background md:pb-4",
         !open && "md:left-12 md:w-[calc(100%-3rem)]",
-        size === "small" ? "md:border-top md:w-[calc(100%-1rem)] md:pt-6" : "md:fixed md:border-b md:pl-10 md:pt-10",
+        size === "small" ? "md:border-top md:w-[calc(100%-1rem)] md:pt-6" : "md:fixed md:border-b md:pl-10 md:pr-10 md:pt-10",
       )}
     >
       {size === "small" ? (

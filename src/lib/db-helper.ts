@@ -1,0 +1,40 @@
+import { type PledgeData } from "@/schemas/UserPatreon";
+import { type Prisma } from "@prisma/client";
+import { addMonths, startOfMonth } from "date-fns";
+
+export const buildEntitlementWhere = (campaign: PledgeData) => {
+  const OR: Prisma.ItemWhereInput[] = [];
+
+  const sortedHistory = [...campaign.history].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+
+  sortedHistory.reverse().forEach((pledge) => {
+    if (pledge.type === "start") {
+      const nextPledgeEnd = sortedHistory.find((h) => h.type === "end" && new Date(h.date).getTime() > new Date(pledge.date).getTime());
+      const AND = [{ startDate: { gte: startOfMonth(addMonths(pledge.date, -1)) } }, { startDate: { lte: new Date() } }, { tier: { has: pledge.tierId } }];
+
+      if (nextPledgeEnd) {
+        AND.push({
+          startDate: {
+            lte: startOfMonth(addMonths(nextPledgeEnd.date, 1)),
+          },
+        });
+      }
+
+      OR.push({ AND: AND });
+    }
+  });
+
+  OR.push({
+    permanent: sortedHistory.find((h) => h.type === "start") ? true : undefined,
+  });
+
+  return OR;
+};
+
+export function buildEntitlementWithRoyaltyWhere(cumulativeRoyaltyMonths: { year: number; month: number }[]): Prisma.ItemWhereInput[] {
+  const royaltyConditions = cumulativeRoyaltyMonths.map(({ year, month }) => ({
+    AND: [{ isReward: true }, { year }, { month }],
+  }));
+
+  return royaltyConditions;
+}

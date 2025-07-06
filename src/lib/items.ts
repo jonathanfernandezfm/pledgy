@@ -1,6 +1,5 @@
-import { pledgeConditionsDB } from "@/data/permissions";
-import { calculateRewardMonth } from "@/lib/patreon";
-import { months } from "@/schemas/CreateItemSchema";
+import { buildEntitlementWhere } from "@/lib/db-helper";
+import { buildRoyaltyWhere } from "@/lib/royalties";
 import { type PledgeData } from "@/schemas/UserPatreon";
 import { db } from "@/server/db";
 
@@ -31,31 +30,12 @@ export async function getOldestItem(campaignId?: string) {
 export const fetchRoyalties = async (data: PledgeData, limit?: number) => {
   if (!data?.tier.id) return [];
   if (!data.pledge.startDate) return [];
-  const rewardDate = calculateRewardMonth(new Date(data.pledge.startDate));
-
-  if (!rewardDate) return [];
-
-  const rewardMonthIndex = months.indexOf(rewardDate.month.toLowerCase() as (typeof months)[number]);
 
   const itemsRoyalties = await db.item.findMany({
     where: {
       campaign: data.campaign.id,
       status: "published",
-      OR: [
-        {
-          year: { gt: rewardDate.year },
-        },
-        {
-          year: rewardDate.year,
-          month: { gte: rewardMonthIndex },
-        },
-      ],
-      startDate: {
-        lt: data?.pledge.startDate,
-      },
-      rewardTier: {
-        has: data?.tier.id,
-      },
+      OR: buildRoyaltyWhere(data),
     },
     orderBy: [
       {
@@ -81,7 +61,7 @@ export const fetchItems = async (data: PledgeData, limit?: number) => {
     where: {
       campaign: data.campaign.id,
       status: "published",
-      OR: pledgeConditionsDB(data),
+      OR: buildEntitlementWhere(data),
     },
     orderBy: [
       {
@@ -106,23 +86,6 @@ export const fetchItems = async (data: PledgeData, limit?: number) => {
 };
 
 export const fetchItem = async (data: PledgeData, itemId: string) => {
-  const rewardDate = calculateRewardMonth(new Date(data.pledge.startDate!));
-
-  let extraConditionsOR: any = [];
-  if (rewardDate) {
-    const rewardMonthIndex = months.indexOf(rewardDate.month.toLowerCase() as (typeof months)[number]) + 1;
-
-    extraConditionsOR = [
-      {
-        year: { gt: rewardDate.year },
-      },
-      {
-        year: rewardDate.year,
-        month: { gte: rewardMonthIndex },
-      },
-    ];
-  }
-
   const item = await db.item.findUnique({
     where: {
       id: itemId,
@@ -130,16 +93,10 @@ export const fetchItem = async (data: PledgeData, itemId: string) => {
       campaign: data.campaign.id,
       OR: [
         {
-          OR: pledgeConditionsDB(data),
+          OR: buildEntitlementWhere(data),
         },
         {
-          OR: extraConditionsOR,
-          startDate: {
-            lt: data.pledge.startDate!,
-          },
-          rewardTier: {
-            has: data?.tier.id,
-          },
+          OR: buildRoyaltyWhere(data),
         },
       ],
     },

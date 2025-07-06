@@ -1,4 +1,4 @@
-import { CampaignLibrary } from "@/app/(protected)/[patreon]/page";
+import { CampaignLibrary } from "@/components/campaign-library";
 import { LibraryCarrousel } from "@/components/library-carrousel";
 import { validateSession } from "@/lib/auth";
 import { getPatreonUser } from "@/lib/patreon";

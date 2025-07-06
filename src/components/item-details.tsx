@@ -288,7 +288,7 @@ export function ItemDetails({ item }: ItemDetailsProps) {
                   </div>
                 </div>
 
-                {item.month && item.year && (
+                {item.month !== null && item.year && (
                   <>
                     <Separator />
                     <div className="grid grid-cols-[1fr_auto] gap-2">
