@@ -1,6 +1,6 @@
 import { type PledgeData } from "@/schemas/UserPatreon";
 import { type Prisma } from "@prisma/client";
-import { addMonths, startOfMonth } from "date-fns";
+import { addDays, addMonths, startOfMonth } from "date-fns";
 
 export const buildEntitlementWhere = (campaign: PledgeData) => {
   const OR: Prisma.ItemWhereInput[] = [];
@@ -15,7 +15,7 @@ export const buildEntitlementWhere = (campaign: PledgeData) => {
       if (nextPledgeEnd) {
         AND.push({
           startDate: {
-            lte: startOfMonth(addMonths(nextPledgeEnd.date, 1)),
+            lte: addDays(startOfMonth(addMonths(nextPledgeEnd.date, 1)), -1),
           },
         });
       }
