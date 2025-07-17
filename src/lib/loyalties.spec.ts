@@ -1,10 +1,10 @@
-import { buildRoyaltyWhere } from "@/lib/royalties";
+import { buildLoyaltyWhere } from "@/lib/loyalties";
 import { db } from "@/mocks/db";
 import { type PledgeData } from "@/schemas/UserPatreon";
 import { type PrismaClient } from "@prisma/client";
 import createPrismaMock from "prisma-mock";
 
-describe("entitlement royalties logic", () => {
+describe("entitlement loyalties logic", () => {
   const prismaMock = createPrismaMock(db) as PrismaClient;
 
   const march20 = new Date("2025-03-20T00:00Z").toString();
@@ -14,7 +14,7 @@ describe("entitlement royalties logic", () => {
   const ago2 = new Date("2025-08-02T23:59Z").toString();
 
   test("Subscription April to May: royalty february", async () => {
-    const where = buildRoyaltyWhere({
+    const where = buildLoyaltyWhere({
       history: [
         { type: "start", date: april3, tierId: "tier1" },
         { type: "end", date: may10, tierId: "tier1" },
@@ -27,8 +27,8 @@ describe("entitlement royalties logic", () => {
     expect(returned[0]?.title).toBe("Test item February 2025");
   });
 
-  test("Subscription May to July: returns Royalty March and February", async () => {
-    const where = buildRoyaltyWhere({
+  test("Subscription May to July: returns Loyalty March and February", async () => {
+    const where = buildLoyaltyWhere({
       history: [
         { type: "start", date: may10, tierId: "tier1" },
         { type: "end", date: ago2, tierId: "tier1" },
@@ -42,8 +42,8 @@ describe("entitlement royalties logic", () => {
     expect(returned[1]?.title).toBe("Test item March");
   });
 
-  test("Subscription May to July: returns Royalty March and February", async () => {
-    const where = buildRoyaltyWhere({
+  test("Subscription May to July: returns Loyalty March and February", async () => {
+    const where = buildLoyaltyWhere({
       history: [
         { type: "start", date: may10, tierId: "tier1" },
         { type: "end", date: july20, tierId: "tier1" },
@@ -58,7 +58,7 @@ describe("entitlement royalties logic", () => {
   });
 
   test("Subscription March to August returns X", async () => {
-    const where = buildRoyaltyWhere({
+    const where = buildLoyaltyWhere({
       history: [
         { type: "start", date: march20, tierId: "tier1" },
         { type: "end", date: ago2, tierId: "tier1" },

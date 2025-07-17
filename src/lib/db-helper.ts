@@ -31,8 +31,8 @@ export const buildEntitlementWhere = (campaign: PledgeData) => {
   return OR;
 };
 
-export function buildEntitlementWithRoyaltyWhere(cumulativeRoyaltyMonths: { year: number; month: number }[]): Prisma.ItemWhereInput[] {
-  const royaltyConditions = cumulativeRoyaltyMonths.map(({ year, month }) => ({
+export function buildEntitlementWithLoyaltyWhere(cumulativeLoyaltyMonths: { year: number; month: number }[]): Prisma.ItemWhereInput[] {
+  const royaltyConditions = cumulativeLoyaltyMonths.map(({ year, month }) => ({
     AND: [{ isReward: true }, { year }, { month }],
   }));
 

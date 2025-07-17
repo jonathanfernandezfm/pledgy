@@ -86,7 +86,7 @@ export function SubscriptionDialog() {
                   </li>
                   <li className="flex items-start gap-2">
                     <X className="mt-0.5 h-4 w-4 text-red-500" />
-                    <span>Royalty rewards</span>
+                    <span>Loyalty rewards</span>
                   </li>
                   <li className="flex items-start gap-2">
                     <X className="mt-0.5 h-4 w-4 text-red-500" />
@@ -161,7 +161,7 @@ export function SubscriptionDialog() {
                     </li>
                     <li className="flex items-start gap-2">
                       <Check className="mt-0.5 h-4 w-4 text-green-500" />
-                      <span>Royalty rewards</span>
+                      <span>Loyalty rewards</span>
                     </li>
                     <li className="flex items-start gap-2">
                       <X className="mt-0.5 h-4 w-4 text-red-500" />
@@ -236,7 +236,7 @@ export function SubscriptionDialog() {
                     </li>
                     <li className="flex items-start gap-2">
                       <Check className="mt-0.5 h-4 w-4 text-green-500" />
-                      <span>Royalty rewards</span>
+                      <span>Loyalty rewards</span>
                     </li>
                     <li className="flex items-start gap-2">
                       <Check className="mt-0.5 h-4 w-4 text-green-500" />

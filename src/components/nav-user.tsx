@@ -133,7 +133,7 @@ export function NavUser({ onLogout }: { onLogout: () => void }) {
                   Loading
                 </DropdownMenuItem>
               )}
-              {!loading && (
+              {!loading && session?.user.creatorCampaignId && (
                 <>
                   {subscription?.status === "active" || unlimited ? (
                     <DropdownMenuItem className="pointer-events-none text-amber-500">
@@ -147,6 +147,7 @@ export function NavUser({ onLogout }: { onLogout: () => void }) {
                         openSubscriptionsDialog();
                       }}
                       className="cursor-pointer"
+                      disabled
                     >
                       <Sparkles />
                       Upgrade to Pro

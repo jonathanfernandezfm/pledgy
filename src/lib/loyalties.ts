@@ -51,7 +51,7 @@ function unlockedMonths(p: Period) {
   return res;
 }
 
-export function buildRoyaltyWhere(data: PledgeData, now: Date = new Date()): Prisma.ItemWhereInput[] {
+export function buildLoyaltyWhere(data: PledgeData, now: Date = new Date()): Prisma.ItemWhereInput[] {
   const nowIdx = strToIdx(now.toISOString()); // today’s calendar month
   const periods = eventsToPeriods(data, nowIdx);
   const unlocked = new Set<string>();

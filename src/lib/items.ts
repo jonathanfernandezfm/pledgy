@@ -1,5 +1,5 @@
 import { buildEntitlementWhere } from "@/lib/db-helper";
-import { buildRoyaltyWhere } from "@/lib/royalties";
+import { buildLoyaltyWhere } from "@/lib/loyalties";
 import { type PledgeData } from "@/schemas/UserPatreon";
 import { db } from "@/server/db";
 
@@ -27,15 +27,15 @@ export async function getOldestItem(campaignId?: string) {
   return oldestItem;
 }
 
-export const fetchRoyalties = async (data: PledgeData, limit?: number) => {
+export const fetchLoyalties = async (data: PledgeData, limit?: number) => {
   if (!data?.tier.id) return [];
   if (!data.pledge.startDate) return [];
 
-  const itemsRoyalties = await db.item.findMany({
+  const itemsLoyalties = await db.item.findMany({
     where: {
       campaign: data.campaign.id,
       status: "published",
-      OR: buildRoyaltyWhere(data),
+      OR: buildLoyaltyWhere(data),
     },
     orderBy: [
       {
@@ -53,7 +53,7 @@ export const fetchRoyalties = async (data: PledgeData, limit?: number) => {
     take: limit,
   });
 
-  return itemsRoyalties;
+  return itemsLoyalties;
 };
 
 export const fetchItems = async (data: PledgeData, limit?: number) => {
@@ -96,7 +96,7 @@ export const fetchItem = async (data: PledgeData, itemId: string) => {
           OR: buildEntitlementWhere(data),
         },
         {
-          OR: buildRoyaltyWhere(data),
+          OR: buildLoyaltyWhere(data),
         },
       ],
     },
