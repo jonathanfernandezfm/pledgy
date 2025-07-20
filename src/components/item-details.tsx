@@ -213,7 +213,7 @@ export function ItemDetails({ item }: ItemDetailsProps) {
                       />
                     </div>
                     <div className="mt-2 text-center text-sm">
-                      {currentImage?.name} ({formatFileSize(currentImage?.size ?? 0)})
+                      {currentImage?.name} ({formatFileSize(BigInt(currentImage?.size ?? 0))})
                     </div>
                   </DialogContent>
                 </Dialog>

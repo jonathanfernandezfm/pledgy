@@ -81,9 +81,9 @@ export function NavUser({ onLogout }: { onLogout: () => void }) {
                   <div className={cn("flex items-center justify-between text-xs", !unlimited && "mb-1")}>
                     <span className={cn("font-medium text-muted-foreground", unlimited && "text-left text-sm text-popover-foreground")}>Storage</span>
                     <span>
-                      {formatFileSize(storage?.size ?? 0)} /{" "}
+                      {formatFileSize(BigInt(storage?.size ?? 0))} /{" "}
                       <span className={cn((subscription?.status === "active" || unlimited) && "text-amber-500")}>
-                        {unlimited ? <Infinity className="inline" size={14} /> : formatFileSize(getMaxStorageSize(product?.name))}
+                        {unlimited ? <Infinity className="inline" size={14} /> : formatFileSize(BigInt(getMaxStorageSize(product?.name)))}
                       </span>
                     </span>
                   </div>

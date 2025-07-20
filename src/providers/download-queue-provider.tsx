@@ -6,7 +6,7 @@ import { createContext, useCallback, useContext, useState } from "react";
 interface AddFileInput {
   key: string;
   filename: string;
-  size: number;
+  size: bigint;
 }
 
 interface DownloadQueueContextType {
@@ -75,7 +75,7 @@ export function DownloadQueueProvider({ children }: { children: React.ReactNode 
       setDownloads((prev) =>
         prev.map((download) => {
           if (download.id === id) {
-            const downloadedSize = Math.floor((download.size * progress) / 100);
+            const downloadedSize = Number(download.size) * (progress / 100);
             return {
               ...download,
               progress,
@@ -138,7 +138,7 @@ export function DownloadQueueProvider({ children }: { children: React.ReactNode 
           chunks.push(value);
           received += value.length;
           const elapsedSeconds = (Date.now() - start) / 1000;
-          const progress = (received / item.size) * 100;
+          const progress = (received / Number(item.size)) * 100;
           const speed = received / elapsedSeconds;
           updateDownloadProgress(item.id, progress, speed);
         }

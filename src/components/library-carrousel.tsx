@@ -33,7 +33,7 @@ interface ImageCarouselProps {
     id: string;
     name: string;
     url: string;
-    size: number;
+    size: bigint;
   }>;
 }
 
@@ -147,7 +147,7 @@ export function LibraryCarrousel({ items, campaign }: LibraryProps) {
       files.map((file) => ({
         filename: file.name,
         key: file.key,
-        size: file.size,
+        size: BigInt(file.size),
       })),
     );
   };

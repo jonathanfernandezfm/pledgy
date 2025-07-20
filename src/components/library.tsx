@@ -33,7 +33,7 @@ interface ImageCarouselProps {
     id: string;
     name: string;
     url: string;
-    size: number;
+    size: bigint;
   }>;
 }
 

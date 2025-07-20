@@ -97,7 +97,7 @@ function SortableImageItem({ file, id, uploadStatus, onRemove }: SortableImageIt
                 <Image src={preview || "/placeholder.svg"} alt={fileName ?? "Item image"} className="h-full w-full object-contain" fill />
               </div>
               <div className="mt-2 text-center text-sm">
-                {fileName} ({(fileSize ?? 0 / 1024).toFixed(1)} KB)
+                {fileName} ({(Number(fileSize ?? 0) / 1024).toFixed(1)} KB)
                 {uploadStatus && (
                   <span className="ml-2">
                     {uploadStatus.status === "success" && (
@@ -188,7 +188,7 @@ export default function ImageUploader({ images, setImages, form, itemId, maxFile
     if (!images.some((i) => i instanceof File)) {
       form.setValue(
         "images",
-        images.filter((image) => "key" in image).map((prevItem: Partial<FilePrisma>) => prevItem.key!),
+        images.filter((image): image is Partial<FilePrisma> => "key" in image).map((prevItem) => prevItem.key!),
       );
     }
   }, [images]);
@@ -280,7 +280,7 @@ export default function ImageUploader({ images, setImages, form, itemId, maxFile
             <Upload className="mb-2 h-8 w-8 text-muted-foreground" />
             <p className="text-sm font-medium">Drag & drop images here, or click to select files</p>
             <p className="text-sm font-medium text-muted-foreground">Files upload automatically before saving</p>
-            <p className="text-xs text-muted-foreground">Supports: JPG, PNG, GIF {maxFileSize !== -1 && <>(Max {formatFileSize(maxFileSize!)} each)</>}</p>
+            <p className="text-xs text-muted-foreground">Supports: JPG, PNG, GIF {maxFileSize !== -1 && <>(Max {formatFileSize(BigInt(maxFileSize!))} each)</>}</p>
             {error && <span className="mt-1 text-xs text-red-500">{error}</span>}
           </div>
         </div>

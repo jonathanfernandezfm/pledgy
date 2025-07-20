@@ -13,7 +13,7 @@ export interface ItemImage {
   id: string;
   name: string;
   url: string;
-  size: number;
+  size: bigint;
   key?: string;
 }
 
@@ -148,7 +148,7 @@ export function useUpload(url: string, { isImage }: { isImage: boolean }) {
             id: fileId,
             name: file.name,
             url: completeResult.url,
-            size: file.size,
+            size: BigInt(file.size),
             key: completeResult.key,
           },
         },
@@ -161,7 +161,7 @@ export function useUpload(url: string, { isImage }: { isImage: boolean }) {
         id: `${fileId}`,
         name: file.name,
         url: completeResult.url,
-        size: file.size,
+        size: BigInt(file.size),
         key: completeResult.key,
       };
     },

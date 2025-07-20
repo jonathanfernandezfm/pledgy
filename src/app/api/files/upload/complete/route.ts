@@ -74,7 +74,8 @@ export async function POST(req: Request) {
   revalidatePath(`/creator/items/${itemId}`);
 
   if (fileSize !== 0) {
-    await addToStorage(user, fileSize as number, type === "files" ? 1 : 0, type === "images" ? 1 : 0);
+    const safeFileSize = Number(fileSize);
+    await addToStorage(user, BigInt(safeFileSize), type === "files" ? 1 : 0, type === "images" ? 1 : 0);
   }
 
   return NextResponse.json({ url: response.Location, key: response.Key });

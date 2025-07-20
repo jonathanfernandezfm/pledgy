@@ -80,12 +80,12 @@ export function getMaxStorageSize(planName?: string | null) {
   return 53_687_091_200; // Default to Free: 50GB
 }
 
-export const formatFileSize = (bytes: number) => {
+export const formatFileSize = (bytes: bigint) => {
   if (bytes < 1024) return bytes + " B";
-  else if (bytes < 1048576) return (bytes / 1024).toFixed(1) + " KB";
-  else if (bytes < 1073741824) return (bytes / 1048576).toFixed(1) + " MB";
-  else if (bytes < 1099511627776) return (bytes / 1073741824).toFixed(1) + " GB";
-  else return (bytes / 1099511627776).toFixed(1) + " TB";
+  else if (bytes < 1048576) return (Number(bytes) / 1024).toFixed(1) + " KB";
+  else if (bytes < 1073741824) return (Number(bytes) / 1048576).toFixed(1) + " MB";
+  else if (bytes < 1099511627776) return (Number(bytes) / 1073741824).toFixed(1) + " GB";
+  else return (Number(bytes) / 1099511627776).toFixed(1) + " TB";
 };
 
 export const extractAllowedCampaigns = (user: User) => {

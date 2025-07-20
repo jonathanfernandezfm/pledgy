@@ -59,7 +59,7 @@ function SortableFileItem({ file, id, uploadStatus, onRemove }: SortableFileItem
         <p className="truncate text-sm font-medium">{fileName}</p>
         <div className="flex items-center gap-2">
           <span className="rounded-sm bg-muted px-1.5 py-0.5 text-xs">{extension}</span>
-          <span className="text-xs text-muted-foreground">{formatFileSize(fileSize)}</span>
+          <span className="text-xs text-muted-foreground">{formatFileSize(BigInt(fileSize))}</span>
         </div>
       </div>
       <div className="flex items-center gap-1">
@@ -88,7 +88,7 @@ function SortableFileItem({ file, id, uploadStatus, onRemove }: SortableFileItem
                       <div className="font-medium">Type:</div>
                       <div>{file.type ?? "Unknown"}</div>
                       <div className="font-medium">Size:</div>
-                      <div>{formatFileSize(fileSize)}</div>
+                      <div>{formatFileSize(BigInt(fileSize))}</div>
                       <div className="font-medium">Last Modified:</div>
                       <div>{lastModified ? new Date(lastModified).toLocaleString() : ""}</div>
                     </div>
@@ -121,6 +121,7 @@ export default function FileUploader({ files, setFiles, form, itemId, maxFileSiz
               .then((result) => {
                 if (!result?.key) return;
                 // Replace the File object with the ItemImage result
+                result.size = BigInt(item.size);
                 setFiles((prev) => prev.map((prevItem) => (prevItem instanceof File && getFileId(prevItem) === fileId ? result : prevItem)));
                 form.setValue("files", [...form.getValues("files"), result.key as string], { shouldDirty: true, shouldValidate: true });
               })

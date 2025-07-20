@@ -13,7 +13,7 @@ export interface DownloadItem {
   id: string;
   filename: string;
   key: string;
-  size: number;
+  size: bigint;
   downloadedSize: number;
   progress: number;
   speed: number; // bytes per second
@@ -123,7 +123,7 @@ export function DownloadQueue({ className }: DownloadQueueProps) {
                             <span>Paused</span>
                           ) : (
                             <span>
-                              {formatSize(download.downloadedSize)} of {formatSize(download.size)}
+                              {formatSize(Number(download.downloadedSize))} of {formatSize(Number(download.size))}
                             </span>
                           )}
                         </div>
