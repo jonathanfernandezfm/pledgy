@@ -73,6 +73,7 @@
     "react-day-picker": "^8.10.1",
     "react-dom": "^18.3.1",
     "react-dropzone": "^14.3.8",
+    "react-haiku": "^2.3.0",
     "react-hook-form": "^7.56.1",
     "stripe": "^18.1.0",
     "swr": "^2.3.3",

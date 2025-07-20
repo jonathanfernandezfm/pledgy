@@ -1,11 +1,13 @@
 import { CampaignLibrary } from "@/components/campaign-library";
 import { LibraryCarrousel } from "@/components/library-carrousel";
+import { PledgyCopy } from "@/components/pledgy-copy";
 import { validateSession } from "@/lib/auth";
 import { getPatreonUser } from "@/lib/patreon";
 import { extractAllowedCampaigns } from "@/lib/utils";
 import { type PledgeData } from "@/schemas/UserPatreon";
 import { db } from "@/server/db";
 import { type File, type Item } from "@prisma/client";
+import { ImageIcon } from "lucide-react";
 
 export default async function Home() {
   const session = await validateSession();
@@ -77,6 +79,17 @@ export default async function Home() {
       {Object.values(patreonUser).map((campaign: PledgeData) => (
         <CampaignLibrary key={campaign.campaign.id} campaign={campaign} type="carrousel" limit={10} />
       ))}
+
+      {Object.values(patreonUser).length === 1 && (
+        <div className="mt-10 py-12 text-center">
+          <ImageIcon className="mx-auto h-12 w-12 text-muted-foreground" />
+          <h3 className="mt-4 text-lg font-medium">Missing some content?</h3>
+          <p className="mt-2 text-sm text-muted-foreground">
+            Get more subscription visible here! <br />
+            Share <PledgyCopy /> with your favourite creator.
+          </p>
+        </div>
+      )}
     </>
   );
 }

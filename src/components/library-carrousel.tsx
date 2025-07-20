@@ -178,8 +178,8 @@ export function LibraryCarrousel({ items, campaign }: LibraryProps) {
         tags={Array.from(new Set(items.flatMap((item) => item.tags)))}
         setSearchQuery={setSearchQuery}
       />
-      <div className="space-y-6">
-        <div className="max-w-[calc(100vw-400px)] overflow-x-auto pb-2">
+      <div className="mt-10 space-y-6 sm:mt-0">
+        <div className="overflow-x-auto pb-2 sm:max-w-[calc(100vw-400px)]">
           <div className="flex gap-6">
             {/* Carrousel: single row, horizontal scroll */}
             {filteredItems.map((item) => (

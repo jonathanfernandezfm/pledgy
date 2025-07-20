@@ -1,12 +1,14 @@
 import MonthFilter from "@/components/month-filter";
 import { type Tag, TagSelector } from "@/components/tag-selector";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useSidebar } from "@/components/ui/sidebar";
 import { cn } from "@/lib/utils";
 import { type PledgeData } from "@/schemas/UserPatreon";
 import { Search, SquareArrowOutUpRight } from "lucide-react";
 import Image from "next/image";
+import Link from "next/link";
 import React from "react";
 
 interface LibraryHeaderProps {
@@ -37,7 +39,7 @@ export const LibraryHeader: React.FC<LibraryHeaderProps> = ({ size, campaign, se
       )}
     >
       {size === "small" ? (
-        <div className="flex items-center justify-between gap-4">
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-4 sm:mt-0">
           <a href={campaign.campaign.url!} className="flex items-center gap-2" target="_blank" rel="noopener noreferrer">
             <Image src={campaign.campaign.image!} width={48} height={48} alt="Campaign logo" className="rounded-md" />
             <div>
@@ -48,9 +50,10 @@ export const LibraryHeader: React.FC<LibraryHeaderProps> = ({ size, campaign, se
               <Badge>{campaign.tier.name}</Badge>
             </div>
           </a>
-          <div className="relative w-56">
-            <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
-            <Input type="search" placeholder="Search items..." className="pl-8 text-sm" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} />
+          <div className="flex w-full justify-between gap-4 self-end sm:w-auto sm:justify-end">
+            <Button asChild>
+              <Link href={campaign.campaign.name?.toLocaleLowerCase().replaceAll(" ", "-") ?? "#"}>See all</Link>
+            </Button>
           </div>
         </div>
       ) : (

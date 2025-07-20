@@ -78,6 +78,7 @@ export default function CreateItemForm({ item }: CreateItemFormProps) {
 
   const handleSubmit = (values: z.infer<typeof CreateItemSchema>) => {
     setPendingValues(values);
+    setStatus(values.files.length || values.images.length ? "draft" : "published");
 
     if (publishOnSave) {
       setIsDialogOpen(true);
@@ -115,6 +116,8 @@ export default function CreateItemForm({ item }: CreateItemFormProps) {
           images: itemValues.images ?? [],
           files: itemValues.files ?? [],
         });
+
+        setStatus(itemValues.files.length || itemValues.images.length ? "draft" : "published");
       }
 
       if (!result.success && result.errors) {
@@ -233,8 +236,8 @@ export default function CreateItemForm({ item }: CreateItemFormProps) {
         <form onSubmit={form.handleSubmit(handleSubmit)} className="space-y-4" id="create-item-form">
           <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
             <div className="space-y-6">
-              <ImageUploader images={images} setImages={setImages} form={form} itemId={item?.id} maxFileSize={maxFileSizeImages} />
-              <FileUploader files={files} setFiles={setFiles} form={form} itemId={item?.id} maxFileSize={maxFileSizeFiles} />
+              <ImageUploader images={images} setImages={() => {setStatus("draft"); return setImages}} form={form} itemId={item?.id} maxFileSize={maxFileSizeImages} />
+              <FileUploader files={files} setFiles={() => {setStatus("draft"); return setFiles}} form={form} itemId={item?.id} maxFileSize={maxFileSizeFiles} />
             </div>
             <ItemInfoForm form={form} />
           </div>

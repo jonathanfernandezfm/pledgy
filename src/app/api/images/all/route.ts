@@ -31,7 +31,7 @@ export async function GET(request: NextRequest) {
       for (const key of imageKeys) {
         try {
           const command = new GetObjectCommand({
-            Bucket: env.S3_BUCKET,
+            Bucket: env.S3_BUCKET_IMAGES,
             Key: key,
           });
           const { Body } = await s3.send(command);

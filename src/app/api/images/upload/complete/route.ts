@@ -4,6 +4,7 @@ import { auth } from "@/server/auth";
 import { db } from "@/server/db";
 import { s3 } from "@/server/s3";
 import { CompleteMultipartUploadCommand } from "@aws-sdk/client-s3";
+import { revalidatePath } from "next/cache";
 import { NextResponse } from "next/server";
 
 export async function POST(req: Request) {
@@ -69,6 +70,8 @@ export async function POST(req: Request) {
       status: "draft",
     },
   });
+
+  revalidatePath(`/creator/items/${itemId}`);
 
   if (fileSize !== 0) {
     await addToStorage(user, fileSize as number, type === "files" ? 1 : 0, type === "images" ? 1 : 0);

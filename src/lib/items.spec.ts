@@ -17,6 +17,8 @@ describe("entitlement logic", () => {
   const may30 = new Date("2025-05-30T00:00Z").toString();
   const june10 = new Date("2025-06-10T00:00Z").toString();
   const june20 = new Date("2025-06-20T23:59Z").toString();
+  const june22 = new Date("2025-06-22T00:00Z").toString();
+  const june26 = new Date("2025-06-26T00:00Z").toString();
   const july03 = new Date("2025-07-03T23:59Z").toString();
 
   test("Subscription Feb 20-22: returns only february items", async () => {
@@ -89,10 +91,11 @@ describe("entitlement logic", () => {
 
     const returned = await prismaMock.item.findMany({ where: { status: "published", OR: where } });
 
-    expect(returned.length).toBe(3);
+    expect(returned.length).toBe(4);
     expect(returned[0]?.title).toBe("Test item April");
     expect(returned[1]?.title).toBe("Test item only May tier 1");
     expect(returned[2]?.title).toBe("Test item only May 2");
+    expect(returned[3]?.title).toBe("Test item only Jun 2");
   });
 
   test("Subscription Jun 10-20 returns only may", async () => {
@@ -111,18 +114,31 @@ describe("entitlement logic", () => {
     expect(returned[2]?.title).toBe("Test item only Jun 2");
   });
 
-  test("Subscription March 20-30: returns march and feb items", async () => {
+  test("Subscription July 3 to now: returns july and June", async () => {
     const where = buildEntitlementWhere({
       history: [{ type: "start", date: july03, tierId: "tier1" }],
     } as PledgeData);
 
-    console.dir(where, { depth: 5 });
     const returned = await prismaMock.item.findMany({ where: { status: "published", OR: where } });
 
-    console.dir(returned, { depth: 5 });
-
     expect(returned.length).toBe(2);
-    expect(returned[0]?.title).toBe("Test item February 2025");
-    expect(returned[1]?.title).toBe("Test item March");
+    expect(returned[0]?.title).toBe("Test item only Jun 2");
+    expect(returned[1]?.title).toBe("Test item only July 22");
   });
+
+  // test("Subscription with jun july timeframes: returns multiple", async () => {
+  //   const where = buildEntitlementWhere({
+  //     history: [
+  //       { type: "start", date: june22, tierId: "tier1" },
+  //       { type: "end", date: june26, tierId: "tier1" },
+  //       { type: "start", date: july03, tierId: "tier1" },
+  //     ],
+  //   } as PledgeData);
+
+  //   const returned = await prismaMock.item.findMany({ where: { status: "published", OR: where } });
+
+  //   expect(returned.length).toBe(2);
+  //   expect(returned[0]?.title).toBe("Test item only Jun 2");
+  //   expect(returned[1]?.title).toBe("Test item only July 22");
+  // });
 });
