@@ -19,6 +19,7 @@ import { type z } from "zod";
 interface ImageUploaderProps {
   images: (File | Partial<FilePrisma>)[];
   setImages: React.Dispatch<React.SetStateAction<(File | Partial<FilePrisma>)[]>>;
+  setStatus?: React.Dispatch<React.SetStateAction<string>>;
   form: UseFormReturn<z.infer<typeof CreateItemSchema>>;
   itemId?: string;
   maxFileSize?: number;
@@ -149,7 +150,7 @@ function SortableImageItem({ file, id, uploadStatus, onRemove }: SortableImageIt
   );
 }
 
-export default function ImageUploader({ images, setImages, form, itemId, maxFileSize }: ImageUploaderProps) {
+export default function ImageUploader({ images, setImages, setStatus, form, itemId, maxFileSize }: ImageUploaderProps) {
   const { uploadFileParts, uploadStatuses, clearUploadStatus } = useUpload("/api/images/upload", { isImage: true });
   const [error, setError] = useState<string | null>(null);
 
@@ -205,6 +206,7 @@ export default function ImageUploader({ images, setImages, form, itemId, maxFile
       }
       if (images.some((item) => acceptedFiles.some((file) => (item as Partial<FilePrisma>).id === getFileId(file)))) return;
       setImages((prev) => [...prev, ...acceptedFiles]);
+      setStatus?.("draft");
     },
     [images, maxFileSize],
   );

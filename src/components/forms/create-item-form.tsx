@@ -236,8 +236,8 @@ export default function CreateItemForm({ item }: CreateItemFormProps) {
         <form onSubmit={form.handleSubmit(handleSubmit)} className="space-y-4" id="create-item-form">
           <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
             <div className="space-y-6">
-              <ImageUploader images={images} setImages={() => {setStatus("draft"); return setImages}} form={form} itemId={item?.id} maxFileSize={maxFileSizeImages} />
-              <FileUploader files={files} setFiles={() => {setStatus("draft"); return setFiles}} form={form} itemId={item?.id} maxFileSize={maxFileSizeFiles} />
+              <ImageUploader images={images} setImages={setImages} setStatus={setStatus} form={form} itemId={item?.id} maxFileSize={maxFileSizeImages} />
+              <FileUploader files={files} setFiles={setFiles} setStatus={setStatus} form={form} itemId={item?.id} maxFileSize={maxFileSizeFiles} />
             </div>
             <ItemInfoForm form={form} />
           </div>

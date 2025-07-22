@@ -19,6 +19,7 @@ import { type z } from "zod";
 interface FileUploaderProps {
   files: (File | Partial<FilePrisma>)[];
   setFiles: React.Dispatch<React.SetStateAction<(File | Partial<FilePrisma>)[]>>;
+  setStatus?: React.Dispatch<React.SetStateAction<string>>;
   form: UseFormReturn<z.infer<typeof CreateItemSchema>>;
   itemId?: string;
   maxFileSize?: number;
@@ -106,7 +107,7 @@ function SortableFileItem({ file, id, uploadStatus, onRemove }: SortableFileItem
     </div>
   );
 }
-export default function FileUploader({ files, setFiles, form, itemId, maxFileSize }: FileUploaderProps) {
+export default function FileUploader({ files, setFiles, setStatus, form, itemId, maxFileSize }: FileUploaderProps) {
   const { uploadFileParts, uploadStatuses, clearUploadStatus } = useUpload("/api/files/upload", { isImage: false });
   const [error, setError] = useState<string | null>(null);
 
@@ -153,6 +154,7 @@ export default function FileUploader({ files, setFiles, form, itemId, maxFileSiz
         }
       }
       setFiles((prev) => [...prev, ...acceptedFiles]);
+      setStatus?.("draft");
     },
     [setFiles, maxFileSize],
   );
