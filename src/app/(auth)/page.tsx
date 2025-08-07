@@ -24,7 +24,6 @@ export default async function LoginPage(props: { searchParams: Promise<{ callbac
       });
     } catch (error) {
       if (error instanceof AuthError) {
-        // return redirect(`${SIGNIN_ERROR_URL}?error=${error.type}`);
         console.log(error);
       }
 
