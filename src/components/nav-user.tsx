@@ -108,7 +108,7 @@ export function NavUser({ onLogout }: { onLogout: () => void }) {
               <DropdownMenuItem asChild className="cursor-pointer" disabled={!session?.user.creatorCampaignId}>
                 <Link href={isCreator ? "/home" : "/creator/items"}>
                   {isCreator ? <UserRound /> : <SquareUserRound />}
-                  {isCreator ? "User Mode" : <>Creator Mode </>}
+                  {isCreator ? "User Mode" : <>Creator Mode</>}
                 </Link>
               </DropdownMenuItem>
               {!session?.user.creatorCampaignId && (
@@ -119,7 +119,7 @@ export function NavUser({ onLogout }: { onLogout: () => void }) {
                   <TooltipContent>
                     <p className="text-center">
                       You are not a creator. <br />
-                      Visit Patreon and activate your creator account
+                      Visit Patreon and activate your creator account <br /> or log in Pledgy again with a creator account.
                     </p>
                   </TooltipContent>
                 </Tooltip>

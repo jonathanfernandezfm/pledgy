@@ -10,7 +10,7 @@ export const upsertCampaign = async (data: PatreonResponse<UserPatreon>) => {
     throw new Error("User not authenticated");
   }
 
-  const campaignId = data?.data.relationships.campaign?.data.id;
+  const campaignId = data?.data?.relationships?.campaign?.data.id;
 
   if (!campaignId) {
     return;

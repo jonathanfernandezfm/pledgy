@@ -56,11 +56,73 @@ export const authConfig = {
     PatreonProvider({
       authorization: {
         params: {
-          scope: "campaigns identity.memberships identity[email] campaigns.members identity campaigns.members[email] campaigns.members.address",
+          scope: "campaigns identity identity.memberships identity[email]",
         },
       },
       clientId: env.AUTH_PATREON_ID,
       clientSecret: env.AUTH_PATREON_SECRET,
+      id: "patreon",
+      profile: async (profile, tokens) => {
+        console.log("PATREON PROFILE ->>>>>>", profile, tokens);
+
+        const acc = await db.account.findUnique({
+          select: { scope: true },
+          where: {
+            provider_providerAccountId: {
+              provider: "patreon",
+              providerAccountId: (profile.data as UserPatreon)?.id,
+            },
+          },
+        });
+
+        if (acc === null) {
+          return {
+            id: (profile.data as UserPatreon).id,
+            name: (profile.data as UserPatreon).attributes.full_name,
+            email: (profile.data as UserPatreon).attributes.email,
+            image: (profile.data as UserPatreon).attributes.image_url,
+            data: profile,
+          };
+        }
+
+        const accScopes = acc.scope?.split(" ") ?? [];
+        const newScopes = tokens.scope?.split(" ");
+
+        const subSet = new Set(accScopes);
+        const storedScopes = new Set(subSet);
+
+        if (newScopes) {
+          newScopes.forEach((scope) => storedScopes.add(scope));
+        }
+
+        const finalScopesSet = new Set(storedScopes);
+        const finalScopes = Array.from(finalScopesSet).join(" ");
+
+        await db.account.update({
+          data: {
+            id_token: tokens.id_token,
+            access_token: tokens.access_token,
+            refresh_token: tokens.refresh_token,
+            expires_at: tokens.expires_at,
+            scope: finalScopes,
+            token_type: tokens.token_type,
+          },
+          where: {
+            provider_providerAccountId: {
+              provider: "patreon",
+              providerAccountId: (profile.data as UserPatreon).id,
+            },
+          },
+        });
+
+        return {
+          id: (profile.data as UserPatreon).id,
+          name: (profile.data as UserPatreon).attributes.full_name,
+          email: (profile.data as UserPatreon).attributes.email,
+          image: (profile.data as UserPatreon).attributes.image_url,
+          data: profile,
+        };
+      },
     }),
     /**
      * ...add more providers here.

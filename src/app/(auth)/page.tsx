@@ -1,12 +1,9 @@
-import { PatreonIcon } from "@/components/icons/patreon";
-import { Logo } from "@/components/logo";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { auth, signIn } from "@/server/auth";
 import { authConfig } from "@/server/auth/config";
 import { AuthError } from "next-auth";
-import Link from "next/link";
 import { redirect } from "next/navigation";
+import { LoginCard } from "@/components/login-card";
+import { TooltipProvider } from "@/components/ui/tooltip";
 
 export default async function LoginPage(props: { searchParams: Promise<{ callbackUrl: string | undefined; error: string | undefined }> }) {
   const session = await auth();
@@ -16,12 +13,21 @@ export default async function LoginPage(props: { searchParams: Promise<{ callbac
     redirect("/home");
   }
 
-  const handleSignIn = async () => {
+  const handleSignIn = async (type: string) => {
     "use server";
     try {
-      await signIn(authConfig.providers[0]?.id, {
-        redirectTo: searchParams?.callbackUrl ?? "",
-      });
+      await signIn(
+        "patreon",
+        {
+          redirectTo: searchParams?.callbackUrl ?? "",
+        },
+        {
+          scope:
+            type === "subscriber"
+              ? "campaigns identity identity.memberships identity[email]"
+              : "campaigns identity.memberships identity[email] campaigns.members identity campaigns.members[email] campaigns.members.address",
+        },
+      );
     } catch (error) {
       if (error instanceof AuthError) {
         console.log(error);
@@ -51,37 +57,9 @@ export default async function LoginPage(props: { searchParams: Promise<{ callbac
       </div>
       <div className="z-10 sm:p-6">
         <div className="flex items-center justify-center sm:min-h-[80vh]">
-          <Card className="flex h-dvh w-full flex-col items-center justify-center shadow-lg sm:mb-0 sm:block sm:h-full sm:max-w-md">
-            <CardHeader className="space-y-1 text-center">
-              <div className="flex items-center justify-center p-4">
-                <div className="flex items-center">
-                  <Logo width={180} height={40} className="h-10" />
-                </div>
-              </div>
-              <CardTitle className="mt-2 text-2xl">Welcome</CardTitle>
-              <CardDescription>Sign in to access your account</CardDescription>
-            </CardHeader>
-            <CardContent className="flex flex-col items-center space-y-6">
-              <div className="space-y-2 text-center">
-                <p className="text-sm text-muted-foreground">We use Patreon for authentication. No additional credentials required.</p>
-              </div>
-            </CardContent>
-            <CardFooter className="mb-[200px] flex flex-col items-center justify-center text-center sm:mb-[15px]">
-              <Button className="w-full max-w-xs bg-gradient-to-r" variant="outline" onClick={handleSignIn}>
-                <PatreonIcon className="mr-2 h-4 w-4" />
-                Login with Patreon
-              </Button>
-              <Link href={`https://www.patreon.com`} className="mt-4 text-xs text-muted-foreground hover:text-primary hover:underline">
-                Go back to Patreon
-              </Link>
-              {searchParams.error && (
-                <p className="mt-4 text-sm text-red-500">
-                  We encountered an error while trying to sign you in. <br />
-                  Please try again.
-                </p>
-              )}
-            </CardFooter>
-          </Card>
+          <TooltipProvider>
+            <LoginCard handleSignIn={handleSignIn} searchParams={searchParams} />
+          </TooltipProvider>
         </div>
       </div>
     </div>
