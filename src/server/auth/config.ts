@@ -81,7 +81,6 @@ export const authConfig = {
             name: (profile.data as UserPatreon).attributes.full_name,
             email: (profile.data as UserPatreon).attributes.email,
             image: (profile.data as UserPatreon).attributes.image_url,
-            data: profile,
           };
         }
 
@@ -120,7 +119,6 @@ export const authConfig = {
           name: (profile.data as UserPatreon).attributes.full_name,
           email: (profile.data as UserPatreon).attributes.email,
           image: (profile.data as UserPatreon).attributes.image_url,
-          data: profile,
         };
       },
     }),
