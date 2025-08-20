@@ -36,8 +36,9 @@ export async function GET(request: NextRequest) {
           });
           const { Body } = await s3.send(command);
 
+          const fileName = key.split("/").pop();
           archive.append(Body as Readable, {
-            name: key.split("/").pop() ?? "image.jpg", // Clean filename
+            name: fileName?.substring(fileName.indexOf("-") + 1) ?? "image.jpg",
           });
         } catch (err) {
           console.error("Error fetching image:", err);

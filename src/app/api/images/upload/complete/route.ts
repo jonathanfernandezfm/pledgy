@@ -23,7 +23,7 @@ export async function POST(req: Request) {
     return new Response(JSON.stringify({ error: "Unauthorized" }), { status: 401 });
   }
 
-  const { fileName, fileSize, uploadId, parts, key, type, itemId } = await req.json();
+  const { fileName, fileSize, uploadId, parts, key, type, itemId, noSave } = await req.json();
 
   const completeParams = {
     Bucket: env.S3_BUCKET_IMAGES,
@@ -40,6 +40,10 @@ export async function POST(req: Request) {
 
   const command = new CompleteMultipartUploadCommand(completeParams);
   const response = await s3.send(command);
+
+  if(noSave) {
+    return NextResponse.json({ url: response.Location, key: response.Key });
+  }
 
   await db.file.create({
     data: {

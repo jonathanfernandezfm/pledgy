@@ -71,70 +71,80 @@ export function useUpload(url: string, { isImage }: { isImage: boolean }) {
       }));
 
       const totalChunks = Math.ceil(file.size / CHUNK_SIZE);
-      let uploadedBytes = 0;
-      const uploadPromises: Promise<any>[] = [];
+      const uploadedPartProgress: Record<number, number> = {};
 
       // Step 1: Start multipart upload (request upload ID)
-      const { uploadId, key } = await fetch(`${url}/part`, {
+      const { uploadId, key } = await fetch(`${url}/start`, {
         method: "POST",
         body: JSON.stringify({ fileName: file.name, contentType: file.type, itemId }),
         headers: { "Content-Type": "application/json" },
       }).then((res) => res.json());
 
-      const uploadedParts: { ETag: string | null; PartNumber: number }[] = [];
+      const uploadedParts: { ETag: string; PartNumber: number }[] = [];
 
-      // Step 2: Split file into chunks and upload each one
-      for (let partNumber = 1; partNumber <= totalChunks; partNumber++) {
-        const start = (partNumber - 1) * CHUNK_SIZE;
+      const concurrency = 5;
+      let partNumber = 1;
+
+      const uploadPart = async (partNum: number) => {
+        const start = (partNum - 1) * CHUNK_SIZE;
         const end = Math.min(start + CHUNK_SIZE, file.size);
         const blob = file.slice(start, end);
 
-        const signedUrl = await fetch(`${url}/sign?uploadId=${uploadId}&partNumber=${partNumber}&key=${key}`)
-          .then((res) => res.json())
-          .then((data: { signedUrl: string }) => data.signedUrl);
+        const res = await fetch(`${url}/parts`, {
+          method: "POST",
+          headers: {
+            "x-upload-id": uploadId,
+            "x-upload-key": key,
+            "x-part-number": partNum.toString(),
+          },
+          body: blob,
+        });
 
-        // Step 3: Upload chunk to the pre-signed URL
-        const promise = uploadPart(signedUrl, blob, partNumber)
-          .then((data) => {
-            uploadedBytes += blob.size;
-            const percent = Math.floor((uploadedBytes / file.size) * 100);
+        if (!res.ok) {
+          const error = await res.text();
+          throw new Error(error || `Failed to upload part ${partNum}`);
+        }
 
-            setUploadStatuses((prev) => ({
-              ...prev,
-              [fileId]: {
-                ...prev[fileId],
-                progress: percent,
-              },
-            }));
+        const data = await res.json();
+        uploadedParts.push({ ETag: data.ETag, PartNumber: partNum });
+        uploadedPartProgress[partNum] = blob.size;
 
-            uploadedParts.push({ ETag: data.ETag, PartNumber: partNumber });
-          })
-          .catch((error) => {
-            console.error("Error uploading part:", error);
+        // update total progress
+        const totalLoaded = Object.values(uploadedPartProgress).reduce((a, b) => a + b, 0);
+        const percent = Math.floor((totalLoaded / file.size) * 100);
+        setUploadStatuses((prev) => ({
+          ...prev,
+          [fileId]: { ...prev[fileId], progress: percent },
+        }));
+      };
 
-            setUploadStatuses((prev) => ({
-              ...prev,
-              [fileId]: {
-                id: fileId,
-                status: "error",
-                progress: 0,
-                error: error instanceof Error ? error.message : "Upload failed",
-              },
-            }));
+      const queue: Promise<void>[] = [];
 
-            throw error;
+      while (partNumber <= totalChunks) {
+        while (queue.length < concurrency && partNumber <= totalChunks) {
+          const p = uploadPart(partNumber).finally(() => {
+            const index = queue.indexOf(p);
+            if (index > -1) queue.splice(index, 1);
           });
-
-        uploadPromises.push(promise);
+          queue.push(p);
+          partNumber++;
+        }
+        await Promise.race(queue);
       }
 
-      // Wait for all parts to finish uploading
-      await Promise.all(uploadPromises);
+      await Promise.all(queue);
 
-      // Step 4: Complete the upload on the backend
       const completeResult = await fetch(`${url}/complete`, {
         method: "POST",
-        body: JSON.stringify({ fileName: file.name, fileSize: file.size, uploadId, parts: uploadedParts, key, type: isImage ? "image" : "file", itemId }),
+        body: JSON.stringify({
+          fileName: file.name,
+          fileSize: file.size,
+          uploadId,
+          parts: uploadedParts,
+          key,
+          type: isImage ? "image" : "file",
+          itemId,
+        }),
         headers: { "Content-Type": "application/json" },
       }).then((res) => res.json());
 
@@ -167,16 +177,6 @@ export function useUpload(url: string, { isImage }: { isImage: boolean }) {
     },
     [url, isImage, uploadStatuses, isFileUploaded],
   );
-
-  const uploadPart = (signedUrl: string, partBlob: Blob, partNumber: number) => {
-    return fetch(signedUrl, {
-      method: "PUT",
-      body: partBlob,
-    }).then((response) => {
-      if (!response.ok) throw new Error(`Failed to upload part ${partNumber}`);
-      return { ETag: response.headers.get("ETag"), PartNumber: partNumber };
-    });
-  };
 
   return { uploadFileParts, uploadStatuses, isFileUploaded, clearUploadStatus };
 }
