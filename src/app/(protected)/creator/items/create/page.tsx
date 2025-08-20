@@ -5,7 +5,7 @@ export default async function CreateItem() {
   const { data, success } = await createDraft();
 
   if (!success || !data) {
-    return <></>; //<CreateItemForm />;
+    return <></>;
   }
 
   redirect(`/creator/items/${data.id}`);

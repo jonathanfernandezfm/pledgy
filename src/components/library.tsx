@@ -40,6 +40,7 @@ interface ImageCarouselProps {
 interface LibraryProps {
   items: (Item & { files: File[] } & { reward?: boolean })[];
   campaign: PledgeData;
+  preview?: boolean;
 }
 
 function ImageCarousel({ images }: ImageCarouselProps) {
@@ -91,7 +92,7 @@ function ImageCarousel({ images }: ImageCarouselProps) {
   );
 }
 
-export function Library({ items, campaign }: LibraryProps) {
+export function Library({ items, campaign, preview }: LibraryProps) {
   const { data: session } = useSession();
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedItem, setSelectedItem] = useState<string | null>(null);
@@ -226,7 +227,7 @@ export function Library({ items, campaign }: LibraryProps) {
               </div>
 
               <CardContent className="flex-1 p-4">
-                <Link href={`${campaign.campaign.name?.toLocaleLowerCase().replaceAll(" ", "-")}/items/${item.id}`}>
+                <Link href={preview ? "#" : `${campaign.campaign.name?.toLocaleLowerCase().replaceAll(" ", "-")}/items/${item.id}`}>
                   <h3 className="mb-2 line-clamp-1 text-lg font-semibold hover:underline">{item.title}</h3>
                 </Link>
                 <div className="mb-2 flex flex-wrap items-center justify-between gap-y-2">
@@ -263,7 +264,7 @@ export function Library({ items, campaign }: LibraryProps) {
                 <div className="flex flex-wrap gap-2">
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
-                      <Button variant="outline" size="sm">
+                      <Button variant="outline" size="sm" disabled={preview}>
                         <DownloadIcon className="mr-1 h-4 w-4" />
                         Download
                       </Button>
@@ -321,7 +322,7 @@ export function Library({ items, campaign }: LibraryProps) {
                       </DropdownMenuSub>
                     </DropdownMenuContent>
                   </DropdownMenu>
-                  <Button variant="outline" size="sm" asChild>
+                  <Button variant="outline" size="sm" asChild disabled={preview} className={cn(preview && "pointer-events-none opacity-50")}>
                     <Link href={`${campaign.campaign.name?.toLocaleLowerCase().replaceAll(" ", "-")}/items/${item.id}`}>
                       <Eye className="mr-1 h-4 w-4" />
                       Open

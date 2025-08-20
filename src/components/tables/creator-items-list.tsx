@@ -22,6 +22,7 @@ import { getImagesLink } from "@/lib/utils";
 import { months } from "@/schemas/CreateItemSchema";
 import { type File, type Item } from "@prisma/client";
 import { useRouter } from "next/navigation";
+import { toast } from "@/hooks/use-toast";
 
 interface CreatorItemsListProps {
   items: (Item & { files: File[] })[];
@@ -65,6 +66,11 @@ export function CreatorItemsList({ items }: CreatorItemsListProps) {
   };
 
   const handleDelete = (id?: string) => {
+    toast({
+      title: "Deleting...",
+      description: "Please wait while we delete the selected items.",
+    });
+
     startTransition(async () => {
       if (id) {
         await deleteItem(id);
@@ -76,10 +82,21 @@ export function CreatorItemsList({ items }: CreatorItemsListProps) {
         await deleteItem(itemId);
         setSelectedItems([]);
       }
+
+      toast({
+        title: "Deleted",
+        description: "The selected items have been deleted.",
+      });
     });
   };
 
   async function handlePublish(id?: string) {
+    toast({
+      itemID: "publishing",
+      title: "Publishing...",
+      description: "Please wait while we publish the selected items.",
+    });
+
     startTransition(async () => {
       if (id) {
         await publishItem({ itemId: id });
@@ -91,10 +108,20 @@ export function CreatorItemsList({ items }: CreatorItemsListProps) {
         await publishItem({ itemId });
         setSelectedItems([]);
       }
+
+      toast({
+        title: "Published",
+        description: "The selected items have been published.",
+      });
     });
   }
 
   async function handleUnpublish(id?: string) {
+    toast({
+      title: "Unpublishing...",
+      description: "Please wait while we unpublish the selected items.",
+    });
+
     startTransition(async () => {
       if (id) {
         await unpublishItem({ itemId: id });
@@ -106,6 +133,11 @@ export function CreatorItemsList({ items }: CreatorItemsListProps) {
         await unpublishItem({ itemId });
         setSelectedItems([]);
       }
+
+      toast({
+        title: "Unpublished",
+        description: "The selected items have been unpublished.",
+      });
     });
   }
 
@@ -194,7 +226,7 @@ export function CreatorItemsList({ items }: CreatorItemsListProps) {
                   <Upload className="mr-2 h-4 w-4" />
                   Publish
                 </Button>
-                <Button variant="destructive" className="text-red-600" size="sm" onClick={() => handleDelete()}>
+                <Button variant="destructive" className="" size="sm" onClick={() => handleDelete()}>
                   <Trash2 className="mr-2 h-4 w-4" />
                   Delete
                 </Button>
