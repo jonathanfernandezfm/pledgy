@@ -15,7 +15,7 @@ export async function POST(request: NextRequest) {
 
     if (session.payment_status === "paid") {
       posthog.capture({
-        distinctId: authSession?.user.id ?? "unknown",
+        distinctId: authSession?.user.email ?? authSession?.user.id ?? "unknown",
         event: "upgraded_subscription",
         properties: {
           plan: product?.name,

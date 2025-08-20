@@ -122,7 +122,7 @@ export function Library({ items, campaign }: LibraryProps) {
 
   const handleDownloadAllImages = async (item: (typeof items)[0]) => {
     posthog.capture("download_all_images", {
-      distinctId: session?.user.id,
+      distinctId: session?.user.email ?? session?.user.id,
       plan: item.id,
       campaign: item.campaign,
       timestamp: new Date().toISOString(),
@@ -135,7 +135,7 @@ export function Library({ items, campaign }: LibraryProps) {
 
   const handleDownloadAllFiles = async (item: (typeof items)[0]) => {
     posthog.capture("download_all_files", {
-      distinctId: session?.user.id,
+      distinctId: session?.user.email ?? session?.user.id,
       plan: item.id,
       campaign: item.campaign,
       timestamp: new Date().toISOString(),
@@ -154,7 +154,7 @@ export function Library({ items, campaign }: LibraryProps) {
 
   const trackClick = (item: Item, file: File) => {
     posthog.capture("download_file", {
-      distinctId: session?.user.id,
+      distinctId: session?.user.email ?? session?.user.id,
       fileId: file.id,
       fileName: file.name,
       fileKey: file.key,

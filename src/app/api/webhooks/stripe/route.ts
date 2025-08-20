@@ -44,7 +44,7 @@ async function handleSubscriptionUpdated(subscription: Stripe.Subscription, prod
   });
 
   posthog.capture({
-    distinctId: user?.id ?? "unknown",
+    distinctId: user?.email ?? user?.id ?? "unknown",
     event: "updated_subscription",
     properties: {
       subscriptionId: subscription.id,
@@ -75,7 +75,7 @@ async function handleSubscriptionDeleted(subscription: Stripe.Subscription, prod
   });
 
   posthog.capture({
-    distinctId: user?.id ?? "unknown",
+    distinctId: user?.email ?? user?.id ?? "unknown",
     event: "deleted_subscription",
     properties: {
       subscriptionId: subscription.id,

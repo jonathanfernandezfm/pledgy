@@ -66,8 +66,8 @@ export function ItemDetails({ item }: ItemDetailsProps) {
 
   const handleDownloadAllImages = async () => {
     posthog.capture("download_all_images", {
-      distinctId: session?.user.id,
-      plan: item.id,
+      distinctId: session?.user.email ?? session?.user.id,
+      plan: item.title,
       campaign: item.campaign,
       timestamp: new Date().toISOString(),
     });
@@ -79,8 +79,8 @@ export function ItemDetails({ item }: ItemDetailsProps) {
 
   const handleDownloadAllFiles = async () => {
     posthog.capture("download_all_files", {
-      distinctId: session?.user.id,
-      plan: item.id,
+      distinctId: session?.user.email ?? session?.user.id,
+      plan: item.title,
       campaign: item.campaign,
       timestamp: new Date().toISOString(),
     });
@@ -98,7 +98,7 @@ export function ItemDetails({ item }: ItemDetailsProps) {
 
   const trackClick = (file: File) => {
     posthog.capture("download_file", {
-      distinctId: session?.user.id,
+      distinctId: session?.user.email ?? session?.user.id,
       fileId: file.id,
       fileName: file.name,
       fileKey: file.key,
