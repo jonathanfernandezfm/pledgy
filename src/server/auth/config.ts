@@ -47,10 +47,10 @@ declare module "next-auth/jwt" {
 export const authConfig = {
   session: {
     strategy: "jwt",
-    maxAge: 60 * 60 * 48, // 48h
+    maxAge: 60 * 60 * 128, // 128h
   },
   jwt: {
-    maxAge: 60 * 60 * 48, // 48h
+    maxAge: 60 * 60 * 128, // 128h
   },
   providers: [
     PatreonProvider({

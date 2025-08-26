@@ -74,7 +74,7 @@ export function ItemDetails({ item }: ItemDetailsProps) {
 
     const param = encodeURIComponent(JSON.stringify(item.files.filter((f) => f.type === "image").map((f) => f.key)));
     const url = `/api/images/all?keys=${param}&name=${item.title}-images.zip`;
-    window.location.href = url;
+    window.open(url, "_blank");
   };
 
   const handleDownloadAllFiles = async () => {
