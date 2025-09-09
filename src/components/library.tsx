@@ -125,6 +125,7 @@ export function Library({ items, campaign, preview }: LibraryProps) {
     posthog.capture("download_all_images", {
       distinctId: session?.user.email ?? session?.user.id,
       plan: item.id,
+      item: item.title,
       campaign: item.campaign,
       timestamp: new Date().toISOString(),
     });
@@ -138,6 +139,7 @@ export function Library({ items, campaign, preview }: LibraryProps) {
     posthog.capture("download_all_files", {
       distinctId: session?.user.email ?? session?.user.id,
       plan: item.id,
+      item: item.title,
       campaign: item.campaign,
       timestamp: new Date().toISOString(),
     });
@@ -160,6 +162,7 @@ export function Library({ items, campaign, preview }: LibraryProps) {
       fileName: file.name,
       fileKey: file.key,
       plan: item.id,
+      item: item.title,
       campaign: item.campaign,
       timestamp: new Date().toISOString(),
     });

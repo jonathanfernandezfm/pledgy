@@ -68,6 +68,7 @@ export function ItemDetails({ item }: ItemDetailsProps) {
     posthog.capture("download_all_images", {
       distinctId: session?.user.email ?? session?.user.id,
       plan: item.title,
+      item: item.title,
       campaign: item.campaign,
       timestamp: new Date().toISOString(),
     });
@@ -81,6 +82,7 @@ export function ItemDetails({ item }: ItemDetailsProps) {
     posthog.capture("download_all_files", {
       distinctId: session?.user.email ?? session?.user.id,
       plan: item.title,
+      item: item.title,
       campaign: item.campaign,
       timestamp: new Date().toISOString(),
     });
@@ -89,6 +91,7 @@ export function ItemDetails({ item }: ItemDetailsProps) {
     if (!files.length) return;
     addDownloads(
       files.map((file) => ({
+        item: item.title,
         filename: file.name,
         key: file.key,
         size: file.size,
@@ -104,6 +107,7 @@ export function ItemDetails({ item }: ItemDetailsProps) {
       fileKey: file.key,
       plan: item.id,
       campaign: item.campaign,
+      item: item.title,
       timestamp: new Date().toISOString(),
     });
   };
