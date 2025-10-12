@@ -1,13 +1,8 @@
-import { Breadcrumb } from "@/components/breadcrum";
 import { Library } from "@/components/library";
-import { CreatorItemsList } from "@/components/tables/creator-items-list";
-import { Button } from "@/components/ui/button";
 import { validateSession } from "@/lib/auth";
 import { fetchAll } from "@/lib/items";
 import { PledgeData } from "@/schemas/UserPatreon";
 import { db } from "@/server/db";
-import { Plus } from "lucide-react";
-import Link from "next/link";
 
 export default async function Preview() {
   const session = await validateSession();
@@ -37,18 +32,5 @@ export default async function Preview() {
     },
   } as PledgeData;
 
-  return (
-    <div>
-      <div className="mb-6 flex items-center justify-between">
-        <Breadcrumb items={[{ label: "Preview", href: "" }]} />
-        <Button asChild size="sm">
-          <Link href="/creator/items/create">
-            <Plus className="mr-2 h-4 w-4" />
-            Create Item
-          </Link>
-        </Button>
-      </div>
-      <Library items={[...items]} campaign={campaignObject} preview={true} />
-    </div>
-  );
+  return <Library items={[...items]} campaign={campaignObject} preview breadcrumbItems={[{ label: "Preview", href: "" }]} createLink="/creator/items/create" />;
 }

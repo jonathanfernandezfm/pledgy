@@ -25,17 +25,35 @@ interface LibraryHeaderProps {
   handleTagChange: (tags: Tag[]) => void;
   setSearchQuery: (query: string) => void;
   handleFilterChange: (months: string[]) => void;
+  topBar?: React.ReactNode;
+  offsetTop?: boolean;
 }
 
-export const LibraryHeader: React.FC<LibraryHeaderProps> = ({ size, campaign, searchQuery, tags, selectedTags, selectedMonths, handleTagChange, setSearchQuery, handleFilterChange }) => {
+export const LibraryHeader: React.FC<LibraryHeaderProps> = ({
+  size,
+  campaign,
+  searchQuery,
+  tags,
+  selectedTags,
+  selectedMonths,
+  handleTagChange,
+  setSearchQuery,
+  handleFilterChange,
+  topBar,
+  offsetTop,
+}) => {
   const { open } = useSidebar();
+  const horizontalPadding = offsetTop ? "md:px-6" : "md:pl-10 md:pr-10";
 
   return (
     <div
       className={cn(
-        "transition-all duration-200 ease-linear md:left-80 md:top-0 md:z-50 md:mb-6 md:w-[calc(100%-20rem)] md:bg-background md:pb-4",
+        "transition-all duration-200 ease-linear md:left-80 md:z-50 md:mb-6 md:w-[calc(100%-20rem)] md:bg-background md:pb-4",
+        offsetTop ? "md:top-0" : "md:top-0",
         !open && "md:left-12 md:w-[calc(100%-3rem)]",
-        size === "small" ? "md:border-top md:w-[calc(100%-1rem)] md:pt-6" : "md:fixed md:border-b md:pl-10 md:pr-10 md:pt-10",
+        size === "small"
+          ? "md:border-top md:w-[calc(100%-1rem)] md:pt-6"
+          : cn("md:fixed md:border-b", horizontalPadding, offsetTop ? "md:pt-6" : "md:pt-10"),
       )}
     >
       {size === "small" ? (
@@ -58,6 +76,7 @@ export const LibraryHeader: React.FC<LibraryHeaderProps> = ({ size, campaign, se
         </div>
       ) : (
         <>
+          {topBar ? <div className="mb-4">{topBar}</div> : null}
           <h1 className="flex items-center gap-4 text-2xl font-bold">
             <a href={campaign.campaign.url!} className="flex items-center gap-2" target="_blank" rel="noopener noreferrer">
               <Image src={campaign.campaign.image!} width={64} height={64} alt="Campaign logo" className="rounded-md" />

@@ -8,7 +8,7 @@ import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, Command
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
 
-const months = [
+export const MONTH_OPTIONS = [
   { value: "0", label: "January" },
   { value: "1", label: "February" },
   { value: "2", label: "March" },
@@ -21,7 +21,7 @@ const months = [
   { value: "9", label: "October" },
   { value: "10", label: "November" },
   { value: "11", label: "December" },
-];
+] as const;
 
 type MonthFilterProps = {
   selectedMonths: string[];
@@ -59,7 +59,7 @@ export default function MonthFilter({ selectedMonths, onFilterChange }: MonthFil
             <CommandList>
               <CommandEmpty>No month found.</CommandEmpty>
               <CommandGroup className="max-h-64 overflow-auto">
-                {months.map((month) => (
+                {MONTH_OPTIONS.map((month) => (
                   <CommandItem key={month.value} value={month.value} onSelect={() => handleSelect(month.value)}>
                     <Check className={cn("mr-2 h-4 w-4", selectedMonths.includes(month.value) ? "opacity-100" : "opacity-0")} />
                     {month.label}

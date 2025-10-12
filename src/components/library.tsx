@@ -1,6 +1,7 @@
 "use client";
 
 import { LibraryHeader } from "@/components/library-header";
+import { MONTH_OPTIONS } from "@/components/month-filter";
 import { type Tag } from "@/components/tag-selector";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -18,16 +19,17 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { cn, getFilesLink, getImagesLink } from "@/lib/utils";
 import { useDownloadQueue } from "@/providers/download-queue-provider";
-import { months } from "@/schemas/CreateItemSchema";
 import { type PledgeData } from "@/schemas/UserPatreon";
 import { type File, type Item } from "@prisma/client";
-import { ChevronLeft, ChevronRight, DownloadIcon, Eye, FileText, Gift, ImageIcon, Package } from "lucide-react";
+import { ChevronLeft, ChevronRight, Copy, DownloadIcon, Eye, FileText, Gift, ImageIcon, Package, Plus } from "lucide-react";
 import { useSession } from "next-auth/react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePostHog } from "posthog-js/react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
+import { Breadcrumb } from "@/components/breadcrum";
+import { useToast } from "@/hooks/use-toast";
 
 interface ImageCarouselProps {
   images: Array<{
@@ -42,6 +44,8 @@ interface LibraryProps {
   items: (Item & { files: File[]; rewardAccessible?: boolean })[];
   campaign: PledgeData;
   preview?: boolean;
+  breadcrumbItems?: { label: string; href: string }[];
+  createLink?: string;
 }
 
 function ImageCarousel({ images }: ImageCarouselProps) {
@@ -93,7 +97,7 @@ function ImageCarousel({ images }: ImageCarouselProps) {
   );
 }
 
-export function Library({ items, campaign, preview }: LibraryProps) {
+export function Library({ items, campaign, preview, breadcrumbItems, createLink }: LibraryProps) {
   const { data: session } = useSession();
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedItem, setSelectedItem] = useState<string | null>(null);
@@ -104,8 +108,20 @@ export function Library({ items, campaign, preview }: LibraryProps) {
   const searchParams = useSearchParams();
   const availableTags = useMemo(() => Array.from(new Set(items.flatMap((item) => item.tags ?? []))), [items]);
   const tagOptions = useMemo(() => availableTags.map((tag) => ({ id: tag, name: tag })), [availableTags]);
+  const monthLabelByValue = useMemo(() => {
+    const map = new Map<string, string>();
+    MONTH_OPTIONS.forEach((option) => map.set(option.value, option.label));
+    return map;
+  }, []);
+  const monthValueByLabel = useMemo(() => {
+    const map = new Map<string, string>();
+    MONTH_OPTIONS.forEach((option) => map.set(option.label.toLowerCase(), option.value));
+    return map;
+  }, []);
   const lastAppliedQueryKey = useRef<string | null>(null);
   const lastAppliedSearch = useRef<string | null>(null);
+  const lastAppliedMonthsKey = useRef<string | null>(null);
+  const { toast } = useToast();
 
   useEffect(() => {
     if (!searchParams) return;
@@ -164,16 +180,115 @@ export function Library({ items, campaign, preview }: LibraryProps) {
     setSearchQuery(queryParam);
   }, [searchParams]);
 
+  useEffect(() => {
+    if (!searchParams) return;
+
+    const monthParams = searchParams.getAll("months");
+
+    if (monthParams.length === 0) {
+      lastAppliedMonthsKey.current = null;
+      return;
+    }
+
+    const parsedMonths = monthParams
+      .flatMap((value) => value.split(","))
+      .map((month) => month.trim())
+      .filter((month) => month.length > 0);
+
+    if (parsedMonths.length === 0) {
+      lastAppliedMonthsKey.current = null;
+      return;
+    }
+
+    const normalizedKey = parsedMonths
+      .map((month) => month.toLowerCase())
+      .sort()
+      .join("|");
+
+    if (normalizedKey === lastAppliedMonthsKey.current) {
+      return;
+    }
+
+    const matchedValues = parsedMonths
+      .map((month) => monthValueByLabel.get(month.toLowerCase()))
+      .filter((value): value is string => value !== undefined);
+
+    if (matchedValues.length === 0) {
+      return;
+    }
+
+    lastAppliedMonthsKey.current = normalizedKey;
+    setSelectedMonths(matchedValues);
+  }, [searchParams, monthValueByLabel]);
+
+  const campaignSlug = useMemo(() => campaign.campaign.name?.toLocaleLowerCase().replaceAll(" ", "-") ?? "", [campaign.campaign.name]);
+  const shareUrl = useMemo(() => {
+    const origin = typeof window !== "undefined" ? window.location.origin : "https://pledgy.app";
+    if (!campaignSlug) return "";
+
+    const params = new URLSearchParams();
+    if (selectedTags.length > 0) {
+      params.set(
+        "tags",
+        selectedTags
+          .map((tag) => tag.id)
+          .filter((tag) => tag.length > 0)
+          .join(","),
+      );
+    }
+
+    if (searchQuery.trim().length > 0) {
+      params.set("search", searchQuery.trim());
+    }
+
+    if (selectedMonths.length > 0) {
+      const monthLabels = selectedMonths
+        .map((value) => monthLabelByValue.get(value))
+        .filter((label): label is string => Boolean(label));
+      if (monthLabels.length > 0) {
+        monthLabels.sort((a, b) => a.localeCompare(b));
+        params.set("months", monthLabels.join(","));
+      }
+    }
+
+    const queryString = params.toString();
+    return `${origin}/${campaignSlug}${queryString ? `?${queryString}` : ""}`;
+  }, [campaignSlug, selectedTags, selectedMonths, searchQuery, monthLabelByValue]);
+
+  const handleCopyLink = useCallback(async () => {
+    if (!shareUrl) return;
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+      toast({
+        title: "Link copied",
+        description: "Share link copied to your clipboard.",
+      });
+    } catch (error) {
+      toast({
+        title: "Unable to copy link",
+        description: "Please try again or copy manually.",
+        variant: "destructive",
+      });
+    }
+  }, [shareUrl, toast]);
+
+  const normalizedSearch = searchQuery.toLowerCase();
   const filteredItems = items
+    .filter((item) => {
+      const monthLabel = item.month !== null ? monthLabelByValue.get(item.month.toString()) : undefined;
+      return (
+        item.tags.some((tag) => tag.toLowerCase().includes(normalizedSearch)) ||
+        item.title?.toLowerCase().includes(normalizedSearch) ||
+        item.description?.toLowerCase().includes(normalizedSearch) ||
+        (monthLabel && monthLabel.toLowerCase().includes(normalizedSearch)) ||
+        item.year?.toString().includes(normalizedSearch)
+      );
+    })
     .filter(
       (item) =>
-        item.tags.some((tag) => tag.toLowerCase().includes(searchQuery.toLowerCase())) ||
-        item.title?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        item.description?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        (item.month && (months[item?.month] as string)?.toLowerCase().includes(searchQuery.toLowerCase())) ||
-        item.year?.toString().includes(searchQuery),
+        selectedMonths.length === 0 ||
+        (item.month !== undefined && item.month !== null && selectedMonths.includes(item.month.toString())),
     )
-    .filter((item) => selectedMonths.length === 0 || (item.month !== undefined && selectedMonths.includes(item.month!.toString())))
     .filter((item) => selectedTags.length === 0 || (item.tags && selectedTags.some((tag) => item.tags.includes(tag.id))));
 
   const handleFilterChange = (months: string[]) => {
@@ -231,6 +346,27 @@ export function Library({ items, campaign, preview }: LibraryProps) {
     });
   };
 
+  const headerTopBar =
+    preview && (breadcrumbItems?.length || createLink || shareUrl) ? (
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>{breadcrumbItems && breadcrumbItems.length > 0 ? <Breadcrumb items={breadcrumbItems} /> : null}</div>
+        <div className="flex flex-wrap items-center gap-2">
+          <Button variant="outline" size="sm" onClick={handleCopyLink} disabled={!shareUrl}>
+            <Copy className="mr-2 h-4 w-4" />
+            Copy share link
+          </Button>
+          {createLink ? (
+            <Button asChild size="sm">
+              <Link href={createLink}>
+                <Plus className="mr-2 h-4 w-4" />
+                Create Item
+              </Link>
+            </Button>
+          ) : null}
+        </div>
+      </div>
+    ) : undefined;
+
   return (
     <div>
       <LibraryHeader
@@ -243,15 +379,20 @@ export function Library({ items, campaign, preview }: LibraryProps) {
         selectedMonths={selectedMonths}
         tags={availableTags}
         setSearchQuery={setSearchQuery}
+        topBar={headerTopBar}
+        offsetTop={preview}
       />
       <div className="space-y-6 pt-10 md:pt-[180px]">
         <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-5">
-          {filteredItems.map((item) => (
-            <Card key={item.id} className={cn("relative flex flex-col overflow-hidden", item.rewardAccessible && "border-[1px] border-amber-400/30")}>
-              <Dialog open={selectedItem === item.id} onOpenChange={(open) => setSelectedItem(open ? item.id : null)}>
-                <DialogTrigger asChild>
-                  <Button
-                    variant="ghost"
+          {filteredItems.map((item) => {
+            const monthBadgeLabel = item.month !== null ? monthLabelByValue.get(item.month.toString()) : undefined;
+
+            return (
+              <Card key={item.id} className={cn("relative flex flex-col overflow-hidden", item.rewardAccessible && "border-[1px] border-amber-400/30")}>
+                <Dialog open={selectedItem === item.id} onOpenChange={(open) => setSelectedItem(open ? item.id : null)}>
+                  <DialogTrigger asChild>
+                    <Button
+                      variant="ghost"
                     className="absolute right-2 top-2 z-10 h-8 w-8 rounded-full bg-background/80 p-0"
                     onClick={(e) => {
                       e.stopPropagation();
@@ -298,9 +439,9 @@ export function Library({ items, campaign, preview }: LibraryProps) {
                 </Link>
                 <div className="mb-2 flex flex-wrap items-center justify-between gap-y-2">
                   <div className="flex flex-wrap gap-1">
-                    {item.month !== null && (
+                    {monthBadgeLabel && (
                       <Badge variant="outline" className="text-xs capitalize">
-                        {months[item.month]} {item.year}
+                        {monthBadgeLabel} {item.year}
                       </Badge>
                     )}
                     {item.rewardAccessible && (
@@ -396,8 +537,9 @@ export function Library({ items, campaign, preview }: LibraryProps) {
                   </Button>
                 </div>
               </CardFooter>
-            </Card>
-          ))}
+              </Card>
+            );
+          })}
         </div>
 
         {filteredItems.length === 0 && (
