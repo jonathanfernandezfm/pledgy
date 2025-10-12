@@ -46,10 +46,16 @@ export function useUpload(url: string, { isImage }: { isImage: boolean }) {
   }, []);
 
   const uploadFileParts = useCallback(
-    async (file: File, itemId?: string) => {
+    async (
+      file: File,
+      options?: {
+        itemId?: string;
+        noSave?: boolean;
+      },
+    ) => {
+      const { itemId, noSave } = options ?? {};
       const fileId = getFileId(file);
 
-      console.log("Uploading file:", fileId, file, uploadStatuses, isFileUploaded(fileId));
       // Skip if already uploaded or currently uploading
       if (isFileUploaded(fileId)) {
         // If already uploaded successfully, return the result
@@ -144,6 +150,7 @@ export function useUpload(url: string, { isImage }: { isImage: boolean }) {
           key,
           type: isImage ? "image" : "file",
           itemId,
+          noSave,
         }),
         headers: { "Content-Type": "application/json" },
       }).then((res) => res.json());

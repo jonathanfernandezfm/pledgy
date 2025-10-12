@@ -19,4 +19,5 @@ export const CreateItemSchema = z.object({
   tier: z.array(z.string()).default([]),
   rewardTier: z.array(z.string()).default([]),
   tags: z.string().array().default([]),
+  collections: z.array(z.string()).default([]),
 });

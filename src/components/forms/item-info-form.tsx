@@ -19,7 +19,12 @@ import { Check, ChevronsUpDown, Crown, X } from "lucide-react";
 import { type UseFormReturn } from "react-hook-form";
 import { type z } from "zod";
 
-export default function ItemInfoForm({ form }: { form: UseFormReturn<z.infer<typeof CreateItemSchema>> }) {
+type CollectionOption = {
+  id: string;
+  name: string;
+};
+
+export default function ItemInfoForm({ form, collections }: { form: UseFormReturn<z.infer<typeof CreateItemSchema>>; collections: CollectionOption[] }) {
   const { creator } = usePatreon();
   const { product, unlimited } = useBilling();
 
@@ -138,6 +143,79 @@ export default function ItemInfoForm({ form }: { form: UseFormReturn<z.infer<typ
               })}
             </div>
             <FormDescription>Select which patron tiers can access this item</FormDescription>
+            <FormMessage />
+          </FormItem>
+        )}
+      />
+      <FormField
+        control={form.control}
+        name="collections"
+        render={({ field }) => (
+          <FormItem className="flex flex-col">
+            <FormLabel>Collections</FormLabel>
+            <Popover>
+              <PopoverTrigger asChild>
+                <FormControl>
+                  <Button variant="outline" role="combobox" className={cn("w-full justify-between", !field.value.length && "text-muted-foreground")}>
+                    {field.value.length > 0 ? `${field.value.length} collection${field.value.length > 1 ? "s" : ""} selected` : "Select collections"}
+                    <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                  </Button>
+                </FormControl>
+              </PopoverTrigger>
+              <PopoverContent className="w-[var(--radix-popover-trigger-width)] p-0">
+                <Command>
+                  <CommandInput placeholder="Search collections..." />
+                  <CommandList>
+                    <CommandEmpty>{collections.length === 0 ? "No collections available." : "No collection found."}</CommandEmpty>
+                    <CommandGroup>
+                      {collections.map((collection) => (
+                        <CommandItem
+                          value={collection.id}
+                          key={collection.id}
+                          onSelect={() => {
+                            const newValue = [...field.value];
+                            const index = newValue.indexOf(collection.id);
+                            if (index === -1) {
+                              newValue.push(collection.id);
+                            } else {
+                              newValue.splice(index, 1);
+                            }
+                            field.onChange(newValue);
+                          }}
+                        >
+                          <Check className={cn("mr-2 h-4 w-4", field.value.includes(collection.id) ? "opacity-100" : "opacity-0")} />
+                          {collection.name}
+                        </CommandItem>
+                      ))}
+                    </CommandGroup>
+                  </CommandList>
+                </Command>
+              </PopoverContent>
+            </Popover>
+            <div className="mt-1.5 flex flex-wrap gap-1">
+              {field.value.map((collectionId) => {
+                const selectedCollection = collections.find((collection) => collection.id === collectionId);
+
+                return (
+                  <Badge key={collectionId} variant="secondary" className="px-2 py-1">
+                    {selectedCollection?.name ?? collectionId}
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className="ml-1 h-4 w-4 p-0"
+                      onClick={() => {
+                        const newValue = field.value.filter((value) => value !== collectionId);
+                        field.onChange(newValue);
+                      }}
+                    >
+                      <X className="h-3 w-3" />
+                      <span className="sr-only">Remove {selectedCollection?.name ?? collectionId}</span>
+                    </Button>
+                  </Badge>
+                );
+              })}
+            </div>
+            <FormDescription>Organize this item into one or more collections.</FormDescription>
             <FormMessage />
           </FormItem>
         )}

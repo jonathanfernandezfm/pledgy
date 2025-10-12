@@ -118,7 +118,7 @@ export default function FileUploader({ files, setFiles, setStatus, form, itemId,
           const fileId = getFileId(item);
 
           try {
-            uploadFileParts(item, itemId)
+            uploadFileParts(item, { itemId })
               .then((result) => {
                 if (!result?.key) return;
                 // Replace the File object with the ItemImage result

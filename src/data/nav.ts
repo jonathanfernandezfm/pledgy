@@ -1,4 +1,4 @@
-import { Bell, BoxIcon, EyeIcon, LayoutDashboard, MessageCircleHeart, Settings, UserRound } from "lucide-react";
+import { Bell, BoxIcon, EyeIcon, Layers, LayoutDashboard, MessageCircleHeart, Settings, UserRound } from "lucide-react";
 
 export const navItems = {
   navMain: [
@@ -18,6 +18,11 @@ export const navItems = {
           title: "Items",
           url: "/creator/items",
           icon: BoxIcon,
+        },
+        {
+          title: "Collections",
+          url: "/creator/collections",
+          icon: Layers,
         },
         {
           title: "Preview",

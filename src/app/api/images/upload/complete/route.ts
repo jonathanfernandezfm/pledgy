@@ -41,8 +41,12 @@ export async function POST(req: Request) {
   const command = new CompleteMultipartUploadCommand(completeParams);
   const response = await s3.send(command);
 
-  if(noSave) {
-    return NextResponse.json({ url: response.Location, key: response.Key });
+  const publicUrl = response.Location?.startsWith("http")
+    ? response.Location
+    : `https://${env.S3_BUCKET_IMAGES}.${env.S3_BUCKET_URL}/${key}`;
+
+  if (noSave) {
+    return NextResponse.json({ url: publicUrl, key: response.Key });
   }
 
   await db.file.create({
@@ -50,7 +54,7 @@ export async function POST(req: Request) {
       name: fileName,
       key: key,
       size: fileSize,
-      url: `https://${env.S3_BUCKET_IMAGES}.${env.S3_BUCKET_URL}/${key}`,
+      url: publicUrl,
       etag: response.ETag ?? "",
       type,
       user: {

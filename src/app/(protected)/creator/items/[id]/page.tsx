@@ -13,6 +13,11 @@ export default async function Item({ params }: Readonly<{ params: Promise<{ id: 
       files: {
         orderBy: { order: "asc" },
       },
+      collections: {
+        select: {
+          id: true,
+        },
+      },
     },
   });
 
@@ -20,5 +25,23 @@ export default async function Item({ params }: Readonly<{ params: Promise<{ id: 
     redirect("/creator/items");
   }
 
-  return <CreateItemForm item={item} />;
+  const collections = item.campaign
+    ? await db.collection.findMany({
+        where: {
+          campaign: {
+            patreonId: item.campaign,
+            userId: item.userId,
+          },
+        },
+        select: {
+          id: true,
+          name: true,
+        },
+        orderBy: {
+          createdAt: "desc",
+        },
+      })
+    : [];
+
+  return <CreateItemForm item={item} collections={collections} />;
 }

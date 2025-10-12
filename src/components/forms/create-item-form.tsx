@@ -17,7 +17,7 @@ import { getMaxFileSizeFiles, getMaxFileSizeImages } from "@/lib/utils";
 import { useBilling } from "@/providers/billing-provider";
 import { CreateItemSchema, months } from "@/schemas/CreateItemSchema";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { type File as FilePrisma, type Item } from "@prisma/client";
+import { type Collection, type File as FilePrisma, type Item } from "@prisma/client";
 import { Download, Loader2, Upload, X } from "lucide-react";
 import { useSession } from "next-auth/react";
 import Link from "next/link";
@@ -26,13 +26,19 @@ import { useEffect, useState, useTransition } from "react";
 import { useForm } from "react-hook-form";
 import { type z } from "zod";
 
-export interface CreateItemFormProps {
-  item: Item & {
-    files: FilePrisma[];
-  };
+interface ItemWithRelations extends Item {
+  files: FilePrisma[];
+  collections: {
+    id: string;
+  }[];
 }
 
-export default function CreateItemForm({ item }: CreateItemFormProps) {
+export interface CreateItemFormProps {
+  item: ItemWithRelations;
+  collections: Pick<Collection, "id" | "name">[];
+}
+
+export default function CreateItemForm({ item, collections }: CreateItemFormProps) {
   const { data: session } = useSession();
   const { product, unlimited } = useBilling();
   const { toast } = useToast();
@@ -63,6 +69,7 @@ export default function CreateItemForm({ item }: CreateItemFormProps) {
       tier: item?.tier ?? "",
       rewardTier: item?.rewardTier ?? "",
       tags: item?.tags ?? [],
+      collections: item?.collections?.map((collection) => collection.id) ?? [],
     },
   });
 
@@ -115,6 +122,7 @@ export default function CreateItemForm({ item }: CreateItemFormProps) {
           ...itemValues,
           images: itemValues.images ?? [],
           files: itemValues.files ?? [],
+          collections: itemValues.collections ?? [],
         });
 
         setStatus(itemValues.files.length || itemValues.images.length ? "draft" : "published");
@@ -239,7 +247,7 @@ export default function CreateItemForm({ item }: CreateItemFormProps) {
               <ImageUploader images={images} setImages={setImages} setStatus={setStatus} form={form} itemId={item?.id} maxFileSize={maxFileSizeImages} />
               <FileUploader files={files} setFiles={setFiles} setStatus={setStatus} form={form} itemId={item?.id} maxFileSize={maxFileSizeFiles} />
             </div>
-            <ItemInfoForm form={form} />
+            <ItemInfoForm form={form} collections={collections} />
           </div>
         </form>
       </Form>

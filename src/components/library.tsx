@@ -31,6 +31,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { Breadcrumb } from "@/components/breadcrum";
 import { useToast } from "@/hooks/use-toast";
+import { off } from "process";
 
 const ITEMS_PER_PAGE = 15;
 
@@ -89,15 +90,7 @@ function ImageCarousel({ images }: ImageCarouselProps) {
         </>
       )}
       {images.length > 1 && currentIndex + 1 < images.length && (
-        <Image
-          src={getImagesLink(images[currentIndex + 1]?.url ?? "") || "/placeholder.svg"}
-          alt=""
-          width={1}
-          height={1}
-          className="hidden"
-          loading="lazy"
-          aria-hidden="true"
-        />
+        <Image src={getImagesLink(images[currentIndex + 1]?.url ?? "") || "/placeholder.svg"} alt="" width={1} height={1} className="hidden" loading="lazy" aria-hidden="true" />
       )}
       {images.length > 1 && (
         <>
@@ -503,7 +496,7 @@ export function Library({ items, campaign, preview, breadcrumbItems, createLink,
         topBar={headerTopBar}
         offsetTop={preview}
       />
-      <div className="space-y-6 pt-10 md:pt-[180px]">
+      <div className={cn("space-y-6 pt-10 md:pt-[180px]", preview && "md:pt-[220px]")}>
         <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-5">
           {itemsState.map((item) => {
             const monthBadgeLabel = item.month !== null ? monthLabelByValue.get(item.month.toString()) : undefined;

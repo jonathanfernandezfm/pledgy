@@ -98,6 +98,7 @@ model Item {
     tier        String[]
     rewardTier  String[]
     tags        String[]
+    collections Collection[] @relation("CollectionsOnItems")
 
     user        User    @relation(fields: [userId], references: [id], onDelete: Cascade)
     userId      String    
@@ -160,6 +161,23 @@ model Campaign {
 
     user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
     userId      String
+    collections Collection[]
 
     @@index([patreonId])
+}
+
+model Collection {
+    id          String   @id @default(cuid())
+    name        String
+    description String?
+    image       String?
+    createdAt   DateTime @default(now())
+    updatedAt   DateTime @updatedAt
+
+    campaign   Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+    campaignId String
+
+    items Item[] @relation("CollectionsOnItems")
+
+    @@index([campaignId])
 }

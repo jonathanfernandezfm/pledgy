@@ -161,7 +161,7 @@ export default function ImageUploader({ images, setImages, setStatus, form, item
           const fileId = getFileId(image);
 
           try {
-            uploadFileParts(image, itemId)
+            uploadFileParts(image, { itemId })
               .then((result) => {
                 if (!result?.key) return;
                 // Replace the File object with the ItemImage result
