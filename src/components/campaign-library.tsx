@@ -1,5 +1,6 @@
 import { Library } from "@/components/library";
 import { LibraryCarrousel } from "@/components/library-carrousel";
+import { fetchCollectionsForPatron } from "@/lib/library-collections";
 import { fetchAccessibleItems } from "@/lib/items";
 import { type PledgeData } from "@/schemas/UserPatreon";
 
@@ -14,8 +15,9 @@ export async function CampaignLibrary({ campaign, type, limit }: { campaign?: Pl
   });
 
   if (type === "library") {
+    const collections = await fetchCollectionsForPatron(campaign);
     const campaignSlug = campaign.campaign.name?.toLocaleLowerCase().replaceAll(" ", "-") ?? "";
-    return <Library items={items} campaign={campaign} loadContext={{ type: "patron", campaignSlug }} />;
+    return <Library items={items} collections={collections} campaign={campaign} loadContext={{ type: "patron", campaignSlug }} />;
   }
 
   if (type === "carrousel") {

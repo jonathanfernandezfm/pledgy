@@ -7,20 +7,7 @@ import { db } from "@/server/db";
 import { validateSession } from "@/lib/auth";
 import { type File, type Item, Prisma } from "@prisma/client";
 
-const MONTH_LABELS = [
-  "January",
-  "February",
-  "March",
-  "April",
-  "May",
-  "June",
-  "July",
-  "August",
-  "September",
-  "October",
-  "November",
-  "December",
-] as const;
+const MONTH_LABELS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"] as const;
 
 const monthLabelToIndex = (label: string) => {
   return MONTH_LABELS.findIndex((month) => month.toLowerCase() === label.toLowerCase());
@@ -55,7 +42,7 @@ type CreatorInput = {
 export type LibraryFetchInput = PatronInput | CreatorInput;
 
 export interface LibraryFetchResult {
-  items: (Item & { files: File[]; rewardAccessible?: boolean })[];
+  items: (Item & { files: File[]; collections: { id: string }[]; rewardAccessible?: boolean })[];
   hasMore: boolean;
 }
 
@@ -65,14 +52,20 @@ const buildCreatorWhere = (campaignId: string, filters: LibraryFiltersInput) => 
     status: "published",
   };
 
+  if (filters.collectionId) {
+    where.collections = {
+      some: {
+        id: filters.collectionId,
+      },
+    };
+  }
+
   if (filters.tags && filters.tags.length > 0) {
     where.tags = { hasSome: filters.tags };
   }
 
   if (filters.months && filters.months.length > 0) {
-    const monthIndices = filters.months
-      .map((month) => monthLabelToIndex(month))
-      .filter((index): index is number => index !== -1);
+    const monthIndices = filters.months.map((month) => monthLabelToIndex(month)).filter((index): index is number => index !== -1);
     if (monthIndices.length > 0) {
       where.month = { in: monthIndices };
     }
@@ -82,11 +75,7 @@ const buildCreatorWhere = (campaignId: string, filters: LibraryFiltersInput) => 
   if (searchTerm) {
     const numericYear = Number(searchTerm);
     const matchedMonthIndices = findMonthIndicesBySearch(searchTerm);
-    const OR: Prisma.ItemWhereInput[] = [
-      { title: { contains: searchTerm, mode: "insensitive" } },
-      { description: { contains: searchTerm, mode: "insensitive" } },
-      { tags: { has: searchTerm } },
-    ];
+    const OR: Prisma.ItemWhereInput[] = [{ title: { contains: searchTerm, mode: "insensitive" } }, { description: { contains: searchTerm, mode: "insensitive" } }, { tags: { has: searchTerm } }];
 
     if (!Number.isNaN(numericYear)) {
       OR.push({ year: numericYear });
@@ -135,10 +124,19 @@ export async function fetchLibraryItems(input: LibraryFetchInput): Promise<Libra
 
   const creatorCampaign = await db.campaign.findFirst({
     where: {
-      id: input.campaignId,
       userId: session.user.id,
+      OR: [{ id: input.campaignId }, { patreonId: input.campaignId }],
+    },
+    select: {
+      id: true,
+      patreonId: true,
     },
   });
+
+  let campaignIdentifier = input.campaignId;
+  if (creatorCampaign?.patreonId) {
+    campaignIdentifier = creatorCampaign.patreonId;
+  }
 
   if (!creatorCampaign) {
     const userRecord = await db.user.findUnique({
@@ -146,25 +144,26 @@ export async function fetchLibraryItems(input: LibraryFetchInput): Promise<Libra
     });
 
     const allowedCampaigns = userRecord ? extractAllowedCampaigns(userRecord) : [];
-    const hasAccess = allowedCampaigns.some((campaign) => campaign.id === input.campaignId);
+    const hasAccess = allowedCampaigns.some((campaign) => campaign.id === input.campaignId || campaign.providerAccoundId === input.campaignId);
 
     if (!hasAccess) {
       throw new Error("Not authorized for this campaign");
     }
   }
 
-  const where = buildCreatorWhere(input.campaignId, filters ?? {});
+  const where = buildCreatorWhere(campaignIdentifier, filters ?? {});
 
   const items = await db.item.findMany({
     where,
-    orderBy: [
-      { year: "desc" },
-      { month: "desc" },
-      { startDate: "desc" },
-    ],
+    orderBy: [{ year: "desc" }, { month: "desc" }, { startDate: "desc" }],
     include: {
       files: {
         orderBy: { order: "asc" },
+      },
+      collections: {
+        select: {
+          id: true,
+        },
       },
     },
     skip,

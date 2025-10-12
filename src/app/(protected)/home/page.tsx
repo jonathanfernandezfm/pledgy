@@ -48,6 +48,11 @@ export default async function Home() {
             files: {
               orderBy: { order: "asc" },
             },
+            collections: {
+              select: {
+                id: true,
+              },
+            },
           },
           take: 10,
         });

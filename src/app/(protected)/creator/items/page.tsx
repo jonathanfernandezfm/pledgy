@@ -17,6 +17,11 @@ export default async function Items() {
       files: {
         orderBy: { order: "asc" },
       },
+      collections: {
+        select: {
+          id: true,
+        },
+      },
     },
   });
 

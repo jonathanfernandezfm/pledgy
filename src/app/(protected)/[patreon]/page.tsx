@@ -1,6 +1,7 @@
 import { CampaignLibrary } from "@/components/campaign-library";
 import { Library } from "@/components/library";
 import { validateSession } from "@/lib/auth";
+import { fetchCollectionsForLibrary } from "@/lib/library-collections";
 import { getPatreonUser } from "@/lib/patreon";
 import { extractAllowedCampaigns } from "@/lib/utils";
 import { type PledgeData } from "@/schemas/UserPatreon";
@@ -41,13 +42,21 @@ export default async function PledgeCampaign({ params }: Readonly<{ params: Prom
           files: {
             orderBy: { order: "asc" },
           },
+          collections: {
+            select: {
+              id: true,
+            },
+          },
         },
         take: ITEMS_PER_PAGE,
       });
 
+      const collections = await fetchCollectionsForLibrary({ patreonId: allowedCampaign.id, campaignId: allowedCampaign.id });
+
       return (
         <Library
           items={items.map((item) => ({ ...item, rewardAccessible: item.isReward }))}
+          collections={collections}
           campaign={
             {
               campaign: {

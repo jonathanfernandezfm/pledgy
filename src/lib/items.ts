@@ -59,6 +59,7 @@ export interface AccessibleFilters {
   search?: string;
   tags?: string[];
   months?: string[];
+  collectionId?: string;
 }
 
 const buildAccessWhere = (data: PledgeData) => {
@@ -113,6 +114,16 @@ const buildFilterWhere = (filters?: AccessibleFilters) => {
     }
   }
 
+  if (filters.collectionId) {
+    AND.push({
+      collections: {
+        some: {
+          id: filters.collectionId,
+        },
+      },
+    });
+  }
+
   if (filters.search && filters.search.trim().length > 0) {
     const searchTerm = filters.search.trim();
     const numericYear = Number(searchTerm);
@@ -158,6 +169,11 @@ export const fetchAccessibleItems = async (data: PledgeData, options: FetchAcces
     include: {
       files: {
         orderBy: { order: "asc" },
+      },
+      collections: {
+        select: {
+          id: true,
+        },
       },
     },
     take: limit,
@@ -265,4 +281,25 @@ export const fetchAll = async (campaignId: string) => {
   });
 
   return items;
+};
+
+export const fetchAccessibleItemIds = async (data: PledgeData) => {
+  const { accessWhere } = buildAccessWhere(data);
+
+  if (!accessWhere.length) {
+    return new Set<string>();
+  }
+
+  const items = await db.item.findMany({
+    where: {
+      campaign: data.campaign.id,
+      status: "published",
+      OR: accessWhere,
+    },
+    select: {
+      id: true,
+    },
+  });
+
+  return new Set(items.map((item) => item.id));
 };

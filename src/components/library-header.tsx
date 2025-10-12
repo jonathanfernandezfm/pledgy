@@ -45,15 +45,14 @@ export const LibraryHeader: React.FC<LibraryHeaderProps> = ({
   const { open } = useSidebar();
   const horizontalPadding = offsetTop ? "md:px-6" : "md:pl-10 md:pr-10";
 
+  console.log("rendering header");
   return (
     <div
       className={cn(
         "transition-all duration-200 ease-linear md:left-80 md:z-50 md:mb-6 md:w-[calc(100%-20rem)] md:bg-background md:pb-4",
         offsetTop ? "md:top-0" : "md:top-0",
         !open && "md:left-12 md:w-[calc(100%-3rem)]",
-        size === "small"
-          ? "md:border-top md:w-[calc(100%-1rem)] md:pt-6"
-          : cn("md:fixed md:border-b", horizontalPadding, offsetTop ? "md:pt-6" : "md:pt-10"),
+        size === "small" ? "md:border-top md:w-[calc(100%-1rem)] md:pt-6" : cn("md:fixed md:border-b", horizontalPadding, offsetTop ? "md:pt-6" : "md:pt-10"),
       )}
     >
       {size === "small" ? (
@@ -89,6 +88,7 @@ export const LibraryHeader: React.FC<LibraryHeaderProps> = ({
               </div>
             </a>
           </h1>
+
           <div className="mt-6 flex flex-col gap-4">
             <div className="flex flex-col justify-between gap-2 sm:flex-row">
               <div className="relative w-full sm:max-w-xs">

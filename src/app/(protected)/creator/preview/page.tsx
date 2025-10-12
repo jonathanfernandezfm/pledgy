@@ -1,5 +1,6 @@
 import { Library } from "@/components/library";
 import { validateSession } from "@/lib/auth";
+import { fetchCollectionsForLibrary } from "@/lib/library-collections";
 import { PledgeData } from "@/schemas/UserPatreon";
 import { db } from "@/server/db";
 
@@ -22,6 +23,11 @@ export default async function Preview() {
     include: {
       files: {
         orderBy: { order: "asc" },
+      },
+      collections: {
+        select: {
+          id: true,
+        },
       },
     },
     take: ITEMS_PER_PAGE,
@@ -49,9 +55,12 @@ export default async function Preview() {
     },
   } as PledgeData;
 
+  const collections = await fetchCollectionsForLibrary({ patreonId: session.user.creatorCampaignId });
+
   return (
     <Library
       items={items.map((item) => ({ ...item, rewardAccessible: item.isReward }))}
+      collections={collections}
       campaign={campaignObject}
       preview
       breadcrumbItems={[{ label: "Preview", href: "" }]}
