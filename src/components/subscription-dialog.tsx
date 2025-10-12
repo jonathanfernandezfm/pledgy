@@ -39,8 +39,8 @@ export function SubscriptionDialog() {
     }
   };
 
-  const plusPlan = plans.find((plan) => plan.name === "Pledgy Plus");
-  const proPlan = plans.find((plan) => plan.name === "Pledgy Pro");
+  const plusPlan = plans?.find((plan) => plan.name === "Pledgy Plus");
+  const proPlan = plans?.find((plan) => plan.name === "Pledgy Pro");
 
   return (
     <Dialog open={isOpen} onOpenChange={closeDialog}>

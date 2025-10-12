@@ -56,25 +56,47 @@ interface LibraryProps {
 
 function ImageCarousel({ images }: ImageCarouselProps) {
   const [currentIndex, setCurrentIndex] = useState(0);
+  const [isLoaded, setIsLoaded] = useState(false);
 
   const nextImage = () => {
     setCurrentIndex((prev) => (prev + 1) % images.length);
+    setIsLoaded(false);
   };
 
   const prevImage = () => {
     setCurrentIndex((prev) => (prev - 1 + images.length) % images.length);
+    setIsLoaded(false);
   };
+
+  const currentImage = images[currentIndex];
 
   return (
     <div className="relative aspect-square overflow-hidden rounded-xl">
-      {images[currentIndex] && (
+      {currentImage && (
+        <>
+          {!isLoaded && <div className="absolute inset-0 animate-pulse bg-muted" />}
+          <Image
+            src={getImagesLink(currentImage.url) || "/placeholder.svg"}
+            alt={currentImage.name}
+            width={800}
+            height={800}
+            className={cn("w-full object-cover transition-opacity duration-300", isLoaded ? "opacity-100" : "opacity-0")}
+            onContextMenu={(e) => e.stopPropagation()}
+            onLoadingComplete={() => setIsLoaded(true)}
+            loading={currentIndex === 0 ? "eager" : "lazy"}
+            priority={currentIndex === 0}
+          />
+        </>
+      )}
+      {images.length > 1 && currentIndex + 1 < images.length && (
         <Image
-          src={getImagesLink(images[currentIndex].url) || "/placeholder.svg"}
-          alt={images[currentIndex].name}
-          width={800}
-          height={800}
-          className="w-full object-cover transition-opacity"
-          onContextMenu={(e) => e.stopPropagation()}
+          src={getImagesLink(images[currentIndex + 1]?.url ?? "") || "/placeholder.svg"}
+          alt=""
+          width={1}
+          height={1}
+          className="hidden"
+          loading="lazy"
+          aria-hidden="true"
         />
       )}
       {images.length > 1 && (
