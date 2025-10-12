@@ -38,7 +38,7 @@ interface ImageCarouselProps {
 }
 
 interface LibraryProps {
-  items: (Item & { files: File[] } & { reward?: boolean })[];
+  items: (Item & { files: File[]; rewardAccessible?: boolean })[];
   campaign: PledgeData;
 }
 
@@ -186,7 +186,7 @@ export function LibraryCarrousel({ items, campaign }: LibraryProps) {
           <div className="flex gap-6">
             {/* Carrousel: single row, horizontal scroll */}
             {filteredItems.map((item) => (
-              <Card key={item.id} className={cn("relative flex w-[320px] min-w-[320px] max-w-[90vw] flex-col overflow-hidden", item.reward && "border-[1px] border-amber-400/30")}>
+              <Card key={item.id} className={cn("relative flex w-[320px] min-w-[320px] max-w-[90vw] flex-col overflow-hidden", item.rewardAccessible && "border-[1px] border-amber-400/30")}>
                 <Dialog open={selectedItem === item.id} onOpenChange={(open) => setSelectedItem(open ? item.id : null)}>
                   <DialogTrigger asChild>
                     <Button
@@ -242,7 +242,7 @@ export function LibraryCarrousel({ items, campaign }: LibraryProps) {
                           {months[item.month]} {item.year}
                         </Badge>
                       )}
-                      {item.reward && (
+                      {item.rewardAccessible && (
                         <Badge variant="outline" className="gap-1 bg-amber-400 text-xs capitalize text-orange-950">
                           <Gift className="h-3 w-3" />
                           Reward

@@ -2,6 +2,7 @@ import { buildEntitlementWhere } from "@/lib/db-helper";
 import { buildLoyaltyWhere } from "@/lib/loyalties";
 import { type PledgeData } from "@/schemas/UserPatreon";
 import { db } from "@/server/db";
+import { type Prisma } from "@prisma/client";
 
 export async function getOldestItem(campaignId?: string) {
   if (!campaignId) return null;
@@ -27,78 +28,96 @@ export async function getOldestItem(campaignId?: string) {
   return oldestItem;
 }
 
-export const fetchLoyalties = async (data: PledgeData, limit?: number) => {
-  if (!data?.tier.id) return [];
-  if (!data.pledge.startDate) return [];
+const buildAccessWhere = (data: PledgeData) => {
+  const entitlementWhere = buildEntitlementWhere(data);
+  const loyaltyWhere = buildLoyaltyWhere(data);
 
-  const itemsLoyalties = await db.item.findMany({
-    where: {
-      campaign: data.campaign.id,
-      status: "published",
-      OR: buildLoyaltyWhere(data),
-    },
-    orderBy: [
-      {
-        year: "asc",
-      },
-      {
-        month: "asc",
-      },
-    ],
-    include: {
-      files: {
-        orderBy: { order: "asc" },
-      },
-    },
-    take: limit,
-  });
-
-  return itemsLoyalties;
+  return {
+    entitlementWhere,
+    loyaltyWhere,
+    accessWhere: [...entitlementWhere, ...loyaltyWhere],
+  };
 };
 
-export const fetchItems = async (data: PledgeData, limit?: number) => {
+const defaultOrderBy: Prisma.ItemOrderByWithRelationInput[] = [
+  { isReward: "desc" },
+  { year: "desc" },
+  { month: "desc" },
+  { startDate: "desc" },
+];
+
+interface FetchAccessibleItemsOptions {
+  limit?: number;
+  skip?: number;
+  orderBy?: Prisma.ItemOrderByWithRelationInput[];
+}
+
+export const fetchAccessibleItems = async (data: PledgeData, options: FetchAccessibleItemsOptions = {}) => {
+  const { limit, skip, orderBy } = options;
+  const { accessWhere, loyaltyWhere } = buildAccessWhere(data);
+
+  if (!accessWhere.length) {
+    return [];
+  }
+
   const items = await db.item.findMany({
     where: {
       campaign: data.campaign.id,
       status: "published",
-      OR: buildEntitlementWhere(data),
+      OR: accessWhere,
     },
-    orderBy: [
-      {
-        year: "desc",
-      },
-      {
-        month: "desc",
-      },
-      {
-        startDate: "desc",
-      },
-    ],
+    orderBy: orderBy ?? defaultOrderBy,
     include: {
       files: {
         orderBy: { order: "asc" },
       },
     },
     take: limit,
+    skip: skip ?? 0,
   });
 
-  return items;
+  if (!loyaltyWhere.length || items.length === 0) {
+    return items.map((item) => ({
+      ...item,
+      rewardAccessible: false,
+    }));
+  }
+
+  const loyaltyMatches = await db.item.findMany({
+    where: {
+      campaign: data.campaign.id,
+      status: "published",
+      id: {
+        in: items.map((item) => item.id),
+      },
+      OR: loyaltyWhere,
+    },
+    select: {
+      id: true,
+    },
+  });
+
+  const loyaltyIds = new Set(loyaltyMatches.map((item) => item.id));
+
+  return items.map((item) => ({
+    ...item,
+    rewardAccessible: loyaltyIds.has(item.id),
+  }));
 };
 
 export const fetchItem = async (data: PledgeData, itemId: string) => {
+  const { accessWhere, loyaltyWhere } = buildAccessWhere(data);
+
+  if (!accessWhere.length) {
+    return null;
+  }
+
   const item = await db.item.findUnique({
     where: {
       id: itemId,
       status: "published",
       campaign: data.campaign.id,
-      OR: [
-        {
-          OR: buildEntitlementWhere(data),
-        },
-        {
-          OR: buildLoyaltyWhere(data),
-        },
-      ],
+      OR: accessWhere,
     },
     include: {
       files: {
@@ -107,7 +126,30 @@ export const fetchItem = async (data: PledgeData, itemId: string) => {
     },
   });
 
-  return item;
+  if (!item) {
+    return null;
+  }
+
+  if (!loyaltyWhere.length) {
+    return {
+      ...item,
+      rewardAccessible: false,
+    };
+  }
+
+  const rewardAccessible = await db.item.count({
+    where: {
+      id: itemId,
+      campaign: data.campaign.id,
+      status: "published",
+      OR: loyaltyWhere,
+    },
+  });
+
+  return {
+    ...item,
+    rewardAccessible: rewardAccessible > 0,
+  };
 };
 
 export const fetchAll = async (campaignId: string) => {

@@ -26,7 +26,8 @@ import { useSession } from "next-auth/react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePostHog } from "posthog-js/react";
-import { useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useSearchParams } from "next/navigation";
 
 interface ImageCarouselProps {
   images: Array<{
@@ -38,7 +39,7 @@ interface ImageCarouselProps {
 }
 
 interface LibraryProps {
-  items: (Item & { files: File[] } & { reward?: boolean })[];
+  items: (Item & { files: File[]; rewardAccessible?: boolean })[];
   campaign: PledgeData;
   preview?: boolean;
 }
@@ -100,6 +101,68 @@ export function Library({ items, campaign, preview }: LibraryProps) {
   const posthog = usePostHog();
   const [selectedTags, setSelectedTags] = useState<Tag[]>([]);
   const [selectedMonths, setSelectedMonths] = useState<string[]>([]);
+  const searchParams = useSearchParams();
+  const availableTags = useMemo(() => Array.from(new Set(items.flatMap((item) => item.tags ?? []))), [items]);
+  const tagOptions = useMemo(() => availableTags.map((tag) => ({ id: tag, name: tag })), [availableTags]);
+  const lastAppliedQueryKey = useRef<string | null>(null);
+  const lastAppliedSearch = useRef<string | null>(null);
+
+  useEffect(() => {
+    if (!searchParams) return;
+
+    const urlValues = searchParams.getAll("tags");
+
+    if (urlValues.length === 0) {
+      lastAppliedQueryKey.current = null;
+      return;
+    }
+
+    const parsedValues = urlValues
+      .flatMap((value) => value.split(","))
+      .map((tag) => tag.trim())
+      .filter((tag) => tag.length > 0);
+
+    if (parsedValues.length === 0) {
+      lastAppliedQueryKey.current = null;
+      return;
+    }
+
+    const normalizedKey = parsedValues.map((tag) => tag.toLowerCase()).join("|");
+
+    if (normalizedKey === lastAppliedQueryKey.current) {
+      return;
+    }
+
+    const matches = tagOptions.filter((tag) => parsedValues.some((value) => value.toLowerCase() === tag.id.toLowerCase()));
+
+    if (matches.length === 0) {
+      return;
+    }
+
+    lastAppliedQueryKey.current = normalizedKey;
+    setSelectedTags(matches);
+  }, [searchParams, tagOptions]);
+
+  useEffect(() => {
+    if (!searchParams) return;
+
+    const queryParam = searchParams.get("search");
+
+    if (queryParam === null) {
+      if (lastAppliedSearch.current !== null) {
+        lastAppliedSearch.current = null;
+        setSearchQuery("");
+      }
+      return;
+    }
+
+    if (queryParam === lastAppliedSearch.current) {
+      return;
+    }
+
+    lastAppliedSearch.current = queryParam;
+    setSearchQuery(queryParam);
+  }, [searchParams]);
 
   const filteredItems = items
     .filter(
@@ -178,13 +241,13 @@ export function Library({ items, campaign, preview }: LibraryProps) {
         searchQuery={searchQuery}
         selectedTags={selectedTags}
         selectedMonths={selectedMonths}
-        tags={Array.from(new Set(items.flatMap((item) => item.tags)))}
+        tags={availableTags}
         setSearchQuery={setSearchQuery}
       />
       <div className="space-y-6 pt-10 md:pt-[180px]">
         <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-5">
           {filteredItems.map((item) => (
-            <Card key={item.id} className={cn("relative flex flex-col overflow-hidden", item.reward && "border-[1px] border-amber-400/30")}>
+            <Card key={item.id} className={cn("relative flex flex-col overflow-hidden", item.rewardAccessible && "border-[1px] border-amber-400/30")}>
               <Dialog open={selectedItem === item.id} onOpenChange={(open) => setSelectedItem(open ? item.id : null)}>
                 <DialogTrigger asChild>
                   <Button
@@ -240,7 +303,7 @@ export function Library({ items, campaign, preview }: LibraryProps) {
                         {months[item.month]} {item.year}
                       </Badge>
                     )}
-                    {item.reward && (
+                    {item.rewardAccessible && (
                       <Badge variant="outline" className="gap-1 bg-amber-400 text-xs capitalize text-orange-950">
                         <Gift className="h-3 w-3" />
                         Reward

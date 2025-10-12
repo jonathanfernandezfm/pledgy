@@ -3,7 +3,7 @@ import { Library } from "@/components/library";
 import { CreatorItemsList } from "@/components/tables/creator-items-list";
 import { Button } from "@/components/ui/button";
 import { validateSession } from "@/lib/auth";
-import { fetchAll, fetchItems } from "@/lib/items";
+import { fetchAll } from "@/lib/items";
 import { PledgeData } from "@/schemas/UserPatreon";
 import { db } from "@/server/db";
 import { Plus } from "lucide-react";
