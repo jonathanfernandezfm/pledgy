@@ -28,6 +28,39 @@ export async function getOldestItem(campaignId?: string) {
   return oldestItem;
 }
 
+const MONTH_LABELS = [
+  "January",
+  "February",
+  "March",
+  "April",
+  "May",
+  "June",
+  "July",
+  "August",
+  "September",
+  "October",
+  "November",
+  "December",
+] as const;
+
+const monthLabelToIndex = (label: string) => {
+  return MONTH_LABELS.findIndex((month) => month.toLowerCase() === label.toLowerCase());
+};
+
+const findMonthIndicesBySearch = (term: string) => {
+  const lower = term.toLowerCase();
+  return MONTH_LABELS.reduce<number[]>((acc, month, index) => {
+    if (month.toLowerCase().includes(lower)) acc.push(index);
+    return acc;
+  }, []);
+};
+
+export interface AccessibleFilters {
+  search?: string;
+  tags?: string[];
+  months?: string[];
+}
+
 const buildAccessWhere = (data: PledgeData) => {
   const entitlementWhere = buildEntitlementWhere(data);
   const loyaltyWhere = buildLoyaltyWhere(data);
@@ -50,10 +83,64 @@ interface FetchAccessibleItemsOptions {
   limit?: number;
   skip?: number;
   orderBy?: Prisma.ItemOrderByWithRelationInput[];
+  filters?: AccessibleFilters;
 }
 
+const buildFilterWhere = (filters?: AccessibleFilters) => {
+  if (!filters) return undefined;
+
+  const AND: Prisma.ItemWhereInput[] = [];
+
+  if (filters.tags && filters.tags.length > 0) {
+    AND.push({
+      tags: {
+        hasSome: filters.tags,
+      },
+    });
+  }
+
+  if (filters.months && filters.months.length > 0) {
+    const monthIndices = filters.months
+      .map((month) => monthLabelToIndex(month))
+      .filter((index): index is number => index !== -1);
+
+    if (monthIndices.length > 0) {
+      AND.push({
+        month: {
+          in: monthIndices,
+        },
+      });
+    }
+  }
+
+  if (filters.search && filters.search.trim().length > 0) {
+    const searchTerm = filters.search.trim();
+    const numericYear = Number(searchTerm);
+    const matchedMonthIndices = findMonthIndicesBySearch(searchTerm);
+
+    const searchConditions: Prisma.ItemWhereInput[] = [
+      { title: { contains: searchTerm, mode: "insensitive" } },
+      { description: { contains: searchTerm, mode: "insensitive" } },
+      { tags: { has: searchTerm } },
+    ];
+
+    if (!Number.isNaN(numericYear)) {
+      searchConditions.push({ year: numericYear });
+    }
+
+    if (matchedMonthIndices.length > 0) {
+      searchConditions.push({ month: { in: matchedMonthIndices } });
+    }
+
+    AND.push({ OR: searchConditions });
+  }
+
+  if (AND.length === 0) return undefined;
+  return { AND };
+};
+
 export const fetchAccessibleItems = async (data: PledgeData, options: FetchAccessibleItemsOptions = {}) => {
-  const { limit, skip, orderBy } = options;
+  const { limit, skip, orderBy, filters } = options;
   const { accessWhere, loyaltyWhere } = buildAccessWhere(data);
 
   if (!accessWhere.length) {
@@ -65,6 +152,7 @@ export const fetchAccessibleItems = async (data: PledgeData, options: FetchAcces
       campaign: data.campaign.id,
       status: "published",
       OR: accessWhere,
+      ...buildFilterWhere(filters),
     },
     orderBy: orderBy ?? defaultOrderBy,
     include: {

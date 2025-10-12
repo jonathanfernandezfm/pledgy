@@ -1,7 +1,6 @@
 import { CampaignLibrary } from "@/components/campaign-library";
 import { Library } from "@/components/library";
 import { validateSession } from "@/lib/auth";
-import { fetchAll } from "@/lib/items";
 import { getPatreonUser } from "@/lib/patreon";
 import { extractAllowedCampaigns } from "@/lib/utils";
 import { type PledgeData } from "@/schemas/UserPatreon";
@@ -27,11 +26,28 @@ export default async function PledgeCampaign({ params }: Readonly<{ params: Prom
     const allowedCampaign = campaigns.find((c) => c.name.toLocaleLowerCase() === patreon.replaceAll("-", " ") || c.creation_name.toLocaleLowerCase() === patreon.replaceAll("-", " "));
 
     if (allowedCampaign) {
-      const items = await fetchAll(allowedCampaign.id);
+      const ITEMS_PER_PAGE = 15;
+      const items = await db.item.findMany({
+        where: {
+          campaign: allowedCampaign.id,
+          status: "published",
+        },
+        orderBy: [
+          { year: "desc" },
+          { month: "desc" },
+          { startDate: "desc" },
+        ],
+        include: {
+          files: {
+            orderBy: { order: "asc" },
+          },
+        },
+        take: ITEMS_PER_PAGE,
+      });
 
       return (
         <Library
-          items={items}
+          items={items.map((item) => ({ ...item, rewardAccessible: item.isReward }))}
           campaign={
             {
               campaign: {
@@ -44,6 +60,7 @@ export default async function PledgeCampaign({ params }: Readonly<{ params: Prom
               },
             } as PledgeData
           }
+          loadContext={{ type: "creator", campaignId: allowedCampaign.id }}
         />
       );
     }

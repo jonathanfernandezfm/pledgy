@@ -1,6 +1,5 @@
 import { Library } from "@/components/library";
 import { validateSession } from "@/lib/auth";
-import { fetchAll } from "@/lib/items";
 import { PledgeData } from "@/schemas/UserPatreon";
 import { db } from "@/server/db";
 
@@ -8,7 +7,25 @@ export default async function Preview() {
   const session = await validateSession();
 
   if (!session.user.creatorCampaignId) return null;
-  const items = await fetchAll(session.user.creatorCampaignId);
+  const ITEMS_PER_PAGE = 15;
+
+  const items = await db.item.findMany({
+    where: {
+      campaign: session.user.creatorCampaignId,
+      status: "published",
+    },
+    orderBy: [
+      { year: "desc" },
+      { month: "desc" },
+      { startDate: "desc" },
+    ],
+    include: {
+      files: {
+        orderBy: { order: "asc" },
+      },
+    },
+    take: ITEMS_PER_PAGE,
+  });
 
   const campaign = await db.campaign.findFirst({
     where: {
@@ -32,5 +49,14 @@ export default async function Preview() {
     },
   } as PledgeData;
 
-  return <Library items={[...items]} campaign={campaignObject} preview breadcrumbItems={[{ label: "Preview", href: "" }]} createLink="/creator/items/create" />;
+  return (
+    <Library
+      items={items.map((item) => ({ ...item, rewardAccessible: item.isReward }))}
+      campaign={campaignObject}
+      preview
+      breadcrumbItems={[{ label: "Preview", href: "" }]}
+      createLink="/creator/items/create"
+      loadContext={{ type: "creator", campaignId: session.user.creatorCampaignId }}
+    />
+  );
 }

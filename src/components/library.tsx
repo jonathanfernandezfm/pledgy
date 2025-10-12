@@ -1,5 +1,6 @@
 "use client";
 
+import { fetchLibraryItems, type LibraryFiltersInput } from "@/actions/library-items";
 import { LibraryHeader } from "@/components/library-header";
 import { MONTH_OPTIONS } from "@/components/month-filter";
 import { type Tag } from "@/components/tag-selector";
@@ -21,7 +22,7 @@ import { cn, getFilesLink, getImagesLink } from "@/lib/utils";
 import { useDownloadQueue } from "@/providers/download-queue-provider";
 import { type PledgeData } from "@/schemas/UserPatreon";
 import { type File, type Item } from "@prisma/client";
-import { ChevronLeft, ChevronRight, Copy, DownloadIcon, Eye, FileText, Gift, ImageIcon, Package, Plus } from "lucide-react";
+import { ChevronLeft, ChevronRight, Copy, DownloadIcon, Eye, FileText, Gift, ImageIcon, Loader2, Package, Plus } from "lucide-react";
 import { useSession } from "next-auth/react";
 import Image from "next/image";
 import Link from "next/link";
@@ -30,6 +31,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { Breadcrumb } from "@/components/breadcrum";
 import { useToast } from "@/hooks/use-toast";
+
+const ITEMS_PER_PAGE = 15;
 
 interface ImageCarouselProps {
   images: Array<{
@@ -40,12 +43,15 @@ interface ImageCarouselProps {
   }>;
 }
 
+type LibraryLoadContext = { type: "creator"; campaignId: string } | { type: "patron"; campaignSlug: string };
+
 interface LibraryProps {
   items: (Item & { files: File[]; rewardAccessible?: boolean })[];
   campaign: PledgeData;
   preview?: boolean;
   breadcrumbItems?: { label: string; href: string }[];
   createLink?: string;
+  loadContext: LibraryLoadContext;
 }
 
 function ImageCarousel({ images }: ImageCarouselProps) {
@@ -97,7 +103,7 @@ function ImageCarousel({ images }: ImageCarouselProps) {
   );
 }
 
-export function Library({ items, campaign, preview, breadcrumbItems, createLink }: LibraryProps) {
+export function Library({ items, campaign, preview, breadcrumbItems, createLink, loadContext }: LibraryProps) {
   const { data: session } = useSession();
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedItem, setSelectedItem] = useState<string | null>(null);
@@ -105,9 +111,11 @@ export function Library({ items, campaign, preview, breadcrumbItems, createLink 
   const posthog = usePostHog();
   const [selectedTags, setSelectedTags] = useState<Tag[]>([]);
   const [selectedMonths, setSelectedMonths] = useState<string[]>([]);
+  const [itemsState, setItemsState] = useState(items);
+  const [hasMore, setHasMore] = useState(items.length === ITEMS_PER_PAGE);
+  const [isLoadingMore, setIsLoadingMore] = useState(false);
+  const [isRefreshing, setIsRefreshing] = useState(false);
   const searchParams = useSearchParams();
-  const availableTags = useMemo(() => Array.from(new Set(items.flatMap((item) => item.tags ?? []))), [items]);
-  const tagOptions = useMemo(() => availableTags.map((tag) => ({ id: tag, name: tag })), [availableTags]);
   const monthLabelByValue = useMemo(() => {
     const map = new Map<string, string>();
     MONTH_OPTIONS.forEach((option) => map.set(option.value, option.label));
@@ -118,10 +126,15 @@ export function Library({ items, campaign, preview, breadcrumbItems, createLink 
     MONTH_OPTIONS.forEach((option) => map.set(option.label.toLowerCase(), option.value));
     return map;
   }, []);
+  const headerTags = useMemo(() => Array.from(new Set(itemsState.flatMap((item) => item.tags ?? []))), [itemsState]);
+  const tagOptions = useMemo(() => headerTags.map((tag) => ({ id: tag, name: tag })), [headerTags]);
   const lastAppliedQueryKey = useRef<string | null>(null);
   const lastAppliedSearch = useRef<string | null>(null);
   const lastAppliedMonthsKey = useRef<string | null>(null);
+  const filtersKeyRef = useRef<string | null>(null);
+  const filtersInitialized = useRef(false);
   const { toast } = useToast();
+  const sentinelRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     if (!searchParams) return;
@@ -158,6 +171,11 @@ export function Library({ items, campaign, preview, breadcrumbItems, createLink 
     lastAppliedQueryKey.current = normalizedKey;
     setSelectedTags(matches);
   }, [searchParams, tagOptions]);
+
+  useEffect(() => {
+    setItemsState(items);
+    setHasMore(items.length === ITEMS_PER_PAGE);
+  }, [items]);
 
   useEffect(() => {
     if (!searchParams) return;
@@ -209,9 +227,7 @@ export function Library({ items, campaign, preview, breadcrumbItems, createLink 
       return;
     }
 
-    const matchedValues = parsedMonths
-      .map((month) => monthValueByLabel.get(month.toLowerCase()))
-      .filter((value): value is string => value !== undefined);
+    const matchedValues = parsedMonths.map((month) => monthValueByLabel.get(month.toLowerCase())).filter((value): value is string => value !== undefined);
 
     if (matchedValues.length === 0) {
       return;
@@ -222,38 +238,140 @@ export function Library({ items, campaign, preview, breadcrumbItems, createLink 
   }, [searchParams, monthValueByLabel]);
 
   const campaignSlug = useMemo(() => campaign.campaign.name?.toLocaleLowerCase().replaceAll(" ", "-") ?? "", [campaign.campaign.name]);
+
+  const filterPayload = useMemo(() => {
+    const payload: LibraryFiltersInput = {};
+    const trimmedSearch = searchQuery.trim();
+    if (trimmedSearch.length > 0) {
+      payload.search = trimmedSearch;
+    }
+
+    if (selectedTags.length > 0) {
+      payload.tags = selectedTags.map((tag) => tag.id);
+    }
+
+    if (selectedMonths.length > 0) {
+      const monthLabels = selectedMonths.map((value) => monthLabelByValue.get(value)).filter((label): label is string => Boolean(label));
+      if (monthLabels.length > 0) {
+        payload.months = monthLabels;
+      }
+    }
+
+    return payload;
+  }, [searchQuery, selectedTags, selectedMonths, monthLabelByValue]);
   const shareUrl = useMemo(() => {
     const origin = typeof window !== "undefined" ? window.location.origin : "https://pledgy.app";
     if (!campaignSlug) return "";
 
     const params = new URLSearchParams();
-    if (selectedTags.length > 0) {
-      params.set(
-        "tags",
-        selectedTags
-          .map((tag) => tag.id)
-          .filter((tag) => tag.length > 0)
-          .join(","),
-      );
+    if (filterPayload.tags && filterPayload.tags.length > 0) {
+      params.set("tags", filterPayload.tags.join(","));
     }
 
-    if (searchQuery.trim().length > 0) {
-      params.set("search", searchQuery.trim());
+    if (filterPayload.search) {
+      params.set("search", filterPayload.search);
     }
 
-    if (selectedMonths.length > 0) {
-      const monthLabels = selectedMonths
-        .map((value) => monthLabelByValue.get(value))
-        .filter((label): label is string => Boolean(label));
-      if (monthLabels.length > 0) {
-        monthLabels.sort((a, b) => a.localeCompare(b));
-        params.set("months", monthLabels.join(","));
-      }
+    if (filterPayload.months && filterPayload.months.length > 0) {
+      const sortedMonths = [...filterPayload.months].sort((a, b) => a.localeCompare(b));
+      params.set("months", sortedMonths.join(","));
     }
 
     const queryString = params.toString();
     return `${origin}/${campaignSlug}${queryString ? `?${queryString}` : ""}`;
-  }, [campaignSlug, selectedTags, selectedMonths, searchQuery, monthLabelByValue]);
+  }, [campaignSlug, filterPayload]);
+
+  const loadPage = useCallback(
+    async (skip: number) => {
+      return await fetchLibraryItems({
+        ...loadContext,
+        skip,
+        limit: ITEMS_PER_PAGE,
+        filters: filterPayload,
+      });
+    },
+    [loadContext, filterPayload],
+  );
+
+  const refreshItems = useCallback(async () => {
+    try {
+      const { items: freshItems, hasMore: nextHasMore } = await loadPage(0);
+      setItemsState(freshItems);
+      setHasMore(nextHasMore);
+    } catch (error) {
+      console.error(error);
+      toast({
+        title: "Unable to load items",
+        description: "Please try again shortly.",
+        variant: "destructive",
+      });
+    }
+  }, [loadPage, toast]);
+
+  const filtersKey = useMemo(() => JSON.stringify(filterPayload), [filterPayload]);
+
+  useEffect(() => {
+    if (!filtersInitialized.current) {
+      filtersInitialized.current = true;
+      filtersKeyRef.current = filtersKey;
+      return;
+    }
+
+    if (filtersKey === filtersKeyRef.current) return;
+    filtersKeyRef.current = filtersKey;
+
+    setIsRefreshing(true);
+    void refreshItems().finally(() => {
+      setIsRefreshing(false);
+    });
+  }, [filtersKey, refreshItems]);
+
+  const handleLoadMore = useCallback(async () => {
+    if (isLoadingMore || !hasMore) return;
+    setIsLoadingMore(true);
+    try {
+      const { items: nextItems, hasMore: nextHasMore } = await loadPage(itemsState.length);
+      setItemsState((prev) => {
+        const existingIds = new Set(prev.map((item) => item.id));
+        const merged = [...prev];
+        for (const item of nextItems) {
+          if (!existingIds.has(item.id)) {
+            merged.push(item);
+          }
+        }
+        return merged;
+      });
+      setHasMore(nextHasMore);
+    } catch (error) {
+      console.error(error);
+      toast({
+        title: "Unable to load more items",
+        description: "Please try again shortly.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsLoadingMore(false);
+    }
+  }, [hasMore, isLoadingMore, itemsState.length, loadPage, toast]);
+
+  useEffect(() => {
+    const sentinel = sentinelRef.current;
+    if (!sentinel) return;
+    if (!hasMore) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        if (entry?.isIntersecting) {
+          void handleLoadMore();
+        }
+      },
+      { rootMargin: "200px" },
+    );
+
+    observer.observe(sentinel);
+    return () => observer.disconnect();
+  }, [handleLoadMore, hasMore]);
 
   const handleCopyLink = useCallback(async () => {
     if (!shareUrl) return;
@@ -272,25 +390,6 @@ export function Library({ items, campaign, preview, breadcrumbItems, createLink 
     }
   }, [shareUrl, toast]);
 
-  const normalizedSearch = searchQuery.toLowerCase();
-  const filteredItems = items
-    .filter((item) => {
-      const monthLabel = item.month !== null ? monthLabelByValue.get(item.month.toString()) : undefined;
-      return (
-        item.tags.some((tag) => tag.toLowerCase().includes(normalizedSearch)) ||
-        item.title?.toLowerCase().includes(normalizedSearch) ||
-        item.description?.toLowerCase().includes(normalizedSearch) ||
-        (monthLabel && monthLabel.toLowerCase().includes(normalizedSearch)) ||
-        item.year?.toString().includes(normalizedSearch)
-      );
-    })
-    .filter(
-      (item) =>
-        selectedMonths.length === 0 ||
-        (item.month !== undefined && item.month !== null && selectedMonths.includes(item.month.toString())),
-    )
-    .filter((item) => selectedTags.length === 0 || (item.tags && selectedTags.some((tag) => item.tags.includes(tag.id))));
-
   const handleFilterChange = (months: string[]) => {
     setSelectedMonths(months);
   };
@@ -299,7 +398,7 @@ export function Library({ items, campaign, preview, breadcrumbItems, createLink 
     setSelectedTags(tags);
   };
 
-  const handleDownloadAllImages = async (item: (typeof items)[0]) => {
+  const handleDownloadAllImages = async (item: (typeof itemsState)[0]) => {
     posthog.capture("download_all_images", {
       distinctId: session?.user.email ?? session?.user.id,
       plan: item.id,
@@ -313,7 +412,7 @@ export function Library({ items, campaign, preview, breadcrumbItems, createLink 
     window.open(url, "_blank");
   };
 
-  const handleDownloadAllFiles = async (item: (typeof items)[0]) => {
+  const handleDownloadAllFiles = async (item: (typeof itemsState)[0]) => {
     posthog.capture("download_all_files", {
       distinctId: session?.user.email ?? session?.user.id,
       plan: item.id,
@@ -373,18 +472,18 @@ export function Library({ items, campaign, preview, breadcrumbItems, createLink 
         campaign={campaign}
         handleFilterChange={handleFilterChange}
         handleTagChange={handleTagChange}
-        items={items.map((item) => ({ tags: item.tags, month: item.month === null ? undefined : item.month }))}
+        items={itemsState.map((item) => ({ tags: item.tags, month: item.month === null ? undefined : item.month }))}
         searchQuery={searchQuery}
         selectedTags={selectedTags}
         selectedMonths={selectedMonths}
-        tags={availableTags}
+        tags={headerTags}
         setSearchQuery={setSearchQuery}
         topBar={headerTopBar}
         offsetTop={preview}
       />
       <div className="space-y-6 pt-10 md:pt-[180px]">
         <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-5">
-          {filteredItems.map((item) => {
+          {itemsState.map((item) => {
             const monthBadgeLabel = item.month !== null ? monthLabelByValue.get(item.month.toString()) : undefined;
 
             return (
@@ -393,162 +492,176 @@ export function Library({ items, campaign, preview, breadcrumbItems, createLink 
                   <DialogTrigger asChild>
                     <Button
                       variant="ghost"
-                    className="absolute right-2 top-2 z-10 h-8 w-8 rounded-full bg-background/80 p-0"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      setSelectedItem(item.id);
-                    }}
-                  >
-                    <Eye className="h-4 w-4" />
-                    <span className="sr-only">View images</span>
-                  </Button>
-                </DialogTrigger>
-                <DialogTitle hidden>View images</DialogTitle>
-                <DialogContent className="max-w-4xl">
-                  <div className="space-y-4">
-                    <h2 className="text-xl font-bold">{item.title}</h2>
-                    <div className="relative aspect-video">
-                      <ImageCarousel images={item.files.filter((f) => f.type === "image")} />
+                      className="absolute right-2 top-2 z-10 h-8 w-8 rounded-full bg-background/80 p-0"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setSelectedItem(item.id);
+                      }}
+                    >
+                      <Eye className="h-4 w-4" />
+                      <span className="sr-only">View images</span>
+                    </Button>
+                  </DialogTrigger>
+                  <DialogTitle hidden>View images</DialogTitle>
+                  <DialogContent className="max-w-4xl">
+                    <div className="space-y-4">
+                      <h2 className="text-xl font-bold">{item.title}</h2>
+                      <div className="relative aspect-video">
+                        <ImageCarousel images={item.files.filter((f) => f.type === "image")} />
+                      </div>
+                      <div className="mt-2 flex gap-2">
+                        {item.files
+                          .filter((f) => f.type === "image")
+                          .map((image) => (
+                            <div key={image.id} className="relative aspect-square flex-1 overflow-hidden rounded-md border">
+                              <Image src={getImagesLink(image.url) || "/placeholder.svg"} alt={image.name} width={800} height={800} className="object-cover" />
+                            </div>
+                          ))}
+                      </div>
                     </div>
-                    <div className="mt-2 flex gap-2">
-                      {item.files
-                        .filter((f) => f.type === "image")
-                        .map((image) => (
-                          <div key={image.id} className="relative aspect-square flex-1 overflow-hidden rounded-md border">
-                            <Image src={getImagesLink(image.url) || "/placeholder.svg"} alt={image.name} width={800} height={800} className="object-cover" />
-                          </div>
-                        ))}
+                  </DialogContent>
+                </Dialog>
+
+                <div className="relative">
+                  {item.files.filter((f) => f.type === "image").length > 0 ? (
+                    <ImageCarousel images={item.files.filter((f) => f.type === "image")} />
+                  ) : (
+                    <div className="flex aspect-video items-center justify-center bg-muted">
+                      <ImageIcon className="h-10 w-10 text-muted-foreground" />
+                    </div>
+                  )}
+                </div>
+
+                <CardContent className="flex-1 p-4">
+                  <Link href={preview ? "#" : `${campaign.campaign.name?.toLocaleLowerCase().replaceAll(" ", "-")}/items/${item.id}`}>
+                    <h3 className="mb-2 line-clamp-1 text-lg font-semibold hover:underline">{item.title}</h3>
+                  </Link>
+                  <div className="mb-2 flex flex-wrap items-center justify-between gap-y-2">
+                    <div className="flex flex-wrap gap-1">
+                      {monthBadgeLabel && (
+                        <Badge variant="outline" className="text-xs capitalize">
+                          {monthBadgeLabel} {item.year}
+                        </Badge>
+                      )}
+                      {item.rewardAccessible && (
+                        <Badge variant="outline" className="gap-1 bg-amber-400 text-xs capitalize text-orange-950">
+                          <Gift className="h-3 w-3" />
+                          Reward
+                        </Badge>
+                      )}
+                      {item.tags.map((tag) => (
+                        <Badge key={tag} variant="outline" className="text-xs capitalize">
+                          {tag}
+                        </Badge>
+                      ))}
                     </div>
                   </div>
-                </DialogContent>
-              </Dialog>
 
-              <div className="relative">
-                {item.files.filter((f) => f.type === "image").length > 0 ? (
-                  <ImageCarousel images={item.files.filter((f) => f.type === "image")} />
-                ) : (
-                  <div className="flex aspect-video items-center justify-center bg-muted">
-                    <ImageIcon className="h-10 w-10 text-muted-foreground" />
+                  <p className="line-clamp-2 text-sm text-muted-foreground">{item.description}</p>
+                </CardContent>
+
+                <CardFooter className="flex flex-wrap items-center justify-between gap-y-1 p-4 pt-0">
+                  <div className="flex items-center gap-1 text-xs text-muted-foreground">
+                    <ImageIcon className="h-3 w-3" />
+                    {item.files.filter((f) => f.type === "image").length}
+                    <FileText className="ml-2 h-3 w-3" />
+                    {item.files.filter((f) => f.type === "file").length}
                   </div>
-                )}
-              </div>
-
-              <CardContent className="flex-1 p-4">
-                <Link href={preview ? "#" : `${campaign.campaign.name?.toLocaleLowerCase().replaceAll(" ", "-")}/items/${item.id}`}>
-                  <h3 className="mb-2 line-clamp-1 text-lg font-semibold hover:underline">{item.title}</h3>
-                </Link>
-                <div className="mb-2 flex flex-wrap items-center justify-between gap-y-2">
-                  <div className="flex flex-wrap gap-1">
-                    {monthBadgeLabel && (
-                      <Badge variant="outline" className="text-xs capitalize">
-                        {monthBadgeLabel} {item.year}
-                      </Badge>
-                    )}
-                    {item.rewardAccessible && (
-                      <Badge variant="outline" className="gap-1 bg-amber-400 text-xs capitalize text-orange-950">
-                        <Gift className="h-3 w-3" />
-                        Reward
-                      </Badge>
-                    )}
-                    {item.tags.map((tag) => (
-                      <Badge key={tag} variant="outline" className="text-xs capitalize">
-                        {tag}
-                      </Badge>
-                    ))}
+                  <div className="flex flex-wrap gap-2">
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <Button variant="outline" size="sm" disabled={preview}>
+                          <DownloadIcon className="mr-1 h-4 w-4" />
+                          Download
+                        </Button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end">
+                        <DropdownMenuSub>
+                          <DropdownMenuSubTrigger>
+                            <ImageIcon className="mr-2 h-4 w-4" />
+                            Download Images
+                          </DropdownMenuSubTrigger>
+                          <DropdownMenuPortal>
+                            <DropdownMenuSubContent>
+                              <DropdownMenuItem onClick={() => handleDownloadAllImages(item)} className="cursor-pointer">
+                                <Package />
+                                <span>All (zip)</span>
+                              </DropdownMenuItem>
+                              {item.files
+                                .filter((f) => f.type === "image")
+                                .map((image) => (
+                                  <DropdownMenuItem key={image.id} asChild>
+                                    <a href={getImagesLink(image.url)} download={image?.name} onClick={() => trackClick(item, image)} className="flex cursor-pointer items-center gap-2">
+                                      <ImageIcon className="h-4 w-4" />
+                                      {image.name}
+                                      <span className="sr-only">Download {image?.name}</span>
+                                    </a>
+                                  </DropdownMenuItem>
+                                ))}
+                            </DropdownMenuSubContent>
+                          </DropdownMenuPortal>
+                        </DropdownMenuSub>
+                        <DropdownMenuSub>
+                          <DropdownMenuSubTrigger>
+                            <FileText className="mr-2 h-4 w-4" />
+                            Download Files
+                          </DropdownMenuSubTrigger>
+                          <DropdownMenuPortal>
+                            <DropdownMenuSubContent>
+                              <DropdownMenuItem onClick={() => handleDownloadAllFiles(item)} className="cursor-pointer">
+                                <Package />
+                                <span>All</span>
+                              </DropdownMenuItem>
+                              {item.files
+                                .filter((f) => f.type === "file")
+                                .map((file) => (
+                                  <DropdownMenuItem key={file.id} asChild>
+                                    <a href={getFilesLink(file.url)} download={file.name} onClick={() => trackClick(item, file)} className="flex cursor-pointer items-center gap-2">
+                                      <Package />
+                                      {file.name}
+                                      <span className="sr-only">Download {file.name}</span>
+                                    </a>
+                                  </DropdownMenuItem>
+                                ))}
+                            </DropdownMenuSubContent>
+                          </DropdownMenuPortal>
+                        </DropdownMenuSub>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                    <Button variant="outline" size="sm" asChild disabled={preview} className={cn(preview && "pointer-events-none opacity-50")}>
+                      <Link href={`${campaign.campaign.name?.toLocaleLowerCase().replaceAll(" ", "-")}/items/${item.id}`}>
+                        <Eye className="mr-1 h-4 w-4" />
+                        Open
+                      </Link>
+                    </Button>
                   </div>
-                </div>
-
-                <p className="line-clamp-2 text-sm text-muted-foreground">{item.description}</p>
-              </CardContent>
-
-              <CardFooter className="flex flex-wrap items-center justify-between gap-y-1 p-4 pt-0">
-                <div className="flex items-center gap-1 text-xs text-muted-foreground">
-                  <ImageIcon className="h-3 w-3" />
-                  {item.files.filter((f) => f.type === "image").length}
-                  <FileText className="ml-2 h-3 w-3" />
-                  {item.files.filter((f) => f.type === "file").length}
-                </div>
-                <div className="flex flex-wrap gap-2">
-                  <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                      <Button variant="outline" size="sm" disabled={preview}>
-                        <DownloadIcon className="mr-1 h-4 w-4" />
-                        Download
-                      </Button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end">
-                      <DropdownMenuSub>
-                        <DropdownMenuSubTrigger>
-                          <ImageIcon className="mr-2 h-4 w-4" />
-                          Download Images
-                        </DropdownMenuSubTrigger>
-                        <DropdownMenuPortal>
-                          <DropdownMenuSubContent>
-                            <DropdownMenuItem onClick={() => handleDownloadAllImages(item)} className="cursor-pointer">
-                              <Package />
-                              <span>All (zip)</span>
-                            </DropdownMenuItem>
-                            {item.files
-                              .filter((f) => f.type === "image")
-                              .map((image) => (
-                                <DropdownMenuItem key={image.id} asChild>
-                                  <a href={getImagesLink(image.url)} download={image?.name} onClick={() => trackClick(item, image)} className="flex cursor-pointer items-center gap-2">
-                                    <ImageIcon className="h-4 w-4" />
-                                    {image.name}
-                                    <span className="sr-only">Download {image?.name}</span>
-                                  </a>
-                                </DropdownMenuItem>
-                              ))}
-                          </DropdownMenuSubContent>
-                        </DropdownMenuPortal>
-                      </DropdownMenuSub>
-                      <DropdownMenuSub>
-                        <DropdownMenuSubTrigger>
-                          <FileText className="mr-2 h-4 w-4" />
-                          Download Files
-                        </DropdownMenuSubTrigger>
-                        <DropdownMenuPortal>
-                          <DropdownMenuSubContent>
-                            <DropdownMenuItem onClick={() => handleDownloadAllFiles(item)} className="cursor-pointer">
-                              <Package />
-                              <span>All</span>
-                            </DropdownMenuItem>
-                            {item.files
-                              .filter((f) => f.type === "file")
-                              .map((file) => (
-                                <DropdownMenuItem key={file.id} asChild>
-                                  <a href={getFilesLink(file.url)} download={file.name} onClick={() => trackClick(item, file)} className="flex cursor-pointer items-center gap-2">
-                                    <Package />
-                                    {file.name}
-                                    <span className="sr-only">Download {file.name}</span>
-                                  </a>
-                                </DropdownMenuItem>
-                              ))}
-                          </DropdownMenuSubContent>
-                        </DropdownMenuPortal>
-                      </DropdownMenuSub>
-                    </DropdownMenuContent>
-                  </DropdownMenu>
-                  <Button variant="outline" size="sm" asChild disabled={preview} className={cn(preview && "pointer-events-none opacity-50")}>
-                    <Link href={`${campaign.campaign.name?.toLocaleLowerCase().replaceAll(" ", "-")}/items/${item.id}`}>
-                      <Eye className="mr-1 h-4 w-4" />
-                      Open
-                    </Link>
-                  </Button>
-                </div>
-              </CardFooter>
+                </CardFooter>
               </Card>
             );
           })}
         </div>
 
-        {filteredItems.length === 0 && (
+        {itemsState.length === 0 && !isRefreshing && (
           <div className="py-12 text-center">
             <ImageIcon className="mx-auto h-12 w-12 text-muted-foreground" />
             <h3 className="mt-4 text-lg font-medium">No items found</h3>
             <p className="mt-2 text-sm text-muted-foreground">You do not have any reward yet.</p>
           </div>
         )}
+
+        <div ref={sentinelRef} className="flex items-center justify-center py-6 text-sm text-muted-foreground">
+          {itemsState.length === 0 ? null : isRefreshing ? (
+            <>
+              <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Refreshing items...
+            </>
+          ) : isLoadingMore ? (
+            <>
+              <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Loading more items...
+            </>
+          ) : hasMore ? null : (
+            "You reached the end"
+          )}
+        </div>
       </div>
     </div>
   );
