@@ -6,6 +6,7 @@ import { getPatreonUser } from "@/lib/patreon";
 import { extractAllowedCampaigns } from "@/lib/utils";
 import { type PledgeData } from "@/schemas/UserPatreon";
 import { db } from "@/server/db";
+import { posthog } from "@/server/posthog";
 import { type File, type Item } from "@prisma/client";
 import { ImageIcon } from "lucide-react";
 
@@ -76,6 +77,19 @@ export default async function Home() {
   // IF USER HAS NO SPECIAL ACCESS TO CAMPAIGN
   const patreonUser = await getPatreonUser(session.accessToken);
 
+  Object.values(patreonUser).forEach((campaign) => {
+    posthog.capture({
+      distinctId: session?.user.email ?? "unknown",
+      event: "campaign_data",
+      properties: {
+        campaign: campaign?.campaign,
+        tier: campaign?.tier,
+        pledge: campaign?.pledge,
+        history: campaign?.history,
+      },
+    });
+  });
+
   return (
     <>
       {Object.values(campaignSpecialAccess).map((campaign: PledgeData) => (
@@ -85,7 +99,7 @@ export default async function Home() {
         <CampaignLibrary key={campaign.campaign.id} campaign={campaign} type="carrousel" limit={10} />
       ))}
 
-      {Object.values(patreonUser).length === 1 && (
+      {Object.values(patreonUser).length < 3 && (
         <div className="mt-10 py-12 text-center">
           <ImageIcon className="mx-auto h-12 w-12 text-muted-foreground" />
           <h3 className="mt-4 text-lg font-medium">Missing some content?</h3>

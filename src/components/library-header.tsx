@@ -45,7 +45,6 @@ export const LibraryHeader: React.FC<LibraryHeaderProps> = ({
   const { open } = useSidebar();
   const horizontalPadding = offsetTop ? "md:px-6" : "md:pl-10 md:pr-10";
 
-  console.log("rendering header");
   return (
     <div
       className={cn(

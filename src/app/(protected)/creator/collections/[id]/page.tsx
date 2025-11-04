@@ -16,7 +16,6 @@ export default async function EditCollectionPage({ params }: CollectionEditPageP
     redirect("/creator/collections");
   }
 
-  console.log(session);
   const collection = await db.collection.findFirst({
     where: {
       id,
