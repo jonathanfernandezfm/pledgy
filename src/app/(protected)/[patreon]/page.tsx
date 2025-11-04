@@ -5,8 +5,8 @@ import { fetchCollectionsForLibrary } from "@/lib/library-collections";
 import { getPatreonUser } from "@/lib/patreon";
 import { extractAllowedCampaigns } from "@/lib/utils";
 import { type PledgeData } from "@/schemas/UserPatreon";
+import { captureCampaignTelemetry } from "@/server/campaign-telemetry";
 import { db } from "@/server/db";
-import { posthog } from "@/server/posthog";
 import { redirect } from "next/navigation";
 
 export default async function PledgeCampaign({ params }: Readonly<{ params: Promise<{ patreon: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> }>) {
@@ -84,10 +84,10 @@ export default async function PledgeCampaign({ params }: Readonly<{ params: Prom
     redirect("/home");
   }
 
-  posthog.capture({
+  await captureCampaignTelemetry({
     distinctId: session?.user.email ?? "unknown",
-    event: "campaign_data",
-    properties: {
+    identifier: campaign?.campaign?.id ?? patreon,
+    payload: {
       campaign: campaign?.campaign,
       tier: campaign?.tier,
       pledge: campaign?.pledge,

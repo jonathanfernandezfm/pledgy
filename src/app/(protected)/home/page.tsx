@@ -5,8 +5,8 @@ import { validateSession } from "@/lib/auth";
 import { getPatreonUser } from "@/lib/patreon";
 import { extractAllowedCampaigns } from "@/lib/utils";
 import { type PledgeData } from "@/schemas/UserPatreon";
+import { captureCampaignTelemetry } from "@/server/campaign-telemetry";
 import { db } from "@/server/db";
-import { posthog } from "@/server/posthog";
 import { type File, type Item } from "@prisma/client";
 import { ImageIcon } from "lucide-react";
 
@@ -77,18 +77,20 @@ export default async function Home() {
   // IF USER HAS NO SPECIAL ACCESS TO CAMPAIGN
   const patreonUser = await getPatreonUser(session.accessToken);
 
-  Object.values(patreonUser).forEach((campaign) => {
-    posthog.capture({
-      distinctId: session?.user.email ?? "unknown",
-      event: "campaign_data",
-      properties: {
-        campaign: campaign?.campaign,
-        tier: campaign?.tier,
-        pledge: campaign?.pledge,
-        history: campaign?.history,
-      },
-    });
-  });
+  await Promise.all(
+    Object.values(patreonUser).map((campaign) =>
+      captureCampaignTelemetry({
+        distinctId: session?.user.email ?? "unknown",
+        identifier: campaign?.campaign?.id ?? campaign?.campaign?.name ?? "unknown",
+        payload: {
+          campaign: campaign?.campaign,
+          tier: campaign?.tier,
+          pledge: campaign?.pledge,
+          history: campaign?.history,
+        },
+      })
+    )
+  );
 
   return (
     <>
