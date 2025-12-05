@@ -112,7 +112,7 @@ export default function ItemInfoForm({ form, collections }: { form: UseFormRetur
                           }}
                         >
                           <Check className={cn("mr-2 h-4 w-4", field.value.includes(tier.id) ? "opacity-100" : "opacity-0")} />
-                          {tier.title}
+                          {tier?.title}
                         </CommandItem>
                       ))}
                     </CommandGroup>
@@ -379,7 +379,7 @@ export default function ItemInfoForm({ form, collections }: { form: UseFormRetur
                             }}
                           >
                             <Check className={cn("mr-2 h-4 w-4", field.value.includes(tier.id) ? "opacity-100" : "opacity-0")} />
-                            {tier.title}
+                            {tier?.title}
                           </CommandItem>
                         ))}
                       </CommandGroup>

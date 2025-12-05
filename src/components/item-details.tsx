@@ -67,22 +67,22 @@ export function ItemDetails({ item }: ItemDetailsProps) {
   const handleDownloadAllImages = async () => {
     posthog.capture("download_all_images", {
       distinctId: session?.user.email ?? session?.user.id,
-      plan: item.title,
-      item: item.title,
+      plan: item?.title,
+      item: item?.title,
       campaign: item.campaign,
       timestamp: new Date().toISOString(),
     });
 
     const param = encodeURIComponent(JSON.stringify(item.files.filter((f) => f.type === "image").map((f) => f.key)));
-    const url = `/api/images/all?keys=${param}&name=${item.title}-images.zip`;
+    const url = `/api/images/all?keys=${param}&name=${item?.title}-images.zip`;
     window.open(url, "_blank");
   };
 
   const handleDownloadAllFiles = async () => {
     posthog.capture("download_all_files", {
       distinctId: session?.user.email ?? session?.user.id,
-      plan: item.title,
-      item: item.title,
+      plan: item?.title,
+      item: item?.title,
       campaign: item.campaign,
       timestamp: new Date().toISOString(),
     });
@@ -91,7 +91,7 @@ export function ItemDetails({ item }: ItemDetailsProps) {
     if (!files.length) return;
     addDownloads(
       files.map((file) => ({
-        item: item.title,
+        item: item?.title,
         filename: file.name,
         key: file.key,
         size: file.size,
@@ -107,7 +107,7 @@ export function ItemDetails({ item }: ItemDetailsProps) {
       fileKey: file.key,
       plan: item.id,
       campaign: item.campaign,
-      item: item.title,
+      item: item?.title,
       timestamp: new Date().toISOString(),
     });
   };
@@ -120,7 +120,7 @@ export function ItemDetails({ item }: ItemDetailsProps) {
             <Button variant="secondary" onClick={() => router.back()} size="icon">
               <ChevronLeft />
             </Button>
-            <h1 className="text-xl font-bold sm:text-2xl">{item.title}</h1>
+            <h1 className="text-xl font-bold sm:text-2xl">{item?.title}</h1>
           </div>
           <Badge variant="outline" className="mt-1 w-fit text-xs capitalize sm:mt-0 sm:text-sm">
             {months[item.month!]} {item.year}

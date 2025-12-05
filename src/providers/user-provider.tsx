@@ -83,7 +83,7 @@ export const PatreonProvider: FC<PatreonProviderProps> = ({ children, data, extr
           },
           tier: {
             id: includedTiers.at(0)?.id,
-            name: (includedTiers.at(0)?.attributes as TierAttributes).title,
+            name: (includedTiers.at(0)?.attributes as TierAttributes)?.title,
             price: (includedTiers.at(0)?.attributes as TierAttributes).amount_cents,
           },
           pledge: {
@@ -121,7 +121,7 @@ export const PatreonProvider: FC<PatreonProviderProps> = ({ children, data, extr
       .filter((i) => !i.attributes.is_free_tier)
       .map((i) => ({
         id: i.id,
-        title: i.attributes.title,
+        title: i.attributes?.title,
         description: i.attributes.description,
         amount: i.attributes.amount,
         patron_currency: i.attributes.patron_currency,

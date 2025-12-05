@@ -145,7 +145,7 @@ export function CreatorItemsList({ items }: CreatorItemsListProps) {
   const filteredItems = items
     .filter(
       (item) =>
-        // (item.title?.toLowerCase().includes(searchQuery.toLowerCase()) || item.description?.toLowerCase().includes(searchQuery.toLowerCase())) &&
+        // (item?.title?.toLowerCase().includes(searchQuery.toLowerCase()) || item.description?.toLowerCase().includes(searchQuery.toLowerCase())) &&
         // (statusFilter === "all" || item.status === statusFilter) && // TODO STATUS FOR ITEMS
         monthFilter === "all" || months[item.month!] === monthFilter,
     )
@@ -154,7 +154,7 @@ export function CreatorItemsList({ items }: CreatorItemsListProps) {
 
       switch (sortField) {
         case "title":
-          return a.title && b.title ? a.title.localeCompare(b.title) * direction : 0;
+          return a?.title && b?.title ? a?.title.localeCompare(b?.title) * direction : 0;
         case "startDate":
           return a.startDate && b.startDate ? (a.startDate.getTime() - b.startDate.getTime()) * direction : 0;
         case "month":
@@ -295,14 +295,14 @@ export function CreatorItemsList({ items }: CreatorItemsListProps) {
                       <Checkbox
                         checked={selectedItems.includes(item.id)}
                         onCheckedChange={() => toggleItemSelection(item.id)}
-                        aria-label={`Select ${item.title}`}
+                        aria-label={`Select ${item?.title}`}
                         onClick={(e) => e.stopPropagation()}
                       />
                     </TableCell>
                     <TableCell>
                       <div className="relative h-10 w-10 overflow-hidden rounded-md bg-muted">
                         {item.files.find((f) => f.type === "image") ? (
-                          <Image src={getImagesLink(item.files.find((f) => f.type === "image")?.url) ?? "/placeholder.svg"} alt={item.title ?? "Item images"} fill className="object-cover" />
+                          <Image src={getImagesLink(item.files.find((f) => f.type === "image")?.url) ?? "/placeholder.svg"} alt={item?.title ?? "Item images"} fill className="object-cover" />
                         ) : (
                           <div className="flex h-full items-center justify-center">
                             <ImageIcon className="h-5 w-5 text-muted-foreground" />
@@ -312,7 +312,7 @@ export function CreatorItemsList({ items }: CreatorItemsListProps) {
                     </TableCell>
                     <TableCell>
                       <div className="flex items-center gap-1">
-                        <div className="font-medium">{item.title}</div>
+                        <div className="font-medium">{item?.title}</div>
                         {item.isReward && (
                           <TooltipProvider>
                             <Tooltip>

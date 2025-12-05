@@ -608,13 +608,13 @@ export function Library({ items, campaign, collections, preview, breadcrumbItems
     posthog.capture("download_all_images", {
       distinctId: session?.user.email ?? session?.user.id,
       plan: item.id,
-      item: item.title,
+      item: item?.title,
       campaign: item.campaign,
       timestamp: new Date().toISOString(),
     });
 
     const param = encodeURIComponent(JSON.stringify(item.files.filter((f) => f.type === "image").map((f) => f.key)));
-    const url = `/api/images/all?keys=${param}&name=${item.title}-images.zip`;
+    const url = `/api/images/all?keys=${param}&name=${item?.title}-images.zip`;
     window.open(url, "_blank");
   };
 
@@ -622,7 +622,7 @@ export function Library({ items, campaign, collections, preview, breadcrumbItems
     posthog.capture("download_all_files", {
       distinctId: session?.user.email ?? session?.user.id,
       plan: item.id,
-      item: item.title,
+      item: item?.title,
       campaign: item.campaign,
       timestamp: new Date().toISOString(),
     });
@@ -645,7 +645,7 @@ export function Library({ items, campaign, collections, preview, breadcrumbItems
       fileName: file.name,
       fileKey: file.key,
       plan: item.id,
-      item: item.title,
+      item: item?.title,
       campaign: item.campaign,
       timestamp: new Date().toISOString(),
     });
@@ -755,7 +755,7 @@ export function Library({ items, campaign, collections, preview, breadcrumbItems
                           <DialogTitle hidden>View images</DialogTitle>
                           <DialogContent className="max-w-4xl">
                             <div className="space-y-4">
-                              <h2 className="text-xl font-bold">{item.title}</h2>
+                              <h2 className="text-xl font-bold">{item?.title}</h2>
                               <div className="relative aspect-video">
                                 <ImageCarousel images={item.files.filter((f) => f.type === "image")} />
                               </div>
@@ -784,7 +784,7 @@ export function Library({ items, campaign, collections, preview, breadcrumbItems
 
                         <CardContent className="flex-1 p-4">
                           <Link href={preview ? "#" : `${campaign.campaign.name?.toLocaleLowerCase().replaceAll(" ", "-")}/items/${item.id}`}>
-                            <h3 className="mb-2 line-clamp-1 text-lg font-semibold hover:underline">{item.title}</h3>
+                            <h3 className="mb-2 line-clamp-1 text-lg font-semibold hover:underline">{item?.title}</h3>
                           </Link>
                           <div className="mb-2 flex flex-wrap items-center justify-between gap-y-2">
                             <div className="flex flex-wrap gap-1">

@@ -82,7 +82,7 @@ export const loadPatronsSubscribers = cache(async (auth: string, oldestItem?: It
       monthsAsPatron,
       startTime: pledge_relationship_start,
       tierId: (pledge.relationships as any).currently_entitled_tiers.data[0]?.id,
-      tierName: pledges.included.find((i: { id: string }) => i.id === (pledge.relationships as any).currently_entitled_tiers.data[0]?.id)?.attributes.title,
+      tierName: pledges.included.find((i: { id: string }) => i.id === (pledge.relationships as any).currently_entitled_tiers.data[0]?.id)?.attributes?.title,
       thumbnail: pledges.included.find((i: { id: string }) => i.id === (pledge.relationships as any).user.data.id).attributes.thumb_url,
     };
   });
@@ -205,8 +205,37 @@ export const parseUserData = async (data: PatreonUserData): Promise<PledgeData[]
 };
 
 export const getPatreonUser = async (auth: string): Promise<PledgeData[]> => {
-  const userData = await loadCurrentUserExtra(auth);
-  const parsedData = await parseUserData(userData);
+  // const userData = await loadCurrentUserExtra(auth);
+  // const parsedData = await parseUserData(userData);
 
-  return parsedData;
+  // return parsedData;
+  return [{
+      campaign: {
+    "creatorId": "",
+    "description": "High-Quality STL for 3D Printing",
+    "id": "12296244",
+    "image": "https://c10.patreonusercontent.com/4/patreon-media/p/campaign/12296244/e80f30797b2b467a83da3863f52eccdc/eyJ3Ijo2MjB9/12.png?token-hash=1hIo6V4uH3q3qGABRGfdNRVPNrZRu9uyw_1vLUdaB_o%3D&token-time=1765584000",
+    "name": "Bastet Figures",
+    "url": "https://www.patreon.com/bastetfigures"
+  },
+  history: [{
+    "amount": 11.5,
+    "currency": "USD",
+    "date": "2025-11-19T17:14:15.991+00:00",
+    "tierId": "26836762",
+    "tierName": "Sacred Feline",
+    "type": "start"
+  }],
+  pledge: {
+    "endDate": "2025-12-01T08:00:00.000+00:00",
+    "id": "3f4b566a-3393-41c4-967b-2b5443f47ce6",
+    "monthsAsPatron": 0,
+    "price": 0,
+    "startDate": "2025-11-19T17:14:15.991+00:00",
+    "status": "declined_patron"
+  },tier: {
+    "id": null,
+    "name": "Free"
+  }
+    }]
 };

@@ -40,15 +40,15 @@ export function NavMain({ items, onNavigate }: NavMainProps) {
   return (
     <>
       {items.map((item, index) => (
-        <SidebarGroup key={`${item.title}${index}`} className={item.className}>
-          {item.title && <SidebarGroupLabel>{item.title}</SidebarGroupLabel>}
+        <SidebarGroup key={`${item?.title}${index}`} className={item.className}>
+          {item?.title && <SidebarGroupLabel>{item?.title}</SidebarGroupLabel>}
           <SidebarMenu>
             {item.items?.map((item) => (
-              <SidebarMenuItem key={item.title}>
-                <SidebarMenuButton asChild tooltip={item.title} isActive={isActive(item.url)}>
+              <SidebarMenuItem key={item?.title}>
+                <SidebarMenuButton asChild tooltip={item?.title} isActive={isActive(item.url)}>
                   <Link href={item.url} onClick={onNavigate}>
                     <item.icon />
-                    <span>{item.title}</span>
+                    <span>{item?.title}</span>
                   </Link>
                 </SidebarMenuButton>
               </SidebarMenuItem>
