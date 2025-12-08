@@ -73,6 +73,8 @@ export const PatreonProvider: FC<PatreonProviderProps> = ({ children, data, extr
           return null;
         }
 
+        console.log("DEBUG", email, campaign, includedTiers, included)
+
         const pledgeData: PledgeData = {
           campaign: {
             id: campaign?.patreonId,
