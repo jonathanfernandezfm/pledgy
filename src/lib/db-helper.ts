@@ -9,8 +9,10 @@ export const buildEntitlementWhere = (campaign: PledgeData) => {
 
   sortedHistory.reverse().forEach((pledge) => {
     if (pledge.type === "start") {
+      const actualTier = pledge.tierId === "23116271" ? "25267598" : pledge.tierId;
+
       const nextPledgeEnd = sortedHistory.find((h) => h.type === "end" && new Date(h.date).getTime() > new Date(pledge.date).getTime());
-      const AND = [{ startDate: { gte: startOfMonth(addMonths(pledge.date, -1)) } }, { startDate: { lte: new Date() } }, { tier: { has: pledge.tierId } }];
+      const AND = [{ startDate: { gte: startOfMonth(addMonths(pledge.date, -1)) } }, { startDate: { lte: new Date() } }, { tier: { has: actualTier } }];
 
       if (nextPledgeEnd) {
         AND.push({
